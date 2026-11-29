@@ -10123,7 +10123,7 @@ function faltantes(r){
   const f = [], act = r.pasos.filter(p => p.activo !== false);
   if(!String(r.nombre || '').trim()) f.push('Nombre de la receta');
   if(!r.materia || !r.materia.id) f.push('Materia prima: elígela del inventario' + (r.materia_hint ? ' (' + r.materia_hint + ')' : ''));
-  if(!(r.base > 0)) f.push('Cantidad base de materia prima');
+  if(!(r.base > 0)) f.push('Para cuánta materia prima está escrita la receta');
   r.ingredientes.forEach(i => { if(!i.inv_id) f.push('Elige del inventario: ' + (i.hint || i.nombre || 'ingrediente')); else if(!(i.q > 0)) f.push('Cantidad de ' + i.nombre); });
   if(!act.length) f.push('Al menos un paso activo');
   act.forEach((p, k) => {
@@ -10255,7 +10255,7 @@ function vEditor(){
       '<div class="pg-two"><div class="pg-f"><label for="pg-nom">Nombre</label><input class="pg-in" id="pg-nom" data-pgf="nombre" value="' + esc(r.nombre) + '" placeholder="Ej: Alitas BBQ"></div>' +
       '<div class="pg-f"><label for="pg-pre">Prefijo del lote</label><input class="pg-in" id="pg-pre" data-pgf="prefijo" value="' + esc(r.prefijo || '') + '" placeholder="' + esc(prefijoDe(r.nombre)) + '" maxlength="4"></div></div>' +
       '<div class="pg-f"><label>Materia prima</label>' + pickBtn('mat-pick', r.materia ? r.materia : {hint:r.materia_hint}, r.materia ? r.materia.nombre + ' · ' + r.materia.unidad : '') + '</div>' +
-      '<div class="pg-two"><div class="pg-f"><label for="pg-base">Las cantidades de ingredientes son por cada</label><input class="pg-in" id="pg-base" inputmode="decimal" data-pgf="base" value="' + esc(r.base) + '"><span class="mu">' + esc(mu || 'unidad de la materia prima') + '</span></div>' +
+      '<div class="pg-two"><div class="pg-f"><label for="pg-base">Esta receta está escrita para</label><input class="pg-in" id="pg-base" inputmode="decimal" data-pgf="base" value="' + esc(r.base) + '"><span><b>' + esc(mu || 'unidades') + (r.materia ? ' de ' + esc(r.materia.nombre) : ' de materia prima') + '</b></span><span class="mu">Las cantidades de los ingredientes son para esta cantidad. Si se produce otra, se ajustan solas.</span></div>' +
       '<div class="pg-f"><label for="pg-con">Contar también (opcional)</label><input class="pg-in" id="pg-con" data-pgf="conteo" value="' + esc(r.conteo || '') + '" placeholder="Ej: pollos"><span class="mu">Si se llena, el operador cuenta las piezas además del peso</span></div></div>' +
       (c.total || c.sin.length ? '<div class="mu">Solo lo ves tú: costo estimado por ' + fmt(r.base) + ' ' + esc(mu) + ' = <b>' + money(c.total) + '</b>' + (c.sin.length ? ' · <span style="color:var(--pg-wn)">sin costo en la ficha: ' + esc(c.sin.join(', ')) + '</span>' : '') + '</div>' : '') +
     '</div>' +
