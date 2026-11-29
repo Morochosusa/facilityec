@@ -9948,6 +9948,10 @@ setTimeout(() => { if(window.firebase && typeof db !== 'undefined') escuchar(); 
 #pg-root .pg-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pg-root .pg-three{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
 #pg-root .pg-chips{display:flex;flex-wrap:wrap;gap:8px}
+#pg-root .pg-base{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#pg-root .pg-base .pg-in{width:110px;font-size:22px;font-weight:700;text-align:center}
+#pg-root .pg-base b{font-size:22px}
+#pg-root .pg-base span{font-weight:600}
 #pg-root .pg-pick{width:100%;justify-content:space-between;text-align:left}
 #pg-root .pg-pick.falta{border-style:dashed;border-color:var(--pg-wn);color:var(--pg-wn)}
 #pg-root .pg-sal{border:2px solid var(--pg-bd2);border-radius:12px;padding:10px;margin-bottom:8px}
@@ -9971,7 +9975,8 @@ setTimeout(() => { if(window.firebase && typeof db !== 'undefined') escuchar(); 
 #pg-modal .pg-op small{color:var(--pg-mu);font-weight:500;white-space:nowrap}
 @media (max-width:640px){
   #pg-root .pg-home{grid-template-columns:1fr}
-  #pg-root .pg-two,#pg-root .pg-three{grid-template-columns:1fr 1fr}
+  #pg-root .pg-two{grid-template-columns:1fr}
+  #pg-root .pg-three{grid-template-columns:1fr 1fr}
   #pg-root .pg-three > :first-child{grid-column:1 / -1}
   #pg-root .pg-row{flex-wrap:wrap} #pg-root .pg-row .pg-acts{width:100%}
   #pg-modal .pg-box{max-height:86vh}
@@ -10255,7 +10260,7 @@ function vEditor(){
       '<div class="pg-two"><div class="pg-f"><label for="pg-nom">Nombre</label><input class="pg-in" id="pg-nom" data-pgf="nombre" value="' + esc(r.nombre) + '" placeholder="Ej: Alitas BBQ"></div>' +
       '<div class="pg-f"><label for="pg-pre">Prefijo del lote</label><input class="pg-in" id="pg-pre" data-pgf="prefijo" value="' + esc(r.prefijo || '') + '" placeholder="' + esc(prefijoDe(r.nombre)) + '" maxlength="4"></div></div>' +
       '<div class="pg-f"><label>Materia prima</label>' + pickBtn('mat-pick', r.materia ? r.materia : {hint:r.materia_hint}, r.materia ? r.materia.nombre + ' · ' + r.materia.unidad : '') + '</div>' +
-      '<div class="pg-two"><div class="pg-f"><label for="pg-base">Esta receta está escrita para</label><input class="pg-in" id="pg-base" inputmode="decimal" data-pgf="base" value="' + esc(r.base) + '"><span><b>' + esc(mu || 'unidades') + (r.materia ? ' de ' + esc(r.materia.nombre) : ' de materia prima') + '</b></span><span class="mu">Las cantidades de los ingredientes son para esta cantidad. Si se produce otra, se ajustan solas.</span></div>' +
+      '<div class="pg-two"><div class="pg-f"><label for="pg-base">Esta receta está escrita para</label>' + (r.materia ? '<div class="pg-base"><input class="pg-in" id="pg-base" inputmode="decimal" data-pgf="base" value="' + esc(r.base) + '"><b>' + esc(mu || 'unidades') + '</b><span>de ' + esc(r.materia.nombre) + '</span></div><span class="mu">Ejemplo: si la receta es para 10 kg y se producen 5 kg, la app usa la mitad de cada ingrediente.</span>' : '<div class="pg-aviso" style="margin:0">Primero elige la materia prima arriba.</div>') + '</div>' +
       '<div class="pg-f"><label for="pg-con">Contar también (opcional)</label><input class="pg-in" id="pg-con" data-pgf="conteo" value="' + esc(r.conteo || '') + '" placeholder="Ej: pollos"><span class="mu">Si se llena, el operador cuenta las piezas además del peso</span></div></div>' +
       (c.total || c.sin.length ? '<div class="mu">Solo lo ves tú: costo estimado por ' + fmt(r.base) + ' ' + esc(mu) + ' = <b>' + money(c.total) + '</b>' + (c.sin.length ? ' · <span style="color:var(--pg-wn)">sin costo en la ficha: ' + esc(c.sin.join(', ')) + '</span>' : '') + '</div>' : '') +
     '</div>' +
