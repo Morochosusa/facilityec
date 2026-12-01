@@ -2035,6 +2035,7 @@
   .st-card{background:#fff;border:1px solid #e3e0d6;border-radius:16px;padding:16px 18px}.st-card h3{margin:0 0 10px;font-size:17px}
   .st-f{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #efece3;font-size:15px}.st-f:first-of-type{border-top:0}.st-f span{color:#6b6a64}.st-f b{text-align:right;font-weight:600;word-break:break-word}
   .st-bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .fx-li{margin:2px 0 8px}
   .fx-top2{display:flex;gap:8px;align-items:center;margin:2px 0 8px} .fx-top2 .fx-fs{flex:1 1 auto;max-width:none;min-width:0}
   .fx-fbtn{position:relative;flex:0 0 46px;height:46px;border-radius:14px;border:1px solid #d6d9e0;background:#fff;display:flex;align-items:center;justify-content:center;color:#1f1f1d;cursor:pointer;padding:0} .fx-dot{position:absolute;top:-6px;right:-6px;background:#e24b4a;color:#fff;border-radius:10px;min-width:20px;height:20px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
   select.fx-catsel{font-size:13px !important;font-weight:600 !important;height:34px !important;min-height:0 !important;width:auto !important;max-width:112px;padding:0 8px !important;border-radius:20px !important;margin:0 !important;background-color:#fff;border:1px solid #d6d9e0;color:#1f1f1d;cursor:pointer}
@@ -9195,6 +9196,24 @@ function toast(m){
 }
 const errTxt = e => (e && /offline|network|unavailable/i.test(String(e.message || e))) ? 'Sin conexión. No se guardó.' : 'No se pudo guardar. Revisa la conexión.';
 function num(titulo, unidad, valor, cb){ abrirTeclado({titulo:titulo, subtitulo:'', unidad:unidad || '', inicial:valor != null && valor !== '' ? String(valor) : '', decimales:true, permitirCero:true, permitirVacio:true, onListo:v => cb(v)}); }
+function liCand(){
+  const L = window.LC_LISTAS || {}, vis = {}, ya = {}, res = [];
+  SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { ya[r.id] = 1; ya['n:' + norm(r.nombre)] = 1; }));
+  ['cocina_produccion', 'cuarto_frio'].forEach(k => (L[k] || []).forEach(p => {
+    if(p.sec === 'PROVEEDORES' || p.sec === 'BODEGA') return;
+    const n = norm(p.nombre); if(vis[n]) return; vis[n] = 1;
+    res.push({id:p.id, nombre:p.nombre, unidad:p.unidad || '', ya:!!(ya[p.id] || ya['n:' + n])});
+  }));
+  return res.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
+}
+function liVer(){
+  const c = liCand(), nuevos = c.filter(x => !x.ya), ya = c.filter(x => x.ya); F.li = F.li || {sel:new Set(nuevos.map(x => x.id))};
+  const n = nuevos.filter(x => F.li.sel.has(x.id)).length;
+  modal('<h3 style="margin:0 0 6px">Traer de Lista interna</h3><p class="rx-mu" style="margin:0 0 10px">Solo los productos de Mercado de Cocina Producción y Cuarto frío. Entran a Materia prima, en la categoría Mercado, con stock 0.</p>' +
+    (nuevos.length ? '<div class="rx-mu" style="margin:6px 0">Nuevos (' + nuevos.length + ')</div>' + nuevos.map(x => '<button class="rx-b' + (F.li.sel.has(x.id) ? ' ac' : '') + '" style="display:flex;width:100%;justify-content:space-between;margin-bottom:6px" data-fx="li-t" data-id="' + esc(x.id) + '"><span>' + (F.li.sel.has(x.id) ? '✓ ' : '') + esc(x.nombre) + '</span><span>' + esc(x.unidad) + '</span></button>').join('') : '<div class="rx-vacio">No hay productos nuevos para traer.</div>') +
+    (ya.length ? '<div class="rx-mu" style="margin:12px 0 6px">Ya están en Inventario (' + ya.length + ')</div><div class="rx-mu">' + ya.map(x => esc(x.nombre)).join(', ') + '</div>' : '') +
+    '<button class="rx-b ac big" style="margin-top:14px" data-fx="li-ok"' + (n ? '' : ' disabled') + '>Pasar ' + n + ' al inventario</button>');
+}
 function modal(html){
   let m = $('#fx-modal'); if(!m){ m = document.createElement('div'); m.id = 'fx-modal'; document.body.appendChild(m); }
   if(html == null){ m.className = ''; m.innerHTML = ''; F.m = null; return; }
@@ -9711,7 +9730,7 @@ function vInv(){
   igInit(); const dups = dupDirectos(), impN = impBodegaPend().nuevos.length, uniN = uniCand().reduce((a, x) => a + x.unir.length, 0), uniY = uniDocs().length;
   const nFil = ((F.ver || 'activos') !== 'activos' ? 1 : 0) + (F.rap ? 1 : 0), G = F.ing, nIng = Object.keys(igMapa()).length;
   const qc = (cls, a, v, n, lbl) => '<button class="fx-qc ' + cls + '" data-fx="' + a + '"' + (v ? ' data-v="' + v + '"' : '') + '><b>' + n + '</b> ' + lbl + '</button>';
-  let h = '<div class="fx-top2"><div class="fx-fs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fx-q" data-focus type="search" placeholder="Buscar" autocomplete="off" value="' + esc(F.q) + '"></div>' +
+  let h = '<div class="fx-li"><button class="rx-b sm" data-fx="li-abrir">📥 Traer productos de Lista interna</button></div><div class="fx-top2"><div class="fx-fs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fx-q" data-focus type="search" placeholder="Buscar" autocomplete="off" value="' + esc(F.q) + '"></div>' +
     '<button class="fx-fbtn" data-fx="fil-abrir" aria-label="Filtros"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>' + (nFil ? '<span class="fx-dot">' + nFil + '</span>' : '') + '</button></div>' +
     '<div class="fx-q2">' + '<div class="fx-arw"><button class="fx-catsel fx-arb' + (F.loc.length ? ' on' : '') + '" data-fx="area-ab" aria-label="Áreas">Áreas' + (F.loc.length ? ' (' + F.loc.length + ')' : '') + ' ▾</button>' + (F.locAb ? '<div class="fx-arbg" data-fx="area-x"></div><div class="fx-arp">' + SECS.map(x => '<button class="fx-arr' + (F.loc.indexOf(x[0]) >= 0 ? ' on' : '') + '" data-fx="area-t" data-v="' + x[0] + '"><span class="fx-arc">' + (F.loc.indexOf(x[0]) >= 0 ? '✓' : '') + '</span>' + esc(x[1]) + '</button>').join('') + '<button class="fx-arr fx-arl" data-fx="area-todas">Ver todas</button></div>' : '') + '</div>' + '<select id="fx-fcat" class="fx-catsel" aria-label="Categoría"><option value="todas"' + (F.cat === 'todas' ? ' selected' : '') + '>Categorías</option>' + F.cats.map(c => '<option value="' + esc(c.id) + '"' + (F.cat === c.id ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '<option value="__sin"' + (F.cat === '' ? ' selected' : '') + '>Sin categoría</option></select>' + '<button class="fx-qc" data-fx="cf-abrir" style="margin-left:auto">📋 Conteo</button></div>' +
     (F.loc.length ? '<div class="fx-arsel">' + F.loc.map(k => { const x = SECS.filter(y => y[0] === k)[0]; return x ? '<button class="fx-arch" data-fx="area-t" data-v="' + k + '">' + esc(x[1]) + ' ✕</button>' : ''; }).join('') + '</div>' : '') +
@@ -9963,6 +9982,10 @@ document.addEventListener('click', e => {
     case 'ed-del': elimProd(id, t.getAttribute('data-sec')); break;
     case 'ed-del-ok': elimProdOk(id, t.getAttribute('data-sec')); break;
     case 'ed-est': { guardarDato(id, 'est', t.getAttribute('data-v') || ''); modal(null); const v = t.getAttribute('data-v'); toast(v === 'oculto' ? 'Oculto. Lo ves en Filtros > Mostrar > Ocultos' : v === 'archivado' ? 'Archivado. Lo recuperas en Filtros > Mostrar > Archivados' : 'Listo, vuelve a verse'); break; }
+    case 'li-abrir': F.li = null; liVer(); break;
+    case 'li-t': { if(!F.li) break; if(F.li.sel.has(id)) F.li.sel.delete(id); else F.li.sel.add(id); liVer(); break; }
+    case 'li-ok': { if(!F.li) break; const b = db.batch(), asig = Object.assign({}, F.asig); let n = 0; liCand().filter(x => !x.ya && F.li.sel.has(x.id)).forEach(x => { n++; asig[x.id] = 'mercado'; b.set(db.collection('inventario_materia_prima').doc(x.id), {producto_nombre:x.nombre, unidad_medida:x.unidad || 'unidades', cantidad_actual:0, ultima_actualizacion:SV(), empresa:EMPRESA, bodega:BODEGA}, {merge:true}); });
+      b.commit().then(() => { guardarCats(F.cats.some(c => c.id === 'mercado') ? F.cats : F.cats.concat([{id:'mercado', nombre:'Mercado'}]), asig); toast(n + ' productos pasaron a Materia prima, categoría Mercado'); }).catch(e => { console.error(e); toast('No se pudo guardar. Revisa la conexión.'); }); F.li = null; modal(null); break; }
     case 'fil-abrir': F.fo = true; render(); document.body.classList.add('fx-sh-on'); break;
     case 'fil-x': F.fo = false; render(); document.body.classList.remove('fx-sh-on'); break;
     case 'ver': F.ver = t.getAttribute('data-v'); render(); break;
