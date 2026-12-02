@@ -9477,14 +9477,19 @@ async function uniSep(id){
   try { await db.collection(d.col).doc(id).set({unido_a:firebase.firestore.FieldValue.delete(), unido_fecha:firebase.firestore.FieldValue.delete()}, {merge:true}); toast('Separado'); setTimeout(uniVer, 250); } catch(e){ console.error(e); toast(errTxt(e)); }
 }
 /* ---------- CONTEO FÍSICO (Fase 1): contar a ciegas, guardar avances. NO modifica el inventario. ---------- */
-const CF_ALC = [['general', 'Conteo general', 'Todas las áreas'], ['terminado', 'Procesado', ''], ['mp', 'Materia prima', ''], ['directo', 'Bodega', ''], ['productos', 'Productos específicos', 'Tú eliges cuáles']];
+const CF_ALC = [['general', 'Conteo general', 'Todas las áreas'], ['terminado', 'Procesado', ''], ['mp', 'Materia prima', ''], ['directo', 'Bodega', ''], ['categorias', 'Por categoría', 'Eliges una o varias'], ['productos', 'Productos específicos', 'Tú eliges cuáles']];
 const cfSes = id => (F.cfl || []).filter(x => x.id === id)[0] || null;
 const cfFecha = ms0 => { if(!ms0) return ''; const d = new Date(ms0); return d.toLocaleDateString('es-EC', {day:'numeric', month:'short'}) + ' ' + d.toLocaleTimeString('es-EC', {hour:'2-digit', minute:'2-digit'}); };
 function cfProductos(alc){
   const m = {}, out = [];
-  SECS.forEach(sc => { if(alc !== 'general' && alc !== 'productos' && alc !== sc[0]) return; filasInv(sc[0]).forEach(r => { if(m[r.id]) return; m[r.id] = 1; const c = conDatos(Object.assign({}, r, {sec:sc[0]})); out.push({id:r.id, nombre:c.nombre, uni:c.uni || '', sec:sc[0], ref:r3(r.stock || 0), pres:c.pres || ''}); }); });
+  SECS.forEach(sc => { if(alc !== 'general' && alc !== 'productos' && alc !== 'categorias' && alc !== sc[0]) return; filasInv(sc[0]).forEach(r => { if(m[r.id]) return; m[r.id] = 1; const c = conDatos(Object.assign({}, r, {sec:sc[0]})); out.push({id:r.id, nombre:c.nombre, uni:c.uni || '', sec:sc[0], ref:r3(r.stock || 0), pres:c.pres || ''}); }); });
   return out;
 }
+const CF_ENCARGADOS = [['ernesto', 'santos'], ['adriana', 'montero']];
+function cfContadores(){ const nom = empleados(), l = nom.filter(n => CF_ENCARGADOS.some(t => t.every(w => norm(n).indexOf(w) >= 0))); return l.length ? l : nom; }
+const cfQuien = () => { const r = respDe(); return cfContadores().indexOf(r) >= 0 ? r : ''; };
+function cfQuienRow(){ const r = cfQuien(); return '<div class="rx-dq"><span>Encargado</span><div class="rx-chips sm">' + cfContadores().map(n => '<button class="rx-chip ' + (r === n ? 'on' : '') + '" data-fx="resp" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div></div>'; }
+const cfCatDe = id => catDe(id) || '_sin';
 function cfPresMapa(){ const m = {}; cfProductos('general').forEach(p => { if(p.pres) m[p.id] = p.pres; }); return m; }
 const cfCont = s0 => { const l = s0.lineas || {}; return Object.keys(l).filter(k => l[k] && typeof l[k].c === 'number').length; };
 function vCf(){
@@ -9497,7 +9502,14 @@ function vCf(){
     return h;
   }
   if(C.vista === 'nuevo'){
-    h += '<div class="fx-subh">¿Qué vas a contar?</div>' + CF_ALC.map(a => '<button class="cf-ses" data-fx="cf-alc" data-v="' + a[0] + '"><b>' + a[1] + '</b>' + (a[2] ? '<small class="rx-mu">' + a[2] + '</small>' : '') + '</button>').join('');
+    h += '<div class="fx-subh">¿Quién cuenta?</div>' + cfQuienRow() + '<div class="fx-subh">¿Qué vas a contar?</div>' + CF_ALC.map(a => '<button class="cf-ses" data-fx="cf-alc" data-v="' + a[0] + '"><b>' + a[1] + '</b>' + (a[2] ? '<small class="rx-mu">' + a[2] + '</small>' : '') + '</button>').join('');
+    return h;
+  }
+  if(C.vista === 'cats'){
+    const todos = cfProductos('general'), n0 = {}; todos.forEach(p => { const k = cfCatDe(p.id); n0[k] = (n0[k] || 0) + 1; });
+    const ops = F.cats.map(c => [c.id, c.nombre]).concat(n0._sin ? [['_sin', 'Sin categoría']] : []).filter(x => n0[x[0]]), tot = ops.reduce((t, x) => t + ((C.sel || {})[x[0]] ? n0[x[0]] : 0), 0);
+    h += '<div class="fx-subh">¿Qué categorías vas a contar?</div>' + ops.map(x => '<button class="cf-r' + ((C.sel || {})[x[0]] ? ' ok' : '') + '" data-fx="cf-csel" data-id="' + esc(x[0]) + '"><div class="cf-n"><b>' + esc(x[1]) + '</b><small class="rx-mu">' + n0[x[0]] + ' producto' + (n0[x[0]] === 1 ? '' : 's') + '</small></div><span class="cf-v">' + ((C.sel || {})[x[0]] ? '✓' : '') + '</span></button>').join('') +
+      '<div class="fx-pie"><button class="rx-b ac big" data-fx="cf-cgo"' + (tot ? '' : ' disabled') + '>Empezar a contar (' + tot + ')</button></div>';
     return h;
   }
   if(C.vista === 'elegir'){
@@ -9589,8 +9601,9 @@ async function cfAplicar(s0, ap, modo){
   } catch(e){ console.error(e); toast(errTxt(e)); }
   F.busy = false; render();
 }
-function cfCrear(alc, ids){
-  const quien = respDe() || mail() || 'Inventario', ref = db.collection('conteos_fisicos').doc(), nom = (CF_ALC.filter(a => a[0] === alc)[0] || [0, 'Conteo'])[1];
+function cfCrear(alc, ids, nombre){
+  if(!cfQuien()){ toast('Elige quién cuenta'); return; }
+  const quien = cfQuien(), ref = db.collection('conteos_fisicos').doc(), nom = nombre || (CF_ALC.filter(a => a[0] === alc)[0] || [0, 'Conteo'])[1];
   let prods = cfProductos(alc); if(ids) prods = prods.filter(p => ids.indexOf(p.id) >= 0);
   if(!prods.length){ toast('No hay productos para contar'); return; }
   const doc = {version:2, estado:'en_progreso', alcance:alc, alcance_nombre:nom + (alc === 'productos' ? ' (' + prods.length + ')' : ''), creado_por:quien, fecha:SV(), fecha_ms:Date.now(), productos:prods, lineas:{}, empresa:EMPRESA};
@@ -10014,7 +10027,9 @@ document.addEventListener('click', e => {
     case 'cf-abrir': F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break;
     case 'cf-x': { const C = F.cf; if(!C || C.vista === 'home') F.cf = null; else F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break; }
     case 'cf-nuevo': F.cf = {vista:'nuevo'}; render(); break;
-    case 'cf-alc': if(v === 'productos'){ F.cf = {vista:'elegir', sel:{}, q:''}; render(); } else cfCrear(v); break;
+    case 'cf-alc': if(!cfQuien()){ toast('Elige quién cuenta'); break; } if(v === 'productos'){ F.cf = {vista:'elegir', sel:{}, q:''}; render(); } else if(v === 'categorias'){ F.cf = {vista:'cats', sel:{}}; render(); } else cfCrear(v); break;
+    case 'cf-csel': { const C = F.cf; if(C.sel[id]) delete C.sel[id]; else C.sel[id] = 1; render(); break; }
+    case 'cf-cgo': { const ks = Object.keys(F.cf.sel || {}), ids = cfProductos('general').filter(p => F.cf.sel[cfCatDe(p.id)]).map(p => p.id), nom = ks.length === 1 ? (ks[0] === '_sin' ? 'Sin categoría' : catNom(ks[0])) : 'Categorías (' + ks.length + ')'; cfCrear('categorias', ids, nom); break; }
     case 'cf-sel': { const C = F.cf; if(C.sel[id]) delete C.sel[id]; else C.sel[id] = 1; render(); break; }
     case 'cf-go': cfCrear('productos', Object.keys(F.cf.sel || {})); break;
     case 'cf-cont': F.cf = {vista:'contar', id:id, f:'todos'}; render(); window.scrollTo(0, 0); break;
@@ -10050,8 +10065,8 @@ document.addEventListener('click', e => {
     case 'dest': F.m.dest = v; formAccion(); break;
     case 'mot': F.m.mot = v; formAccion(); break;
     case 'qty': { const d = F.stock[F.m.doc]; num(F.m.k === 'cont' ? 'Cantidad contada' : 'Cantidad', unidadDe(d), F.m.qty, x => { if(x == null) return; F.m.qty = r3(x); formAccion(); }); break; }
-    case 'resp': respSet(v); if(F.m) formAccion(); break;
-    case 'resp-otro': { const n = prompt('Nombre de quien lo hace'); if(n && n.trim()){ respSet(n.trim()); if(F.m) formAccion(); } break; }
+    case 'resp': respSet(v); if(F.m) formAccion(); else if(F.cf) render(); break;
+    case 'resp-otro': { const n = prompt('Nombre de quien lo hace'); if(n && n.trim()){ respSet(n.trim()); if(F.m) formAccion(); else if(F.cf) render(); } break; }
     case 'go': ejecutar(); break;
     case 'm-x': modal(null); if(F.fotoTmp){ F.fotoTmp = null; render(); } break;
     case 'nc': verNoCuadran(); break;
@@ -10591,7 +10606,7 @@ async function registrar(L, forzado){
     const l = G.lotes.filter(x => x.id === L.id)[0]; if(l){ l.estado = 'Cerrado'; l.fin = nowIso(); l.costo = L.capa ? null : costear(L); }
     delete G.sucio[L.id]; render();
     abrirHoja(hojaCab(L.capa ? 'Práctica terminada' : 'Producción registrada', L.id) + '<div class="aviso ok"><span>✅</span><div>' + h(L.producto) + (L.capa ? ' (práctica) terminado con ' : ' cerrado con ') + cumplimiento(L) + ' % de cumplimiento.</div></div><p style="font-size:16px;margin-bottom:14px">' + (L.capa ? 'No se tocó el inventario. Tu práctica queda en el panel del supervisor.' : res === 'ya' ? 'Este lote ya estaba registrado; no se duplicó nada.' : 'Se descontó del inventario lo que de verdad se usó y entró lo producido' + (plan.sal.length ? ': ' + h(plan.sal.map(x => NF.format(x.q) + ' ' + x.nombre).join(', ')) : '') + '. Las etiquetas salen por Producción.') + '</p><div class="duo"><button class="bt' + (L.capa ? ' ac' : '') + '" data-pg="close">Listo</button>' + (L.capa ? '' : '<button class="bt ac" data-pg="aProd">Ver en Producción</button>') + '</div>');
-  } catch(e){ console.error(e); G.reg = false; render(); aviso(e && e.code === 'permission-denied' ? 'No se pudo registrar: falta permiso en Firestore.' : 'No se pudo registrar (' + ((e && (e.code || e.message)) || 'error') + '). Revisa la conexión y vuelve a intentar: no se duplica.'); }
+  } catch(e){ console.error(e); G.reg = false; render(); aviso(e && e.code === 'permission-denied' ? 'No se pudo registrar: falta permiso en Firestore.' : e && e.code === 'resource-exhausted' ? 'No se pudo registrar: se acabó el límite diario de Firebase. Se reinicia en la noche o sube el plan.' : 'No se pudo registrar (' + ((e && (e.code || e.message)) || 'error') + '). Revisa la conexión y vuelve a intentar: no se duplica.'); }
 }
 async function anular(L, mot){
   if(G.reg) return; G.reg = true; render();
