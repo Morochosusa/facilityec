@@ -2226,6 +2226,18 @@
 #pg-root .sal-r label small,#pg-root .ing-ed label small{display:block;font-size:13px;color:var(--mu);font-weight:700;margin-bottom:3px}
 #pg-root .sal-r .sal-n,#pg-root .ing-ed label:first-child{grid-column:1/-1}
 #pg-root .sal-r .entrada,#pg-root .ing-ed .entrada{min-height:50px;font-size:17px}
+#pg-root .ing-ed.ie{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4px 8px;align-items:end;padding:10px;margin-bottom:10px;border:2px solid var(--bd);border-radius:14px;background:var(--s2,#f6f4ee)}
+#pg-root .ie .duo{display:contents}
+#pg-root .ie>.ie-x,#pg-root .ie>.aviso,#pg-root .ie>.equiv{grid-column:1/-1}
+@media (max-width:560px){#pg-root .ing-ed.ie{grid-template-columns:1fr 1fr}#pg-root .ie>.bt,#pg-root .ie>.entrada{grid-column:1/-1}}
+#pg-root .ie>.bt,#pg-root .ie>.entrada{min-height:46px;margin-bottom:0}
+#pg-root .ie>.entrada{height:46px}
+#pg-root .ie .duo{gap:8px}
+#pg-root .ie .duo .entrada{min-height:46px;height:46px;padding:6px 12px}
+#pg-root .ie .duo label small{margin-bottom:2px}
+#pg-root select.entrada{-webkit-appearance:none;appearance:none;padding-right:34px;background:var(--s1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+#pg-root .ie-x{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+#pg-root .ie-x .link{min-height:0;padding:6px 0}
 @media (min-width:700px){#pg-root .sal-r{grid-template-columns:2fr 1.4fr 1fr}
 #pg-root .ing-ed{grid-template-columns:2fr 1fr .8fr}
 #pg-root .sal-r .sal-n,#pg-root .ing-ed label:first-child{grid-column:auto}}
@@ -10207,7 +10219,7 @@ const usados = R => { const s = {}; activos(R).forEach(p => { if(p.tipo === 'ing
 function validar(R){
   const e = [];
   if(!esT(R)){ if(!R.mp || !R.mp.pid) e.push('Elige la materia prima'); else if(factor(R.mp) == null) e.push('Falta la equivalencia de la materia prima'); }
-  const us = usados(R); R.ingredientes.forEach(i => { if(!us[i.id]) return; if(!i.pid) e.push('Elige el producto de ' + i.n); else if(factor(i) == null) e.push('Falta la equivalencia de ' + i.n); });
+  const us = usados(R); R.ingredientes.forEach(i => { if(!us[i.id] || i.sin) return; if(!i.pid) e.push('Elige el producto de ' + i.n); else if(factor(i) == null) e.push('Falta la equivalencia de ' + i.n); });
   activos(R).forEach(p => {
     if(p.tipo === 'porcionado' && !(R.salida && R.salida.pid)) e.push('Elige qué producto sale en "' + p.t + '"');
     if(p.tipo === 'despiece') { if(!p.salidas.length) e.push('Agrega los cortes de "' + p.t + '"'); p.salidas.forEach(s => { if(!s.pid) e.push('Elige el producto del corte ' + (s.n || '')); }); }
@@ -10218,7 +10230,7 @@ function costoReceta(R){
   const faltan = [], filas = []; let total = 0;
   const mpc = esT(R) ? 0 : R.mp ? cUni(R.mp) : null; if(mpc == null) faltan.push('materia prima'); else total += R.base * mpc;
   const us = usados(R);
-  R.ingredientes.filter(i => us[i.id]).forEach(i => { const c = cUni(i); if(c == null) faltan.push(i.n); else { filas.push({i:i, c:i.q * c}); total += i.q * c; } });
+  R.ingredientes.filter(i => us[i.id] && !i.sin).forEach(i => { const c = cUni(i); if(c == null) faltan.push(i.n); else { filas.push({i:i, c:i.q * c}); total += i.q * c; } });
   return {total:total, filas:filas, faltan:faltan, mp:mpc == null ? null : R.base * mpc};
 }
 
@@ -10307,7 +10319,7 @@ function costear(L){
   const mpc = esT(R) ? 0 : cUni(R.mp), mp = mpc == null ? null : L.kg * mpc; if(mp == null) faltan.push('materia prima');
   let ing = 0;
   R.ingredientes.forEach(i => { let real = 0; ps.forEach(q => { const a = ((L.regs[q.id] || {}).ing || {})[i.id]; if(a) real += a.q; });
-    if(real > 0){ const c = cUni(i); if(c == null) faltan.push(i.n); else ing += real * c; } });
+    if(real > 0 && !i.sin){ const c = cUni(i); if(c == null) faltan.push(i.n); else ing += real * c; } });
   const total = (mp || 0) + ing, pc = ps.filter(q => q.tipo === 'porcionado')[0]; let unidad = null;
   if(pc){ const r = L.regs[pc.id] || {}; unidad = {cant:r.porciones || 0, porUnidad:r.porciones ? total / r.porciones : null, porKg:r.peso ? total / r.peso : null}; }
   return {mp:mp, ing:ing, total:total, faltan:faltan, unidad:unidad, fecha:nowIso()};
@@ -10447,7 +10459,7 @@ function vReceta(){
     '<div class="aviso wn"><span>⚠️</span><div>Los rangos de temperatura y los tiempos se cargan solo con respaldo de la norma de inocuidad de Facility EC.</div></div>' +
     (errs.length ? '<div class="aviso er"><span>⛔</span><div>La receta no se puede usar todavía:<br>' + errs.map(x => '• ' + h(x)).join('<br>') + '</div></div>' : '') +
     '<div class="card"><h2>' + h(R.nombre) + '</h2><p class="sub">Versión ' + R.version + '. ' + (esT(R) ? 'Receta por tanda. Cantidades por 1 tanda' : 'Materia prima: ' + h(R.mp.n || '—') + '. Cantidades por ' + NF.format(R.base) + ' kg') + (R.unidades ? '; se cuentan ' + h(R.unidades) : '') + '. Código de lote ' + h(R.prefijo) + '. ' + (R.video ? 'Con video de la receta. ' : '') + (R.activa === false ? '<b class="wnc">Inactiva: no aparece en cocina.</b>' : 'Disponible en cocina.') + '</p><button class="bt" data-pg="edRec" style="margin-top:12px">Editar datos de la receta</button><button class="link" data-pg="rdel" style="margin-top:10px">Eliminar esta receta</button></div>' +
-    '<div class="card"><h2>Ingredientes por ' + (esT(R) ? '1 tanda' : NF.format(R.base) + ' kg') + '</h2>' + (R.ingredientes.length ? R.ingredientes.map((i, k) => '<div class="fila"><div class="t"><b>' + h(i.n) + '</b><small>' + (i.pid ? '' : 'Falta elegir el producto') + '</small></div><div class="fin"><b style="color:var(--tx);font-size:17px">' + NF.format(i.q) + ' ' + h(i.u) + '</b></div><div class="ctr"><button class="mini" data-pg="ingSube" data-v="' + k + '" aria-label="Subir"' + (k ? '' : ' disabled') + '>↑</button><button class="mini" data-pg="ingBaja" data-v="' + k + '" aria-label="Bajar"' + (k < R.ingredientes.length - 1 ? '' : ' disabled') + '>↓</button></div></div>').join('') : '<p class="sub">Esta receta no usa ingredientes.</p>') + '<button class="bt" data-pg="edIng" style="margin-top:10px">Editar ingredientes</button></div>' +
+    '<div class="card"><h2>Ingredientes por ' + (esT(R) ? '1 tanda' : NF.format(R.base) + ' kg') + '</h2>' + (R.ingredientes.length ? R.ingredientes.map((i, k) => '<div class="fila"><div class="t"><b>' + h(i.n) + '</b><small>' + (i.sin ? 'No descuenta inventario' : i.pid ? '' : 'Falta elegir el producto') + '</small></div><div class="fin"><b style="color:var(--tx);font-size:17px">' + NF.format(i.q) + ' ' + h(i.u) + '</b></div><div class="ctr"><button class="mini" data-pg="ingSube" data-v="' + k + '" aria-label="Subir"' + (k ? '' : ' disabled') + '>↑</button><button class="mini" data-pg="ingBaja" data-v="' + k + '" aria-label="Bajar"' + (k < R.ingredientes.length - 1 ? '' : ' disabled') + '>↓</button></div></div>').join('') : '<p class="sub">Esta receta no usa ingredientes.</p>') + '<button class="bt" data-pg="edIng" style="margin-top:10px">Editar ingredientes</button></div>' +
     '<div class="card"><h2>Pasos (' + n0 + ' activos de ' + R.pasos.length + ')</h2>' + R.pasos.map((p, i) => { const on = p.activo !== false; if(on) k++; return '<div class="paso-ed' + (on ? '' : ' off') + '"><span class="num">' + (on ? k : '–') + '</span><div class="t"><b>' + h(p.t) + (p.critico ? ' <span class="pcc">Crítico</span>' : '') + '</b><small>' + TIPOS[p.tipo] + (p.tipo === 'medicion' ? ', ' + rangoTxt(p) : p.tipo === 'temporizador' ? ', ' + p.minutos + ' min' : p.tipo === 'despiece' ? ', ' + p.salidas.length + ' cortes' : '') + (p.foto ? ', con foto' : '') + (p.video ? ', con video' + (p.videoObligatorio ? ' obligatorio' : '') : '') + (on ? '' : '. Inactivo') + '</small></div><button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + (on ? 'Desactivar' : 'Activar') + ' ' + h(p.t) + '" data-pg="tgPaso" data-v="' + i + '"><span></span></button><div class="ctr"><button class="mini" data-pg="sube" data-v="' + i + '" aria-label="Subir"' + (i ? '' : ' disabled') + '>↑</button><button class="mini" data-pg="baja" data-v="' + i + '" aria-label="Bajar"' + (i < R.pasos.length - 1 ? '' : ' disabled') + '>↓</button><button class="mini" data-pg="edPaso" data-v="' + i + '" aria-label="Editar">✎</button></div></div>'; }).join('') +
     '<button class="bt" data-pg="edPaso" data-v="nuevo" style="margin-top:12px">+ Agregar paso</button></div>' +
     '<div class="card"><h2>Costo de la receta</h2><p class="sub" style="margin-bottom:8px">Estimado para ' + (esT(R) ? '1 tanda' : NF.format(R.base) + ' kg') + ', con los costos del inventario.</p><div class="tabla-w"><table>' + (esT(R) ? '' : '<tr><td>' + h(R.mp.n || 'Materia prima') + ' (' + NF.format(R.base) + ' kg)</td><td class="n">' + (cs.mp == null ? '<span class="wnc">sin costo</span>' : money(cs.mp)) + '</td></tr>') + cs.filas.map(f => '<tr><td>' + h(f.i.n) + ' (' + NF.format(f.i.q) + ' ' + h(f.i.u) + ')</td><td class="n">' + money(f.c) + '</td></tr>').join('') + '<tr><td><b>Total</b></td><td class="n"><b>' + money(cs.total) + '</b></td></tr><tr><td>' + (esT(R) ? 'Por tanda' : 'Por kg de materia prima') + '</td><td class="n">' + money(cs.total / R.base) + '</td></tr></table></div>' +
@@ -10473,11 +10485,11 @@ function equivHTML(ing, k){
 function formIng(){
   const R = rsel(), E = G.ed;
   abrirHoja(hojaCab('Ingredientes', R.nombre) + '<p class="sub" style="margin-bottom:12px">Cantidades por ' + (esT(R) ? '1 tanda' : NF.format(R.base) + ' kg de ' + h((R.mp.n || 'materia prima').toLowerCase())) + '. El producto se elige del inventario; así el descuento es exacto.</p><div id="ilist">' +
-    E.ings.map((i, k) => '<div class="ing-ed" data-ir="' + k + '" style="display:block"><button class="bt" data-pg="ingPick" data-v="' + k + '" style="margin-bottom:8px;min-height:54px">' + (i.pid ? h(i.n) : 'Elegir producto del inventario') + '</button><div class="duo"><label><small>Cantidad</small><input class="entrada" data-f="q" inputmode="decimal" value="' + (i.q != null ? h(NFi.format(i.q)) : '') + '"></label><label><small>Unidad</small><select class="entrada" data-f="u">' + UREC.map(u => '<option' + (u === i.u ? ' selected' : '') + '>' + u + '</option>').join('') + '</select></label></div>' + equivHTML(i, k) + '<button class="link" data-pg="ingDel" data-v="' + k + '">Quitar</button></div>').join('') + '</div>' +
+    E.ings.map((i, k) => '<div class="ing-ed ie" data-ir="' + k + '">' + (i.sin ? '<input class="entrada" data-f="n" placeholder="Nombre, ej.: Agua" value="' + h(i.n || '') + '">' : '<button class="bt" data-pg="ingPick" data-v="' + k + '">' + (i.pid ? h(i.n) : 'Elegir producto del inventario') + '</button>') + '<div class="duo"><label><small>Cantidad</small><input class="entrada" data-f="q" inputmode="decimal" value="' + (i.q != null ? h(NFi.format(i.q)) : '') + '"></label><label><small>Unidad</small><select class="entrada" data-f="u">' + UREC.map(u => '<option' + (u === i.u ? ' selected' : '') + '>' + u + '</option>').join('') + '</select></label></div>' + (i.sin ? '' : equivHTML(i, k)) + '<div class="ie-x"><button class="link" data-pg="ingSin" data-v="' + k + '">' + (i.sin ? 'Elegir producto del inventario' : 'No descuenta inventario (agua, hielo)') + '</button><button class="link" data-pg="ingDel" data-v="' + k + '">Quitar</button></div></div>').join('') + '</div>' +
     '<button class="bt" data-pg="addIng" style="margin:10px 0">+ Agregar ingrediente</button><div class="duo"><button class="bt" data-pg="close">Cancelar</button><button class="bt ac" data-pg="saveIng">Guardar</button></div>');
 }
 function moverIng(i, d){ nuevaVersion(rsel().id, r => { const a = r.ingredientes, t = a[i + d]; if(!t) return; a[i + d] = a[i]; a[i] = t; const ids = a.map(x => x.id); r.pasos.forEach(p => { if(p.ings) p.ings = ids.filter(x => p.ings.indexOf(x) >= 0); }); }); render(); }
-function leerIng(){ $$('#ilist [data-ir]').forEach(row => { const k = +row.dataset.ir, i = G.ed.ings[k]; if(!i) return; i.q = num(row.querySelector('[data-f=q]').value); i.u = row.querySelector('[data-f=u]').value; const ef = row.querySelector('[data-ef]'); if(ef){ const f = num(ef.value); i.f = f > 0 ? f : null; } else i.f = null; if(isNaN(i.q)) i.q = null; }); }
+function leerIng(){ $$('#ilist [data-ir]').forEach(row => { const k = +row.dataset.ir, i = G.ed.ings[k]; if(!i) return; if(i.sin){ const nn = row.querySelector('[data-f=n]'); if(nn) i.n = nn.value.trim(); } i.q = num(row.querySelector('[data-f=q]').value); i.u = row.querySelector('[data-f=u]').value; const ef = row.querySelector('[data-ef]'); if(ef){ const f = num(ef.value); i.f = f > 0 ? f : null; } else i.f = null; if(isNaN(i.q)) i.q = null; }); }
 function formPaso(){
   const E = G.ed, p = E.p, R = rsel(); let extra = '';
   if(p.tipo === 'confirmar') extra = '<div class="campo"><label for="fi">Puntos a verificar, uno por línea</label><textarea class="entrada" id="fi">' + h((p.items || []).join('\n')) + '</textarea></div>';
@@ -10541,7 +10553,7 @@ function formNueva(){
 function planInventario(L){
   const R = L.rec, ps = pasos(L), sal = [], uso = [], resp = L.cocinero;
   if(!esT(R)){ const mf = factor(R.mp); uso.push({sec:R.mp.sec, pid:R.mp.pid, nombre:R.mp.n, q:r3(L.kg * mf), nota:'Para producir ' + L.producto}); }
-  R.ingredientes.forEach(i => { let real = 0; ps.forEach(p => { const a = ((L.regs[p.id] || {}).ing || {})[i.id]; if(a) real += a.q; }); if(real > 0) uso.push({sec:i.sec, pid:i.pid, nombre:i.n, q:r3(real * factor(i)), nota:'Para producir ' + L.producto}); });
+  R.ingredientes.forEach(i => { let real = 0; ps.forEach(p => { const a = ((L.regs[p.id] || {}).ing || {})[i.id]; if(a) real += a.q; }); if(real > 0 && !i.sin) uso.push({sec:i.sec, pid:i.pid, nombre:i.n, q:r3(real * factor(i)), nota:'Para producir ' + L.producto}); });
   const entra = (item, kg, paq) => { if(!item) return 0; if(esMasa(item)){ const ib = invBase(item), g = kg * 1000; return ib ? r3(g / ib.b) : 0; } return paq || 0; };
   ps.forEach(p => {
     const r = L.regs[p.id] || {};
@@ -10715,8 +10727,9 @@ const ACT = {
   ingSube:v => { moverIng(+v, -1); },
   ingBaja:v => { moverIng(+v, 1); },
   ingDel:v => { leerIng(); G.ed.ings.splice(+v, 1); formIng(); },
+  ingSin:v => { leerIng(); const i = G.ed.ings[+v]; i.sin = !i.sin; i.pid = null; i.sec = null; i.n = ''; i.f = null; formIng(); },
   ingPick:v => { leerIng(); elegir('Producto del inventario', ['mp', 'directo', 'terminado'], x => { const i = G.ed.ings[+v]; i.pid = x.id; i.sec = x.sec; i.n = x.nombre; i.f = null; formIng(); }); },
-  saveIng:() => { leerIng(); const R = rsel(); for(const i of G.ed.ings){ if(!i.pid) return aviso('Elige el producto de cada ingrediente'); if(!(i.q > 0)) return aviso('Revisa la cantidad de ' + i.n); if(factor(i) == null) return aviso('Falta la equivalencia de ' + i.n); }
+  saveIng:() => { leerIng(); const R = rsel(); for(const i of G.ed.ings){ if(i.sin){ if(!i.n) return aviso('Escribe el nombre del ingrediente'); if(!(i.q > 0)) return aviso('Revisa la cantidad de ' + i.n); continue; } if(!i.pid) return aviso('Elige el producto de cada ingrediente'); if(!(i.q > 0)) return aviso('Revisa la cantidad de ' + i.n); if(factor(i) == null) return aviso('Falta la equivalencia de ' + i.n); }
     nuevaVersion(R.id, r => { r.ingredientes = G.ed.ings; const ids = G.ed.ings.map(x => x.id); r.pasos.forEach(p => { if(p.ings) p.ings = ids.filter(x => p.ings.indexOf(x) >= 0); }); }); cerrarHoja(); render(); aviso('✅ Guardado como versión ' + rsel().version); },
   tgPaso:v => { const R = rsel(), p = R.pasos[+v], on = p.activo !== false; if(on && activos(R).length < 2) return aviso('El proceso necesita al menos un paso activo'); if(!on && p.tipo === 'ingredientes' && !(p.ings || []).length) return aviso('Edita el paso y elige sus ingredientes antes de activarlo'); nuevaVersion(R.id, r => { r.pasos[+v].activo = !on; }); render(); aviso(p.t + ': ' + (on ? 'desactivado' : 'activado') + '. Versión ' + rsel().version); },
   sube:v => { nuevaVersion(rsel().id, r => { const i = +v, t = r.pasos[i - 1]; r.pasos[i - 1] = r.pasos[i]; r.pasos[i] = t; }); render(); },
