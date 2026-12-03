@@ -3065,12 +3065,12 @@ async function crearGuiaDespacho() {
 
   const faltantes = itemsSeleccionados.filter(it => {
     if (!sacaDeInventario(it)) return false;
-    const disponible = inventarioActual[it.producto_id] ? (inventarioActual[it.producto_id].cantidad_actual || 0) : 0;
+    const disponible = gdStock(it);
     return it.cantidad_despachada > disponible;
   });
   if (faltantes.length > 0) {
     const detalle = faltantes.map(it => {
-      const disponible = inventarioActual[it.producto_id] ? (inventarioActual[it.producto_id].cantidad_actual || 0) : 0;
+      const disponible = gdStock(it);
       return `- ${it.producto_nombre} (${it.unidad_medida}): envias ${it.cantidad_despachada}, en inventario hay ${disponible}`;
     }).join("\n");
     if (!confirm(`Estos productos superan lo que hay en inventario:\n\n${detalle}\n\nSi no registraste la produccion o la entrada, el inventario quedara en negativo.\n\n¿Despachar de todas formas?`)) {
@@ -3457,7 +3457,7 @@ function frioResumen(g){
   return {alerta:alerta, espera:espera};
 }
 let gdGuard = {id: null, until: 0};
-const gdStock = it => inventarioActual[it.producto_id] ? (inventarioActual[it.producto_id].cantidad_actual || 0) : 0;
+const gdStock = it => { const v = window.fxStockDe ? window.fxStockDe(it.producto_id) : null; return v != null ? v : (inventarioActual[it.producto_id] ? (inventarioActual[it.producto_id].cantidad_actual || 0) : 0); };   // mismo número que Inventario
 const gdSaca = it => it.origen === "stock" || it.origen === "procesado";
 const gdFmt = n => new Intl.NumberFormat("es-EC", { maximumFractionDigits: 2 }).format(n);
 function gdToast(m) { if (window.lcToast) lcToast(m); else mostrarAviso(m, "ok"); }
@@ -9612,6 +9612,8 @@ function cfCrear(alc, ids, nombre){
 }
 const estProd = id => ((F.dat || {})[id] || {}).est || '';
 function filasInv(sec){ return filasInvTodo(sec).filter(r => !estProd(r.id)); }
+let stMapa = null, stMapaMs = 0;
+window.fxStockDe = pid => { try { const ahora = Date.now(); if(!stMapa || ahora - stMapaMs > 400){ const m = {}; SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { if(!(r.id in m)) m[r.id] = r.stock; })); stMapa = m; stMapaMs = ahora; } return pid in stMapa ? stMapa[pid] : null; } catch(e){ return null; } };
 function filasInvTodo(sec){
   const P = prodIds(), out = [], leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, U = uniMapa();
   const meta = id => catPor(id) || {};
