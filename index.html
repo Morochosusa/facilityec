@@ -128,7 +128,7 @@
     letter-spacing: 0.03em;
   }
 
-  #lista-productos, #lista-productos-compra {
+  #lista-productos-compra {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 8px;
@@ -136,93 +136,17 @@
     align-items: start;
   }
   @media (max-width: 1300px) {
-    #lista-productos, #lista-productos-compra { grid-template-columns: repeat(4, 1fr); }
+    #lista-productos-compra { grid-template-columns: repeat(4, 1fr); }
   }
   @media (max-width: 900px) {
-    #lista-productos, #lista-productos-compra { grid-template-columns: repeat(2, 1fr); }
+    #lista-productos-compra { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 560px) {
-    #lista-productos, #lista-productos-compra { grid-template-columns: 1fr; }
+    #lista-productos-compra { grid-template-columns: 1fr; }
   }
   .categoria-title, .subcategoria-title {
     grid-column: 1 / -1;
   }
-  .item {
-    background: #fff;
-    margin: 0;
-    border-radius: 10px;
-    border: 1px solid #e2e0d6;
-    padding: 10px 12px;
-    display: none;
-  }
-  .item.checked {
-    border-color: #7f77dd;
-    background: #f7f6fd;
-  }
-  .item-row1 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-  }
-  .item-row1 input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-  }
-  .item-thumb {
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 500;
-    color: #4285f4;
-    background: #eeedfe;
-    overflow: hidden;
-  }
-  .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .item-texto { flex: 1; min-width: 0; }
-  .item-nombre { font-size: 15px; font-weight: 500; }
-  .item-unidad { font-size: 12px; color: #888780; }
-  .item.checked .item-nombre,
-  .item.checked .item-unidad {
-    text-decoration: line-through;
-    color: #b4b2a9;
-  }
-
-  .item-detalle {
-    display: none;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #e2e0d6;
-    gap: 10px;
-  }
-  .item.checked .item-detalle { display: flex; }
-  .item-detalle > div { flex: 1; }
-  .item-detalle label { margin-bottom: 4px; }
-  .item-detalle input, .item-detalle select {
-    width: 100%;
-    padding: 8px;
-    font-size: 14px;
-    border-radius: 6px;
-    border: 1px solid #b4b2a9;
-  }
-
-  .buscador {
-    margin: 14px;
-  }
-  .buscador input {
-    width: 100%;
-    padding: 12px;
-    font-size: 15px;
-    border-radius: 10px;
-    border: 1px solid #b4b2a9;
-  }
-
   .barra-inferior {
     position: fixed;
     bottom: 0;
@@ -679,8 +603,7 @@
   body.touch .nav-item{min-height:56px;font-size:16px}
   body.touch .btn-despachar,body.touch .btn-secundario,body.touch .btn-chico,body.touch .btn-cerrar{min-height:56px;font-size:16px}
   body.touch select,body.touch input[type=text],body.touch input[type=number],body.touch input[type=password]{min-height:52px;font-size:17px}
-  body.touch .item-row1 input[type=checkbox]{width:30px;height:30px}
-  body.touch .guia-card,body.touch .item{min-height:56px}
+  body.touch .guia-card{min-height:56px}
   body.touch.pr-on .topbar{display:none}
   body.pr-on .clock-fab{display:none}
 
@@ -781,7 +704,7 @@
   }
 
   @media print {
-    .sidebar, .topbar, .barra-inferior, .buscador, .panel, .clock-fab, #lista-productos, #lista-productos-compra { display: none !important; }
+    .sidebar, .topbar, .barra-inferior, .panel, .clock-fab, #lista-productos-compra { display: none !important; }
   }
 
   .vista { display: none; }
@@ -943,6 +866,7 @@
   .gd-gav .gd-gav-box{flex:0 0 110px;height:46px;border:2px solid #000;border-radius:4px}
   @media print{
     #guias-detalle .gd-print{display:block;color:#000}
+    #guias-detalle .gd-ptit{font-size:14px;font-weight:800;margin:0 0 6px}
     #guias-detalle .badge.por_despachar,#guias-detalle .btn-cerrar{display:none !important}
     #guias-detalle .gd-pr{display:grid;grid-template-columns:minmax(0,2fr) 90px minmax(0,1.5fr) minmax(0,1.5fr);gap:10px;padding:1px 0;line-height:1.1;border-bottom:1px solid #ccc;break-inside:avoid;font-size:11px;align-items:end}
     #guias-detalle .gd-pq{display:grid;grid-template-columns:34px 1fr;gap:5px;align-items:baseline;text-align:left;padding-right:0;min-width:0}
@@ -1083,7 +1007,7 @@
       font-weight: 500;
     }
     #lista-compra-detalle .btn-imprimir { display: none !important; }
-    #listas-compra-pendientes, #lista-productos-compra, #lista-productos-proveedor, #recepciones-proveedor-lista, .compra-top-grid, .buscador { display: none !important; }
+    #listas-compra-pendientes, #lista-productos-compra, #lista-productos-proveedor, #recepciones-proveedor-lista, .compra-top-grid { display: none !important; }
   }
   #pr-root .gsec{grid-column:1/-1;font-weight:800;font-size:calc(var(--u,1)*17px);letter-spacing:.06em;text-transform:uppercase;opacity:.7;padding:6px 4px 0}
 
@@ -1874,28 +1798,7 @@
   @media (min-width:700px){#fx-root{max-width:900px}.fx-kp{grid-template-columns:repeat(5,1fr)}}
   #fx-root .fx-scroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px} #fx-root .fx-scroll .rx-chip{flex:0 0 auto;white-space:nowrap}
 
-  /* ===== Despacho manual · mobile first ===== */
-  #vista-despacho .dsp-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
-  #vista-despacho .dsp-chip { flex: 1 1 auto; min-height: 48px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid #b4b2a9; background: #fff; font-size: 15px; font-weight: 500; color: #3d3d3a; font-family: inherit; }
-  #vista-despacho .dsp-chip.on { background: #4285f4; border-color: #4285f4; color: #fff; }
-  #vista-despacho #local { display: none; }
-  #vista-despacho #cargar-lista-compra { min-height: 48px; font-size: 16px; }
-  #vista-despacho .buscador { position: sticky; top: 0; z-index: 5; margin: 0; padding: 10px 14px; background: #f5f4ee; }
-  #vista-despacho .buscador input { min-height: 48px; font-size: 16px; }
-  #vista-despacho #lista-productos { padding-bottom: 100px; }
-  #vista-despacho .item { padding: 10px; }
-  #vista-despacho .item-row1 { min-height: 56px; }
-  #vista-despacho .item-row1 input[type="checkbox"] { width: 30px; height: 30px; }
-  #vista-despacho .item.checked .item-nombre, #vista-despacho .item.checked .item-unidad { text-decoration: none; color: inherit; }
-  #vista-despacho .item.checked .item-nombre { font-weight: 600; }
-  #vista-despacho .item-detalle { flex-direction: column; gap: 10px; }
-  #vista-despacho .item-detalle select { min-height: 48px; font-size: 16px; }
-  #vista-despacho .dsp-qty { display: flex; gap: 8px; align-items: stretch; }
-  #vista-despacho .dsp-qty input { flex: 1; min-width: 0; min-height: 52px; font-size: 22px; font-weight: 600; text-align: center; }
-  #vista-despacho .dsp-qb { width: 60px; min-height: 52px; border-radius: 12px; border: 1.5px solid #4285f4; background: #fff; color: #4285f4; font-size: 28px; line-height: 1; font-family: inherit; }
-  #vista-despacho .dsp-qb:active { background: #e8f0fe; }
   .barra-inferior .btn-despachar { min-height: 52px; flex: 1; max-width: 260px; }
-  @media (min-width: 900px) { #vista-despacho .dsp-chip { flex: 0 0 auto; } #vista-despacho .item-detalle { flex-direction: row; } }
 
   /* ===== Guías · mobile first ===== */
   @media screen { #guias-detalle .btn-cerrar { flex: 0 0 auto; width: 50px; height: 50px; min-height: 50px; border-radius: 50%; background: #2c2c2a; color: #fff; font-size: 32px; line-height: 1; padding: 0 0 4px; display: flex; align-items: center; justify-content: center; } }
@@ -1924,13 +1827,8 @@
   }
 
   /* ===== Despacho: pestañas ===== */
-  .dsp-tabs { display: flex; gap: 8px; padding: 10px 14px 0; }
-  .dsp-tab { flex: 1; min-height: 46px; border-radius: 12px; border: 1.5px solid #b4b2a9; background: #fff; font: inherit; font-weight: 700; font-size: 14px; color: #3d3d3a; }
-  .dsp-tab.on { background: #4285f4; border-color: #4285f4; color: #fff; }
-  .dsp-n { background: #c0392b; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
-  .dsp-n:empty { display: none; }
   #dsp-lista, #guias-lista { padding-top: 10px; }
-  @media print { .dsp-tabs, #dsp-pd, #dsp-man { display: none !important; } #guias-detalle .gd-screen { display: none !important; } }
+  @media print { #dsp-pd { display: none !important; } #guias-detalle .gd-screen { display: none !important; } }
 
   /* ===== Despacho: revisado ===== */
   .gd-row .gd-nm { display: flex; align-items: flex-start; gap: 10px; }
@@ -2373,34 +2271,7 @@ body:not(.touch) #pg-root .pg-top .marca small{font-size:16px;color:var(--tx)}
 
 <!-- VISTA: DESPACHO -->
 <div class="vista" id="vista-despacho">
-  <div class="dsp-tabs"><button class="dsp-tab on" id="dsp-tab-pd" onclick="dspTab('pd')">📦 Por despachar <span id="dsp-n" class="dsp-n"></span></button><button class="dsp-tab" id="dsp-tab-man" onclick="dspTab('man')">✍ Despacho manual</button></div>
   <div id="dsp-pd"><div id="dsp-lista"></div><div id="dsp-detalle"></div></div>
-  <div id="dsp-man" style="display:none">
-  <div class="panel">
-    <label for="local">Local de destino</label>
-    <div id="local-chips" class="dsp-chips"></div>
-    <select id="local" onchange="actualizarSelectListaCompra(); syncLocalChips()">
-      <option value="la_victoria">La Victoria</option>
-      <option value="el_salado">El Salado</option>
-      <option value="facility_feria_libre">Facility Feria Libre</option>
-    </select>
-    <label for="cargar-lista-compra" style="margin-top:10px;">Cargar lista de compras pendiente (opcional)</label>
-    <select id="cargar-lista-compra" onchange="cargarListaCompraEnDespacho()">
-      <option value="">-- Ninguna --</option>
-    </select>
-  </div>
-
-  <div class="buscador">
-    <input type="text" id="buscador" placeholder="Buscar producto..." oninput="filtrarProductos()">
-  </div>
-
-  <div id="lista-productos"></div>
-
-  <div class="barra-inferior">
-    <span class="contador" id="contador">0 items seleccionados</span>
-    <button class="btn-despachar" id="btn-despachar" onclick="crearGuiaDespacho()">Crear guia de despacho</button>
-  </div>
-</div>
 </div>
 
 <!-- VISTA: GUIAS -->
@@ -2888,238 +2759,10 @@ const NOMBRES_CATEGORIA = {
   panaderia: "Panaderia",
   limpieza: "Limpieza"
 };
-const NOMBRES_SUBCATEGORIA = {
-  mercado: "Mercado",
-  facility: "Facility",
-  bodega: "Bodega"
-};
-const ORDEN_CATEGORIA = ["empacado", "procesado"];
-const ORDEN_SUBCATEGORIA = ["mercado", "facility", "bodega"];
-const ORDEN_SUBCATEGORIA_DESPACHO = ["mercado", "facility", "bodega"];
-const ORDEN_SUBCATEGORIA_MERCADO = ["mercado"];
-
-function obtenerIniciales(nombre) {
-  const palabras = nombre.trim().split(/\s+/);
-  if (palabras.length === 1) return palabras[0].slice(0, 2).toUpperCase();
-  return (palabras[0][0] + palabras[1][0]).toUpperCase();
-}
-
-function renderProductos() {
-  const contenedor = document.getElementById("lista-productos");
-  contenedor.innerHTML = "";
-
-  ORDEN_CATEGORIA.forEach(cat => {
-    const productosCategoria = PRODUCTOS.filter(p => p.categoria === cat);
-    if (productosCategoria.length === 0) return;
-
-    const catTitle = document.createElement("div");
-    catTitle.className = "categoria-title";
-    catTitle.textContent = NOMBRES_CATEGORIA[cat] || cat;
-    contenedor.appendChild(catTitle);
-
-    ORDEN_SUBCATEGORIA_DESPACHO.forEach(sub => {
-      const productosSub = productosCategoria.filter(p => p.subcategoria === sub);
-      if (productosSub.length === 0) return;
-
-      const subTitle = document.createElement("div");
-      subTitle.className = "subcategoria-title";
-      subTitle.textContent = NOMBRES_SUBCATEGORIA[sub] || sub;
-      contenedor.appendChild(subTitle);
-
-      productosSub.forEach(p => {
-        const item = document.createElement("div");
-        item.className = "item";
-        item.dataset.id = p.id;
-        item.dataset.nombre = p.nombre.toLowerCase();
-        item.innerHTML = `
-          <div class="item-row1" onclick="if(event.target.type!=='checkbox'){document.getElementById('chk_${p.id}').checked=!document.getElementById('chk_${p.id}').checked; toggleItem('${p.id}');}">
-            <input type="checkbox" id="chk_${p.id}" onchange="toggleItem('${p.id}')">
-            <div class="item-thumb">${obtenerIniciales(p.nombre)}</div>
-            <div class="item-texto">
-              <div class="item-nombre">${p.nombre}</div>
-              <div class="item-unidad">${p.unidad}</div>
-            </div>
-          </div>
-          <div class="item-detalle">
-            <div>
-              <label>Cantidad despachada</label>
-              <div class="dsp-qty"><button type="button" class="dsp-qb" onclick="stepCant('${p.id}',-1)" aria-label="Menos">−</button><input type="number" inputmode="decimal" id="cant_${p.id}" min="0" step="0.5" placeholder="0"><button type="button" class="dsp-qb" onclick="stepCant('${p.id}',1)" aria-label="Más">+</button></div>
-            </div>
-            <div>
-              <label>Origen</label>
-              <select id="origen_${p.id}">
-                <option value="stock">Ya en stock</option>
-                <option value="compra_directa">Compra directa</option>
-                <option value="procesado">Producido en Facility</option>
-              </select>
-            </div>
-          </div>
-        `;
-        contenedor.appendChild(item);
-      });
-    });
-  });
-
-  mostrarTodosLosItems();
-}
-
-function mostrarTodosLosItems() {
-  document.querySelectorAll(".item").forEach(el => el.style.display = "block");
-}
-
-function filtrarProductos() {
-  const q = document.getElementById("buscador").value.toLowerCase().trim();
-
-  document.querySelectorAll(".item").forEach(el => {
-    el.style.display = el.dataset.nombre.includes(q) ? "block" : "none";
-  });
-
-  // Ocultar titulos de categoria/subcategoria que no tengan items visibles debajo
-  const contenedor = document.getElementById("lista-productos");
-  const hijos = Array.from(contenedor.children);
-
-  hijos.forEach((el, i) => {
-    if (el.classList.contains("categoria-title") || el.classList.contains("subcategoria-title")) {
-      let tieneItemsVisibles = false;
-      for (let j = i + 1; j < hijos.length; j++) {
-        const siguiente = hijos[j];
-        if (siguiente.classList.contains("categoria-title")) break;
-        if (el.classList.contains("subcategoria-title") && siguiente.classList.contains("subcategoria-title")) break;
-        if (siguiente.classList.contains("item") && siguiente.style.display !== "none") {
-          tieneItemsVisibles = true;
-          break;
-        }
-      }
-      el.style.display = tieneItemsVisibles ? "block" : "none";
-    }
-  });
-}
-
-function toggleItem(id) {
-  const item = document.querySelector(`.item[data-id="${id}"]`);
-  const checked = document.getElementById(`chk_${id}`).checked;
-  item.classList.toggle("checked", checked);
-  const c = document.getElementById(`cant_${id}`); if(checked && c && !c.value) c.value = 1;
-  actualizarContador();
-}
-function stepCant(id, d) {
-  const c = document.getElementById(`cant_${id}`), chk = document.getElementById(`chk_${id}`); if(!c) return;
-  const v = Math.max(0, (parseFloat(c.value) || 0) + d); c.value = v ? String(Math.round(v * 100) / 100) : '';
-  if(v > 0 && chk && !chk.checked){ chk.checked = true; toggleItem(id); }
-}
-function syncLocalChips() {
-  const sel = document.getElementById('local'), box = document.getElementById('local-chips'); if(!sel || !box) return;
-  box.innerHTML = Array.from(sel.options).map(o => `<button type="button" class="dsp-chip ${o.value === sel.value ? 'on' : ''}" data-v="${o.value}">${o.textContent}</button>`).join('');
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('#local-chips .dsp-chip'); if(!b) return;
-  const sel = document.getElementById('local'); sel.value = b.dataset.v; actualizarSelectListaCompra(); syncLocalChips();
-});
-document.addEventListener('DOMContentLoaded', syncLocalChips);
-
-function actualizarContador() {
-  const n = document.querySelectorAll(".item.checked").length;
-  document.getElementById("contador").textContent = `${n} item${n === 1 ? "" : "s"} seleccionado${n === 1 ? "" : "s"}`;
-}
-
 function mostrarAviso(mensaje, tipo) {
   const cont = document.getElementById("aviso-container");
   cont.innerHTML = `<div class="aviso ${tipo}">${mensaje}</div>`;
   window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-async function crearGuiaDespacho() {
-  const local = document.getElementById("local").value;
-  const itemsSeleccionados = [];
-
-  document.querySelectorAll(".item.checked").forEach(el => {
-    const id = el.dataset.id;
-    const producto = PRODUCTOS.find(p => p.id === id);
-    const cantidad = parseFloat(document.getElementById(`cant_${id}`).value);
-    const origen = document.getElementById(`origen_${id}`).value;
-
-    if (!cantidad || cantidad <= 0) return;
-
-    itemsSeleccionados.push({
-      producto_id: id,
-      producto_nombre: producto.nombre,
-      categoria: producto.categoria,
-      subcategoria: producto.subcategoria,
-      unidad_medida: producto.unidad,
-      cantidad_despachada: cantidad,
-      origen: origen,
-      cantidad_recibida: null,
-      diferencia: null,
-      nota_diferencia: ""
-    });
-  });
-
-  if (itemsSeleccionados.length === 0) {
-    mostrarAviso("Selecciona al menos un producto y coloca su cantidad antes de despachar.", "error");
-    return;
-  }
-
-  // Baja de inventario: sale todo lo que viene de stock o de produccion.
-  // La compra directa (mercado) no pasa por el inventario.
-  const sacaDeInventario = it => it.origen === "stock" || it.origen === "procesado";
-
-  const faltantes = itemsSeleccionados.filter(it => {
-    if (!sacaDeInventario(it)) return false;
-    const disponible = gdStock(it);
-    return it.cantidad_despachada > disponible;
-  });
-  if (faltantes.length > 0) {
-    const detalle = faltantes.map(it => {
-      const disponible = gdStock(it);
-      return `- ${it.producto_nombre} (${it.unidad_medida}): envias ${it.cantidad_despachada}, en inventario hay ${disponible}`;
-    }).join("\n");
-    if (!confirm(`Estos productos superan lo que hay en inventario:\n\n${detalle}\n\nSi no registraste la produccion o la entrada, el inventario quedara en negativo.\n\n¿Despachar de todas formas?`)) {
-      return;
-    }
-  }
-
-  const btn = document.getElementById("btn-despachar");
-  btn.disabled = true;
-  btn.textContent = "Guardando...";
-
-  try {
-    const refGuia = await db.collection("pedidos").add({
-      local: local,
-      estado: "despachado",
-      fecha_despacho: firebase.firestore.FieldValue.serverTimestamp(),
-      fecha_recepcion: null,
-      despachado_por: "Nestor Santos",
-      recibido_por: null,
-      items: itemsSeleccionados
-    });
-
-    for (const item of itemsSeleccionados) {
-      if (sacaDeInventario(item)) {
-        await descontarInventarioBodega(item.producto_id, item.producto_nombre, item.cantidad_despachada);
-      }
-    }
-
-    // Si se cargo una lista de compras, marcarla como despachada para que ya no aparezca pendiente
-    if (listaCompraCargadaId) {
-      await db.collection("listas_compra").doc(listaCompraCargadaId).update({ estado: "despachada" });
-      listaCompraCargadaId = null;
-      document.getElementById("cargar-lista-compra").value = "";
-    }
-    if (window.PD_CARGADO && window.pdDespachado) pdDespachado(window.PD_CARGADO, refGuia.id, local);
-    mostrarAviso(`Guia de despacho creada para ${NOMBRES_LOCAL[local] || local} con ${itemsSeleccionados.length} productos.`, "ok");
-
-    document.querySelectorAll(".item.checked").forEach(el => {
-      document.getElementById(`chk_${el.dataset.id}`).checked = false;
-      el.classList.remove("checked");
-    });
-    actualizarContador();
-  } catch (err) {
-    console.error(err);
-    mostrarAviso("Error al guardar la guia. Verifica la conexion o la configuracion de Firebase.", "error");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Crear guia de despacho";
-  }
 }
 
 /* ============================================================
@@ -3174,7 +2817,7 @@ function aplicarNombresLocales(){
 window.prRefresh = () => { if(window.PR && window.PR.refresh) window.PR.refresh(); };
 function refrescarNombres(){
   const call = (k, a) => { try { if(typeof window[k] === 'function') window[k](a); } catch(er){ console.error(er); } };
-  call('filtrarProductos'); call('bgRefresh'); call('esRefresh'); call('lcRefresh'); call('ivRefresh'); call('prRefresh');
+  call('bgRefresh'); call('esRefresh'); call('lcRefresh'); call('ivRefresh'); call('prRefresh');
 }
 function escucharCatalogoLocales(){
   if(CAT_LOC.ready) return; CAT_LOC.ready = true;
@@ -3270,7 +2913,7 @@ function cambiarVista(nombre) {
      { producto_id, producto_nombre, tipo, cantidad, fecha, nota }
    ============================================================ */
 
-async function descontarInventarioBodega(productoId, productoNombre, cantidad) {
+async function descontarInventarioBodega(productoId, productoNombre, cantidad, guia) {
   const ref = db.collection("inventario_bodega").doc(productoId);
   const snap = await ref.get();
   const actual = snap.exists ? (snap.data().cantidad_actual || 0) : 0;
@@ -3280,7 +2923,7 @@ async function descontarInventarioBodega(productoId, productoNombre, cantidad) {
     cantidad_actual: actual - cantidad,
     ultima_actualizacion: firebase.firestore.FieldValue.serverTimestamp()
   }, { merge: true });
-  try { await window.fxSalidaSimple('bodega', productoId, productoNombre, cantidad, 'despacho'); } catch (e) { console.error(e); }
+  try { await window.fxSalidaSimple('bodega', productoId, productoNombre, cantidad, 'despacho', guia.id); } catch (e) { console.error(e); }
 
   await db.collection("movimientos_inventario_bodega").add({
     producto_id: productoId,
@@ -3288,7 +2931,10 @@ async function descontarInventarioBodega(productoId, productoNombre, cantidad) {
     tipo: "despacho",
     cantidad: -cantidad,
     fecha: firebase.firestore.FieldValue.serverTimestamp(),
-    nota: ""
+    guia_id: guia.id,
+    pedido_numero: guiaNumero(guia) || null,
+    local: guia.local || null,
+    nota: (guiaNumero(guia) ? "Pedido #" + guiaNumero(guia) + " · " : "") + (NOMBRES_LOCAL[guia.local] || guia.local || "")
   });
 }
 
@@ -3321,7 +2967,8 @@ const NOMBRES_ESTADO = {
 
 let guiasCache = [];
 const guiaArea = g => { let a = (g && g.area) || ""; if(!a){ try { const P = window.PDS, ped = P && P.lista ? P.lista.filter(p => p.id === g.pedido_local_id)[0] : null; a = ped && window.pdAreaDe ? (window.pdAreaDe(ped) || "") : ""; } catch(e){} } a = String(a || "").trim(); return a ? a.charAt(0).toUpperCase() + a.slice(1) : ""; };
-const guiaTitulo = g => (NOMBRES_LOCAL[g.local] || g.local) + (guiaArea(g) ? ' · <span class="est-nom">' + guiaArea(g) + '</span>' : "") + (() => { const ars = []; (g.items || []).forEach(it => { if(it.area_nombre && ars.indexOf(it.area_nombre) < 0) ars.push(it.area_nombre); }); if(!ars.length && g.origen_area) ars.push(g.origen_area); return ars.map(x => ' <span class="ar-tag">' + x + '</span>').join(""); })();
+const guiaNumero = g => { let n = g.pedido_local_numero; if(!n){ try { const P = window.PDS, ped = P && P.lista ? P.lista.filter(p => p.id === g.pedido_local_id)[0] : null; n = ped && ped.numero; } catch(e){} } return n || ""; };
+const guiaTitulo = g => (guiaNumero(g) ? '<span class="lc-pnum">Pedido #' + guiaNumero(g) + '</span> ' : "") + (NOMBRES_LOCAL[g.local] || g.local) + (guiaArea(g) ? ' · <span class="est-nom">' + guiaArea(g) + '</span>' : "") + (() => { const ars = []; (g.items || []).forEach(it => { if(it.area_nombre && ars.indexOf(it.area_nombre) < 0) ars.push(it.area_nombre); }); if(!ars.length && g.origen_area) ars.push(g.origen_area); return ars.map(x => ' <span class="ar-tag">' + x + '</span>').join(""); })();
 let guiaAbiertaId = null;
 
 function escucharGuias() {
@@ -3364,14 +3011,6 @@ function renderListaGuias() {
   const c1 = document.getElementById("guias-lista"), c2 = document.getElementById("dsp-lista");
   if (c1) c1.innerHTML = ya.length ? ya.map(guiaCardHtml).join("") : `<div class="panel">Todavía no hay guías despachadas para imprimir.</div>`;
   if (c2) c2.innerHTML = por.length ? por.map(guiaCardHtml).join("") : `<div class="panel">No hay guías por despachar. Aparecen aquí cuando aceptas un pedido en Pedidos de locales.</div>`;
-  const n = document.getElementById("dsp-n"); if (n) n.textContent = por.length ? por.length : "";
-}
-function dspTab(t) {
-  const pd = t !== 'man';
-  document.getElementById("dsp-pd").style.display = pd ? "" : "none";
-  document.getElementById("dsp-man").style.display = pd ? "none" : "";
-  document.getElementById("dsp-tab-pd").classList.toggle("on", pd);
-  document.getElementById("dsp-tab-man").classList.toggle("on", !pd);
 }
 
 function frioLinea(g, it){
@@ -3503,7 +3142,7 @@ async function gdDespachar(id) {
     const ahora = Date.now();
     items.forEach(it => { it.conservacion = consItem(it); it.hora_salida_ms = ahora; });
     await db.collection("pedidos").doc(id).update({ estado: "despachado", fecha_despacho: firebase.firestore.FieldValue.serverTimestamp(), salida_ms: ahora, salida_revisada: sinRev.length === 0, despachado_por: "Nestor Santos", items: items });
-    for (const it of items) { if (gdSaca(it)) await descontarInventarioBodega(it.producto_id, it.producto_nombre, it.cantidad_despachada); }
+    for (const it of items) { if (gdSaca(it)) await descontarInventarioBodega(it.producto_id, it.producto_nombre, it.cantidad_despachada, g); }
     g.estado = "despachado";
     gdToast("Despachado a " + (NOMBRES_LOCAL[g.local] || g.local) + ". Imprime la guía.");
     cerrarDetalleGuia(); cambiarVista("guias"); verGuia(id);
@@ -3527,6 +3166,7 @@ function gdImpresion(guia, orden) {
     const hd = sc !== secPrev ? `<div class="gd-sec">${SECN[sc]}</div>` : ""; secPrev = sc;
     return hd + `<div class="gd-pr"><div class="gd-pn"><b>${k + 1}.</b> ${nomFicha(it.producto_id, it.producto_nombre)}${esFrio(consItem(it)) ? " <small>(" + (consItem(it) === "congelado" ? "congelado" : "refrigerado") + ")</small>" : ""}</div><div class="gd-pq"><span class="gd-qn">${gdFmt(it.cantidad_despachada)}</span><small class="gd-qu">${it.unidad_medida || ""}</small></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div></div>`; }).join("");
   return `<div class="gd-print">
+    <div class="gd-ptit">${guiaNumero(guia) ? "Pedido #" + guiaNumero(guia) + " · " : ""}${NOMBRES_LOCAL[guia.local] || guia.local}</div>
     <div class="gd-pr gd-ph"><div class="gd-pn">Producto</div><div class="gd-pq gd-pqh">Cantidad</div><div class="gd-pc">ENVÍA</div><div class="gd-pc">RECIBE</div></div>
     ${filas}
     ${gdGavetas()}
@@ -3612,7 +3252,6 @@ function escucharListasCompra() {
     listasCompraCache = [];
     snapshot.forEach(doc => { const dd = doc.data(); if (!dd.unificada_en) listasCompraCache.push({ id: doc.id, ...dd }); });
     renderListasCompraPendientes();
-    actualizarSelectListaCompra();
     if (window.lcRefresh) lcRefresh();
     if (window.bgRefresh) bgRefresh();
     if (listaCompraDetalleAbiertaId) {
@@ -3903,12 +3542,6 @@ async function eliminarListaCompra(id) {
   try {
     await db.collection("listas_compra").doc(id).delete();
 
-    // Si estaba cargada en Despacho, soltarla para que no intente actualizarla al guardar la guia
-    if (listaCompraCargadaId === id) {
-      listaCompraCargadaId = null;
-      document.getElementById("cargar-lista-compra").value = "";
-    }
-
     cerrarListaCompraDetalle();
     mostrarAviso("Lista eliminada.", "ok");
   } catch (err) {
@@ -4143,42 +3776,6 @@ function cerrarListaCompraDetalle() {
   listaCompraDetalleAbiertaId = null;
   document.getElementById("lista-compra-detalle").innerHTML = "";
   if (window.lcDetalle) lcDetalle(false);
-}
-
-function actualizarSelectListaCompra() {
-  const local = document.getElementById("local").value;
-  const select = document.getElementById("cargar-lista-compra");
-  const pendientesDelLocal = listasCompraCache.filter(l => l.estado === "pendiente" && l.local === local);
-
-  select.innerHTML = `<option value="">-- Ninguna --</option>` + pendientesDelLocal.map(l => {
-    const fecha = l.fecha_creacion && l.fecha_creacion.toDate ? lcDia(l.fecha_creacion.toDate()) + " " + l.fecha_creacion.toDate().toLocaleDateString("es-EC") : "";
-    return `<option value="${l.id}">${fecha} - ${l.items.length} productos</option>`;
-  }).join("");
-}
-
-let listaCompraCargadaId = null;
-
-function cargarListaCompraEnDespacho() {
-  const id = document.getElementById("cargar-lista-compra").value;
-  listaCompraCargadaId = id || null;
-  if (!id) return;
-
-  const lista = listasCompraCache.find(l => l.id === id);
-  if (!lista) return;
-
-  lista.items.forEach(it => {
-    const chk = document.getElementById(`chk_${it.producto_id}`);
-    const cant = document.getElementById(`cant_${it.producto_id}`);
-    const origen = document.getElementById(`origen_${it.producto_id}`);
-    if (!chk || !cant || !origen) return;
-
-    chk.checked = true;
-    cant.value = it.cantidad_solicitada;
-    origen.value = "compra_directa";
-    toggleItem(it.producto_id);
-  });
-
-  mostrarAviso(`Se cargaron ${lista.items.length} productos de la lista de compras (marcados como compra directa).`, "ok");
 }
 
 /* ============================================================
@@ -6218,7 +5815,6 @@ window.ivRefresh = refrescar;
 window.IVS = IV;
 })();
 
-renderProductos();
 if (window.lcInit) lcInit();
 renderLineasInsumo();
 escucharInventario();
@@ -6240,18 +5836,9 @@ ivInit();
   if (!tactil) return;
 
   function tituloDe(inp) {
-    const item = inp.closest('.item');
-    const nombre = item && item.querySelector('.item-nombre') ? item.querySelector('.item-nombre').textContent.trim() : '';
     const fila = inp.closest('tr');
     const nombreFila = fila && fila.children[0] ? fila.children[0].textContent.trim() : '';
-    const det = inp.closest('.item-detalle');
-    const lab = det && inp.parentElement && inp.parentElement.querySelector('label') ? inp.parentElement.querySelector('label').textContent.trim() : '';
-    return [nombre || nombreFila, lab || inp.placeholder || 'Cantidad'].filter(Boolean).join(' · ');
-  }
-  function unidadDe(inp) {
-    const item = inp.closest('.item');
-    const u = item && item.querySelector('.item-unidad');
-    return u ? u.textContent.trim() : '';
+    return [nombreFila, inp.placeholder || 'Cantidad'].filter(Boolean).join(' · ');
   }
   // Evita que salga el teclado del sistema en los campos numericos
   document.addEventListener('pointerdown', e => {
@@ -6263,7 +5850,7 @@ ivInit();
     if (!inp || inp.closest('#pr-root')) return;
     e.preventDefault(); inp.blur();
     abrirTeclado({
-      titulo: tituloDe(inp), unidad: unidadDe(inp), inicial: inp.value, permitirVacio: true, permitirCero: true,
+      titulo: tituloDe(inp), unidad: '', inicial: inp.value, permitirVacio: true, permitirCero: true,
       onListo: v => {
         inp.value = (v === null || v === undefined) ? '' : String(v);
         inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -7189,26 +6776,6 @@ function deshacerEliminar(){
   db.collection('pedidos_locales').doc(u.id).set(u.data).then(() => toast('Pedido restaurado')).catch(e => { console.error(e); toast('No se pudo restaurar'); });
   const sn = $('#pd-snack'); if(sn) sn.className = '';
 }
-window.PD_CARGADO = null;
-function aDespacho(ped){
-  const its = efectivos(ped, 'bodega'); if(!its.length) return;
-  cambiarVista('despacho'); if(typeof dspTab === 'function') dspTab('man');
-  document.querySelectorAll('.item.checked').forEach(el => { const c = document.getElementById('chk_' + el.dataset.id); if(c) c.checked = false; el.classList.remove('checked'); });
-  const sel = document.getElementById('local'); if(sel){ sel.value = ped.local; if(typeof actualizarSelectListaCompra === 'function') actualizarSelectListaCompra(); if(typeof syncLocalChips === 'function') syncLocalChips(); }
-  let n = 0;
-  its.forEach(it => {
-    const chk = document.getElementById('chk_' + it.producto_id), cant = document.getElementById('cant_' + it.producto_id);
-    if(!chk || !cant) return;
-    chk.checked = true; cant.value = qty(ped, it); toggleItem(it.producto_id); n++;
-  });
-  window.PD_CARGADO = ped.id;
-  mostrarAviso('Se cargaron ' + n + ' productos del pedido de ' + (LOCNOM[ped.local] || ped.local) + '. Revisa el origen de cada uno y crea la guía.', 'ok');
-}
-// lo llama crearGuiaDespacho cuando termina bien
-window.pdDespachado = function(pedidoId, guiaId, local){
-  const ped = P.lista.filter(p => p.id === pedidoId)[0]; if(!ped || (local && ped.local !== local)) return;
-  actualizarEstado(ped, {despacho_id:guiaId}); window.PD_CARGADO = null; if(ped.estado === 'procesado') P.open = null; render();
-};
 
 document.addEventListener('click', e => {
   const t = e.target.closest ? e.target.closest('[data-pd]') : null; if(!t) return;
@@ -7224,7 +6791,7 @@ document.addEventListener('click', e => {
     case 'quitar': { if(!ped) break; const it = ped.items.filter(x => x.producto_id === id)[0]; const aj = Object.assign({}, ped.ajustes || {});
       if(qty(ped, it) > 0) aj[id] = 0; else delete aj[id]; guardarAjustes(ped, aj); break; }
     case 'aceptar': if(ped) aceptar(ped); break;
-    case 'ir-guia': if(ped && ped.despacho_id){ const gid = ped.despacho_id; P.open = null; render(); const gg = guiasCache.filter(x => x.id === gid)[0]; if(!gg || gg.estado === 'por_despachar'){ cambiarVista('despacho'); dspTab('pd'); } else cambiarVista('guias'); setTimeout(() => verGuia(gid), 60); } break;
+    case 'ir-guia': if(ped && ped.despacho_id){ const gid = ped.despacho_id; P.open = null; render(); const gg = guiasCache.filter(x => x.id === gid)[0]; if(!gg || gg.estado === 'por_despachar'){ cambiarVista('despacho'); } else cambiarVista('guias'); setTimeout(() => verGuia(gid), 60); } break;
     case 'ver-compra': cambiarVista('compra'); if(window.LCS){ window.LCS.tab = 'listas'; if(ped) window.LCS.local = ped.local; } if(window.lcRefresh) lcRefresh(); { const b = document.querySelector('#lc-root [data-lc="tab"][data-v="listas"]'); if(b) b.click(); } break;
     case 'archivar': if(ped){ ped.estado = 'procesado'; db.collection('pedidos_locales').doc(ped.id).update({estado:'procesado', fecha_proceso:SV()}).catch(er => console.error(er)); P.open = null; render(); } break;
     case 'deshacer': deshacer(); break;
