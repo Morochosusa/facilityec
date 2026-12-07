@@ -3096,7 +3096,8 @@ function frioResumen(g){
   return {alerta:alerta, espera:espera};
 }
 let gdGuard = {id: null, until: 0};
-const gdStock = it => { const v = window.fxStockDe ? window.fxStockDe(it.producto_id) : null; return v != null ? v : (inventarioActual[it.producto_id] ? (inventarioActual[it.producto_id].cantidad_actual || 0) : 0); };   // mismo número que Inventario
+const gdPid = it => window.fxPidDe ? window.fxPidDe(it.producto_id, it.producto_nombre) : it.producto_id;
+const gdStock = it => { const v = window.fxStockDe ? window.fxStockDe(gdPid(it)) : null; return v != null ? v : (inventarioActual[it.producto_id] ? (inventarioActual[it.producto_id].cantidad_actual || 0) : 0); };   // mismo número que Inventario
 const gdSaca = it => it.origen === "stock" || it.origen === "procesado";
 const gdFmt = n => new Intl.NumberFormat("es-EC", { maximumFractionDigits: 2 }).format(n);
 function gdToast(m) { if (window.lcToast) lcToast(m); else mostrarAviso(m, "ok"); }
@@ -3142,7 +3143,7 @@ async function gdDespachar(id) {
     const ahora = Date.now();
     items.forEach(it => { it.conservacion = consItem(it); it.hora_salida_ms = ahora; });
     await db.collection("pedidos").doc(id).update({ estado: "despachado", fecha_despacho: firebase.firestore.FieldValue.serverTimestamp(), salida_ms: ahora, salida_revisada: sinRev.length === 0, despachado_por: "Nestor Santos", items: items });
-    for (const it of items) { if (gdSaca(it)) await descontarInventarioBodega(it.producto_id, it.producto_nombre, it.cantidad_despachada, g); }
+    for (const it of items) { if (gdSaca(it)) await descontarInventarioBodega(gdPid(it), it.producto_nombre, it.cantidad_despachada, g); }
     g.estado = "despachado";
     gdToast("Despachado a " + (NOMBRES_LOCAL[g.local] || g.local) + ". Imprime la guía.");
     cerrarDetalleGuia(); cambiarVista("guias"); verGuia(id);
@@ -9180,6 +9181,7 @@ function cfCrear(alc, ids, nombre){
 const estProd = id => ((F.dat || {})[id] || {}).est || '';
 function filasInv(sec){ return filasInvTodo(sec).filter(r => !estProd(r.id)); }
 let stMapa = null, stMapaMs = 0;
+window.fxPidDe = (pid, nombre) => { try { const P = prodIds(); return P[pid] ? pid : (nombresProc(P)[norm(nombre || '')] || pid); } catch(e){ return pid; } };   // un Procesado se maneja con su código de Producción
 window.fxStockDe = pid => { try { const ahora = Date.now(); if(!stMapa || ahora - stMapaMs > 400){ const m = {}; SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { if(!(r.id in m)) m[r.id] = r.stock; })); stMapa = m; stMapaMs = ahora; } return pid in stMapa ? stMapa[pid] : null; } catch(e){ return null; } };
 function filasInvTodo(sec){
   const P = prodIds(), out = [], leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, U = uniMapa();
