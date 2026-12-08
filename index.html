@@ -1826,9 +1826,8 @@
   .iv2-sec i{position:absolute;top:-6px;right:-4px;background:#c0392b;color:#fff;font-style:normal;font-size:12px;font-weight:700;border-radius:10px;padding:1px 6px}
   .iv2-bq{display:flex;gap:8px;align-items:center} .iv2-q{flex:1;min-width:0;height:50px;border-radius:12px;border:0;background:#e3e0d6;padding:0 14px;font:inherit;font-size:16px}
   .iv2-sel{height:54px;border-radius:12px;border:2px solid #d6d3c8;background:#fff;font-family:inherit;font-weight:700;font-size:17px;color:#1f1f1d;padding:0 12px;width:100%;cursor:pointer}
-  .iv2-nu{position:absolute;right:10px;top:50%;transform:translateY(-50%);height:36px;padding:0 12px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
   .iv2-cb{flex:0 0 auto;height:46px;padding:0 16px;border-radius:12px;border:2px solid #d6d3c8;background:#fff;font-family:inherit;font-weight:700;font-size:15px;color:#1f1f1d;cursor:pointer}
-  .iv2-rt{min-width:0} .iv2-hd{position:relative;background:#1d7a4d;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:22px;letter-spacing:.3px} .iv2-hd small{display:block;font-weight:500;font-size:14px;letter-spacing:0}
+  .iv2-rt{min-width:0} .iv2-hd{background:#1d7a4d;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:22px;letter-spacing:.3px} .iv2-hd small{display:block;font-weight:500;font-size:14px;letter-spacing:0}
   .iv2-r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} .iv2-r.arr{background:#fff7d6;box-shadow:0 4px 14px rgba(0,0,0,.28);position:relative;z-index:2}
   .iv2-r{display:grid;grid-template-columns:50px 64px minmax(0,1fr) auto;align-items:stretch;border-bottom:1px solid #d6d3c8;min-height:68px;cursor:pointer;background:#fff} .iv2-r:active{background:#f1f5ff} .iv2-r.sel{background:#f3fbf6}
   .iv2-no{background:#dff2e7;color:#1d7a4d;font-weight:800;display:flex;align-items:center;justify-content:center} .iv2-th{display:flex;align-items:center;justify-content:center}
@@ -8347,9 +8346,9 @@ setInterval(badge, 3000); setTimeout(() => { if(window.firebase && typeof db !==
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const nf = new Intl.NumberFormat('es-EC', {maximumFractionDigits:3});
+const nf = new Intl.NumberFormat('es-EC', {maximumFractionDigits:2});
 const fmt = n => nf.format(n);
-const r3 = n => Math.round((Number(n) || 0) * 1000) / 1000;
+const r3 = n => Math.round((Number(n) || 0) * 100) / 100; /* máximo 2 decimales */
 const SV = () => firebase.firestore.FieldValue.serverTimestamp();
 const INC = n => firebase.firestore.FieldValue.increment(n);
 const EMPRESA = 'morochos_ec', BODEGA = 'bodega_central';
@@ -9003,7 +9002,7 @@ function vInv(){
     '<div class="iv2-bq"><input class="iv2-q" id="fx-q" data-focus type="search" placeholder="🔍 Buscar…" autocomplete="off" value="' + esc(F.q) + '">' +
     '<button class="fx-fbtn" data-fx="fil-abrir" aria-label="Filtros"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>' + (nFil ? '<span class="fx-dot">' + nFil + '</span>' : '') + '</button><button class="iv2-cb" data-fx="cf-abrir">Conteo</button></div>' +
     '<select class="iv2-sel" id="fx-fcat" aria-label="Categoría">' + catsL.map(c => { return '<option value="' + esc(c[0]) + '"' + (c[0] === catAct ? ' selected' : '') + '>' + esc(c[1]) + ' · ' + enCat(c[0]).length + '</option>'; }).join('') + '</select></aside>' +
-    '<section class="iv2-rt"><div class="iv2-hd">' + esc(cAct[1]).toUpperCase() + '<small>' + l.length + (l.length === 1 ? ' producto' : ' productos') + '</small><button class="iv2-nu" data-fx="nu-abrir">＋ Nuevo</button></div>' +
+    '<section class="iv2-rt"><div class="iv2-hd">' + esc(cAct[1]).toUpperCase() + '<small>' + l.length + (l.length === 1 ? ' producto' : ' productos') + '</small></div>' +
     (F.rap === 'ing' ? '<div class="fx-rapido">Ingresó · ' + esc(igTitulo(F.ing)) + (F.ing.cargando ? ' · cargando…' : '') + ' <button class="rx-b sm" data-fx="rap-x">✕ Ver todo</button></div>' : '') +
     ((F.rap === 'pedir' || F.rap === 'producir') ? '<div class="fx-rapido">' + (F.rap === 'pedir' ? 'Por pedir' : 'Por producir') + ' <button class="rx-b sm" data-fx="rap-x">✕ Ver todo</button></div>' : '') +
     (l.length ? l.map(fila).join('') : '<div class="iv2-vacio">' + (F.rap === 'ing' ? (F.ing.cargando ? 'Cargando…' : 'No entró nada en estas fechas.') : q ? 'Sin resultados' : 'Aquí aparecen los productos de Producción y lo que entra por Recepción.') + '</div>') + '</section></div>';
@@ -9020,6 +9019,7 @@ function vInv(){
       (impN ? '<button class="fx-er" data-fx="imp-ver"><span>📥 Productos de bodega por importar</span><b>' + impN + ' ›</b></button>' : '') +
       ((uniN || uniY) ? '<button class="fx-er" data-fx="uni-ver"><span>🔗 Duplicados</span><b>' + (uniN ? uniN + ' por unir' : uniY + ' unidos') + ' ›</b></button>' : '') +
       (dups.length ? '<button class="fx-er" data-fx="dup-ver"><span>⚠ Repetidos ocultos en Bodega</span><b>' + dups.length + ' ›</b></button>' : '') +
+      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button>' +
       '<button class="rx-b ac big" style="margin-top:14px" data-fx="fil-x">Aplicar</button></div>';
   }
   return h;
@@ -9246,7 +9246,7 @@ document.addEventListener('click', e => {
     case 'ed-pedir': if(F.sel[id]) delete F.sel[id]; else F.sel[id] = true; modal(null); render(); break;
     case 'ed-salida': modal(null); window.bgSalida(id); break;
     case 'ed-conteo': modal(null); window.bgAjuste(id); break;
-    case 'nu-abrir': F.nu = {sec:'mp', nombre:'', uni:'unidades', cat:F.cat && F.cat !== 'todas' ? F.cat : ''}; nuevoModal(); break;
+    case 'nu-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.nu = {sec:'mp', nombre:'', uni:'unidades', cat:F.cat && F.cat !== 'todas' ? F.cat : ''}; nuevoModal(); break;
     case 'nu-sec': if(F.nu){ F.nu.sec = v; nuevoModal(); } break;
     case 'nu-uni': if(F.nu){ F.nu.uni = v; nuevoModal(); } break;
     case 'nu-ok': nuevoCrear(); break;
