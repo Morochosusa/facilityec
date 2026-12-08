@@ -8689,12 +8689,12 @@ async function uniSep(id){
   try { await db.collection(d.col).doc(id).set({unido_a:firebase.firestore.FieldValue.delete(), unido_fecha:firebase.firestore.FieldValue.delete()}, {merge:true}); toast('Separado'); setTimeout(uniVer, 250); } catch(e){ console.error(e); toast(errTxt(e)); }
 }
 /* ---------- CONTEO FÍSICO (Fase 1): contar a ciegas, guardar avances. NO modifica el inventario. ---------- */
-const CF_ALC = [['general', 'Conteo general', 'Todas las áreas'], ['terminado', 'Procesado', ''], ['mp', 'Materia prima', ''], ['directo', 'Bodega', ''], ['categorias', 'Por categoría', 'Eliges una o varias'], ['productos', 'Productos específicos', 'Tú eliges cuáles']];
+const CF_ALC = [['general', 'Conteo general', 'Todas las áreas'], ['terminado', 'Procesado', ''], ['mp', 'Materia prima', ''], ['directo', 'Bodega', ''], ['categorias', 'Por categoría', 'Eliges una o varias'], ['agotados', 'Agotados', 'Los que están en 0; eliges cuáles'], ['productos', 'Productos específicos', 'Tú eliges cuáles']];
 const cfSes = id => (F.cfl || []).filter(x => x.id === id)[0] || null;
 const cfFecha = ms0 => { if(!ms0) return ''; const d = new Date(ms0); return d.toLocaleDateString('es-EC', {day:'numeric', month:'short'}) + ' ' + d.toLocaleTimeString('es-EC', {hour:'2-digit', minute:'2-digit'}); };
 function cfProductos(alc){
   const m = {}, out = [];
-  SECS.forEach(sc => { if(alc !== 'general' && alc !== 'productos' && alc !== 'categorias' && alc !== sc[0]) return; filasInv(sc[0]).forEach(r => { if(m[r.id]) return; m[r.id] = 1; const c = conDatos(Object.assign({}, r, {sec:sc[0]})); out.push({id:r.id, nombre:c.nombre, uni:c.uni || '', sec:sc[0], ref:r3(r.stock || 0), pres:c.pres || ''}); }); });
+  SECS.forEach(sc => { if(alc !== 'general' && alc !== 'productos' && alc !== 'categorias' && alc !== 'agotados' && alc !== sc[0]) return; filasInv(sc[0]).forEach(r => { if(m[r.id]) return; m[r.id] = 1; const c = conDatos(Object.assign({}, r, {sec:sc[0]})); out.push({id:r.id, nombre:c.nombre, uni:c.uni || '', sec:sc[0], ref:r3(r.stock || 0), pres:c.pres || ''}); }); });
   return out;
 }
 const ENCARGADOS = [['ernesto', 'santos'], ['adriana', 'montero']];
@@ -8726,9 +8726,9 @@ function vCf(){
     return h;
   }
   if(C.vista === 'elegir'){
-    const q = norm(C.q || ''), all = cfProductos('productos').filter(p => !q || norm(p.nombre).indexOf(q) >= 0), n = Object.keys(C.sel || {}).length;
-    h += '<input class="rx-in" id="fx-cfq" data-focus placeholder="Buscar producto…" autocomplete="off" value="' + esc(C.q || '') + '"><div class="fx-cnt rx-mu">' + n + ' elegido' + (n === 1 ? '' : 's') + '</div>' +
-      all.slice(0, 120).map(p => '<button class="cf-r' + (C.sel && C.sel[p.id] ? ' ok' : '') + '" data-fx="cf-sel" data-id="' + esc(p.id) + '">' + phInv(p) + '<div class="cf-n"><b>' + esc(p.nombre) + '</b>' + (p.pres ? '<small class="fx-pre">' + esc(p.pres) + '</small>' : '') + '<small class="rx-mu">' + esc(p.uni) + ' · ' + esc((SECS.filter(x => x[0] === p.sec)[0] || [0, ''])[1]) + '</small></div><span class="cf-v">' + (C.sel && C.sel[p.id] ? '✓' : '') + '</span></button>').join('') +
+    const q = norm(C.q || ''), all = cfProductos('productos').filter(p => (!C.agot || p.ref <= 0.0001) && (!q || norm(p.nombre).indexOf(q) >= 0)), n = Object.keys(C.sel || {}).length;
+    h += '<input class="rx-in" id="fx-cfq" data-focus placeholder="Buscar producto…" autocomplete="off" value="' + esc(C.q || '') + '"><div class="fx-cnt rx-mu">' + n + ' elegido' + (n === 1 ? '' : 's') + (C.agot ? ' · ' + all.length + ' agotado' + (all.length === 1 ? '' : 's') : '') + '</div>' + (C.agot ? '<button class="rx-b sm" data-fx="cf-todos">' + (all.every(p => C.sel[p.id]) ? 'Quitar todos' : 'Elegir todos') + '</button>' : '') +
+      all.slice(0, C.agot ? 1000 : 120).map(p => '<button class="cf-r' + (C.sel && C.sel[p.id] ? ' ok' : '') + '" data-fx="cf-sel" data-id="' + esc(p.id) + '">' + phInv(p) + '<div class="cf-n"><b>' + esc(p.nombre) + '</b>' + (p.pres ? '<small class="fx-pre">' + esc(p.pres) + '</small>' : '') + '<small class="rx-mu">' + esc(p.uni) + ' · ' + esc((SECS.filter(x => x[0] === p.sec)[0] || [0, ''])[1]) + '</small></div><span class="cf-v">' + (C.sel && C.sel[p.id] ? '✓' : '') + '</span></button>').join('') +
       '<div class="fx-pie"><button class="rx-b ac big" data-fx="cf-go"' + (n ? '' : ' disabled') + '>Empezar a contar (' + n + ')</button></div>';
     return h;
   }
@@ -9262,11 +9262,12 @@ document.addEventListener('click', e => {
     case 'cf-abrir': F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break;
     case 'cf-x': { const C = F.cf; if(!C || C.vista === 'home') F.cf = null; else F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break; }
     case 'cf-nuevo': F.cf = {vista:'nuevo'}; render(); break;
-    case 'cf-alc': if(!cfQuien()){ toast('Elige quién cuenta'); break; } if(v === 'productos'){ F.cf = {vista:'elegir', sel:{}, q:''}; render(); } else if(v === 'categorias'){ F.cf = {vista:'cats', sel:{}}; render(); } else cfCrear(v); break;
+    case 'cf-alc': if(!cfQuien()){ toast('Elige quién cuenta'); break; } if(v === 'productos'){ F.cf = {vista:'elegir', sel:{}, q:''}; render(); } else if(v === 'categorias'){ F.cf = {vista:'cats', sel:{}}; render(); } else if(v === 'agotados'){ const sel = {}; cfProductos('productos').forEach(p => { if(p.ref <= 0.0001) sel[p.id] = 1; }); F.cf = {vista:'elegir', sel:sel, q:'', agot:true}; render(); } else cfCrear(v); break;
     case 'cf-csel': { const C = F.cf; if(C.sel[id]) delete C.sel[id]; else C.sel[id] = 1; render(); break; }
     case 'cf-cgo': { const ks = Object.keys(F.cf.sel || {}), ids = cfProductos('general').filter(p => F.cf.sel[cfCatDe(p.id)]).map(p => p.id), nom = ks.length === 1 ? (ks[0] === '_sin' ? 'Sin categoría' : catNom(ks[0])) : 'Categorías (' + ks.length + ')'; cfCrear('categorias', ids, nom); break; }
     case 'cf-sel': { const C = F.cf; if(C.sel[id]) delete C.sel[id]; else C.sel[id] = 1; render(); break; }
-    case 'cf-go': cfCrear('productos', Object.keys(F.cf.sel || {})); break;
+    case 'cf-todos': { const C = F.cf, ag = cfProductos('productos').filter(p => p.ref <= 0.0001); if(ag.every(p => C.sel[p.id])) C.sel = {}; else ag.forEach(p => { C.sel[p.id] = 1; }); render(); break; }
+    case 'cf-go': cfCrear('productos', Object.keys(F.cf.sel || {}), F.cf.agot ? 'Agotados' : undefined); break;
     case 'cf-cont': F.cf = {vista:'contar', id:id, f:'todos'}; render(); window.scrollTo(0, 0); break;
     case 'cf-f': F.cf.f = v; render(); break;
     case 'cf-sec': F.cf.sec = v; render(); break;
