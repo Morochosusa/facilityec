@@ -856,6 +856,10 @@
   .gd-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .gd-acts .lcb.big{flex:1 1 260px}
   .lcb.gd-warn{background:#f2c94c;border-color:#d4a800;color:#2c2c2a}
+  .gd-desp{margin:12px 0}
+  .gd-desp b{display:block;margin-bottom:6px}
+  .gd-desp .lcb{margin:0 8px 8px 0}
+  .gd-dif{color:#c0392b;font-weight:700}
   .pd-resumen{font-size:15px;margin:0 0 8px;color:#4a4943;text-align:center}
   .pd-resumen.ok{font-weight:800;color:#1d8a4e;font-size:17px}
   @media print{#guias-detalle .gd-acts,#guias-detalle .gd-or,#guias-detalle .gd-x,#guias-detalle .gd-ayuda,#guias-detalle .gd-row{display:none !important}}
@@ -868,9 +872,10 @@
     #guias-detalle .gd-print{display:block;color:#000}
     #guias-detalle .gd-ptit{font-size:14px;font-weight:800;margin:0 0 6px}
     #guias-detalle .badge.por_despachar,#guias-detalle .btn-cerrar{display:none !important}
-    #guias-detalle .gd-pr{display:grid;grid-template-columns:minmax(0,2fr) 90px minmax(0,1.5fr) minmax(0,1.5fr);gap:10px;padding:1px 0;line-height:1.1;border-bottom:1px solid #ccc;break-inside:avoid;font-size:11px;align-items:end}
+    #guias-detalle .gd-pr{display:grid;grid-template-columns:minmax(0,2fr) 80px 90px minmax(0,1.3fr) minmax(0,1.3fr);gap:10px;padding:1px 0;line-height:1.1;border-bottom:1px solid #ccc;break-inside:avoid;font-size:11px;align-items:end}
     #guias-detalle .gd-pq{display:grid;grid-template-columns:34px 1fr;gap:5px;align-items:baseline;text-align:left;padding-right:0;min-width:0}
     #guias-detalle .gd-qn{text-align:right;font-variant-numeric:tabular-nums}
+    #guias-detalle .gd-pqp{font-weight:400}
     #guias-detalle .gd-qu{text-align:left;font-size:9px;white-space:nowrap}
     #guias-detalle .gd-pqh{display:block}
     #guias-detalle .gd-pc{min-height:15px}
@@ -3013,6 +3018,7 @@ function renderListaGuias() {
   if (c2) c2.innerHTML = por.length ? por.map(guiaCardHtml).join("") : `<div class="panel">No hay guías por despachar. Aparecen aquí cuando aceptas un pedido en Pedidos de locales.</div>`;
 }
 
+const gdPidEnv = it => it.cantidad_pedida == null ? "(" + it.cantidad_despachada + " " + (it.unidad_medida || "") + ")" : "Pidieron " + gdFmt(it.cantidad_pedida) + " · envían <b" + (it.cantidad_pedida !== it.cantidad_despachada ? ' class="gd-dif"' : "") + ">" + gdFmt(it.cantidad_despachada) + "</b> " + (it.unidad_medida || "");
 function frioLinea(g, it){
   const e = frioEstado(g, it); if(!e) return "";
   const rev = it.verificado_salida ? "salió revisado" : "salió sin revisar";
@@ -3034,7 +3040,7 @@ function verGuia(id) {
   let arPrev2 = null;
   const filasItems = guia.items.map((it, idx) => (((it.area_nombre && it.area_nombre !== arPrev2) ? `<div class="gd-ar">${(arPrev2 = it.area_nombre)}</div>` : "") + `
     <div class="detalle-fila guia-fila-check">
-      <span class="guia-fila-nombre"><span style="color:#888780;">${idx + 1}.</span> ${nomFicha(it.producto_id, it.producto_nombre)} <span style="color:#888780;">(${it.cantidad_despachada} ${it.unidad_medida})</span>${frioLinea(guia, it)}</span>
+      <span class="guia-fila-nombre"><span style="color:#888780;">${idx + 1}.</span> ${nomFicha(it.producto_id, it.producto_nombre)} <span style="color:#888780;">${gdPidEnv(it)}</span>${frioLinea(guia, it)}</span>
       <span class="check-box-vacio" title="Envia"></span>
       <span class="check-box-vacio" title="Recibe"></span>
       <span class="guia-obs-columna">${it.cantidad_recibida != null ? `<b style="color:${(it.diferencia || 0) !== 0 ? '#c0392b' : '#1d7a4d'};">Recibido: ${it.cantidad_recibida}${(it.diferencia || 0) !== 0 ? ` (${it.diferencia > 0 ? '+' : ''}${it.diferencia})` : ' ✓'}</b>${it.nota_diferencia ? `<br><small>${it.nota_diferencia}</small>` : ''}` : ''}</span>
@@ -3136,13 +3142,14 @@ async function gdDespachar(id) {
   const items = g.items.filter(it => it.cantidad_despachada > 0);
   if (!items.length) { gdToast("No hay productos con cantidad para despachar"); return; }
   const falt = items.filter(it => gdSaca(it) && it.cantidad_despachada > gdStock(it));
+  if (!gdQuienOk()) { gdToast("Elige quién despacha"); return; }
   const sinRev = items.filter(it => !it.verificado_salida);
   if ((falt.length || sinRev.length) && !(gdGuard.id === id && gdGuard.until > Date.now())) { gdGuard = { id: id, until: Date.now() + 7000 }; verGuia(id); return; }
   gdBusy = true; gdGuard = { id: null, until: 0 };
   try {
     const ahora = Date.now();
     items.forEach(it => { it.conservacion = consItem(it); it.hora_salida_ms = ahora; });
-    await db.collection("pedidos").doc(id).update({ estado: "despachado", fecha_despacho: firebase.firestore.FieldValue.serverTimestamp(), salida_ms: ahora, salida_revisada: sinRev.length === 0, despachado_por: "Nestor Santos", items: items });
+    await db.collection("pedidos").doc(id).update({ estado: "despachado", fecha_despacho: firebase.firestore.FieldValue.serverTimestamp(), salida_ms: ahora, salida_revisada: sinRev.length === 0, despachado_por: gdQuienOk(), items: items });
     for (const it of items) { if (gdSaca(it)) await descontarInventarioBodega(gdPid(it), it.producto_nombre, it.cantidad_despachada, g); }
     g.estado = "despachado";
     gdToast("Despachado a " + (NOMBRES_LOCAL[g.local] || g.local) + ". Imprime la guía.");
@@ -3151,6 +3158,9 @@ async function gdDespachar(id) {
   gdBusy = false;
 }
 let gdBusy = false;
+let gdQuien = (() => { try { return localStorage.getItem('gd_quien') || ''; } catch(e){ return ''; } })();
+const gdQuienOk = () => { const l = window.fxEncargados ? window.fxEncargados() : []; return l.indexOf(gdQuien) >= 0 ? gdQuien : ''; };
+function gdElegir(id, i){ const l = window.fxEncargados ? window.fxEncargados() : []; if(!l[i]) return; gdQuien = l[i]; try { localStorage.setItem('gd_quien', gdQuien); } catch(e){} verGuia(id); }
 function gdEliminar(id) {
   const g = guiasCache.find(x => x.id === id); if (!g || g.estado !== "por_despachar") return;
   const copia = JSON.parse(JSON.stringify(g)); delete copia.id;
@@ -3165,10 +3175,10 @@ function gdImpresion(guia, orden) {
   let secPrev = -1;
   const filas = vis.map((i, k) => { const it = guia.items[i], sc = secDe(it);
     const hd = sc !== secPrev ? `<div class="gd-sec">${SECN[sc]}</div>` : ""; secPrev = sc;
-    return hd + `<div class="gd-pr"><div class="gd-pn"><b>${k + 1}.</b> ${nomFicha(it.producto_id, it.producto_nombre)}${esFrio(consItem(it)) ? " <small>(" + (consItem(it) === "congelado" ? "congelado" : "refrigerado") + ")</small>" : ""}</div><div class="gd-pq"><span class="gd-qn">${gdFmt(it.cantidad_despachada)}</span><small class="gd-qu">${it.unidad_medida || ""}</small></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div></div>`; }).join("");
+    return hd + `<div class="gd-pr"><div class="gd-pn"><b>${k + 1}.</b> ${nomFicha(it.producto_id, it.producto_nombre)}${esFrio(consItem(it)) ? " <small>(" + (consItem(it) === "congelado" ? "congelado" : "refrigerado") + ")</small>" : ""}</div><div class="gd-pq gd-pqp"><span class="gd-qn">${it.cantidad_pedida != null ? gdFmt(it.cantidad_pedida) : ""}</span><small class="gd-qu">${it.cantidad_pedida != null ? (it.unidad_medida || "") : ""}</small></div><div class="gd-pq"><span class="gd-qn">${gdFmt(it.cantidad_despachada)}</span><small class="gd-qu">${it.unidad_medida || ""}</small></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div></div>`; }).join("");
   return `<div class="gd-print">
     <div class="gd-ptit">${guiaNumero(guia) ? "Pedido #" + guiaNumero(guia) + " · " : ""}${NOMBRES_LOCAL[guia.local] || guia.local}</div>
-    <div class="gd-pr gd-ph"><div class="gd-pn">Producto</div><div class="gd-pq gd-pqh">Cantidad</div><div class="gd-pc">ENVÍA</div><div class="gd-pc">RECIBE</div></div>
+    <div class="gd-pr gd-ph"><div class="gd-pn">Producto</div><div class="gd-pq gd-pqp gd-pqh">Pidió</div><div class="gd-pq gd-pqh">Envía</div><div class="gd-pc">ENVÍA</div><div class="gd-pc">RECIBE</div></div>
     ${filas}
     ${gdGavetas()}
     <div class="gd-quien"><div><small>Envía</small>&nbsp;</div><div><small>Recibe</small>&nbsp;</div></div>
@@ -3187,7 +3197,7 @@ function verGuiaPorDespachar(guia) {
     const q = it.cantidad_despachada, off = !(q > 0), hay = gdStock(it), falta = !off && gdSaca(it) && q > hay, cs = consItem(it), frio = esFrio(cs);
     return arHd + `<div class="gd-row ${off ? "off" : ""} ${falta ? "falta" : ""} ${it.verificado_salida && !off ? "rev" : ""}">
       <div class="gd-nm">${off ? "" : `<button class="gd-chk ${it.verificado_salida ? "on" : ""}" onclick="gdRev('${id}', ${idx})" aria-label="Revisado">${it.verificado_salida ? "✓" : ""}</button>`}<div class="gd-nt"><span class="gd-n">${pos}.</span> ${nomFicha(it.producto_id, it.producto_nombre)}${frio ? ` <span class="frio-tag ${cs}">${CONS_TXT[cs]}</span>` : ""}
-        <div class="gd-sub">${gdSaca(it) ? "En bodega hay " + gdFmt(hay) : "Compra directa: no baja del inventario"}${falta ? ` · <b class="gd-falta">faltan ${gdFmt(q - hay)}</b>` : ""}${it.cantidad_pedida != null && it.cantidad_pedida !== q && !off ? " · pidieron " + gdFmt(it.cantidad_pedida) : ""}</div></div></div>
+        <div class="gd-sub">${gdSaca(it) ? "En bodega hay " + gdFmt(hay) : "Compra directa: no baja del inventario"}${falta ? ` · <b class="gd-falta">faltan ${gdFmt(q - hay)}</b>` : ""}${it.cantidad_pedida != null && !off ? " · pidieron " + (it.cantidad_pedida !== q ? "<b class=\"gd-dif\">" + gdFmt(it.cantidad_pedida) + "</b>" : gdFmt(it.cantidad_pedida)) : ""}</div></div></div>
       <button class="lcb gd-q" onclick="gdCant('${id}', ${idx})">${off ? "Quitado" : gdFmt(q) + " " + (it.unidad_medida || "")}</button>
       <div class="gd-or"><button class="lcb ${gdSaca(it) ? "on" : ""}" onclick="gdOrigen('${id}', ${idx}, 'stock')">De stock</button><button class="lcb ${gdSaca(it) ? "" : "on"}" onclick="gdOrigen('${id}', ${idx}, 'compra_directa')">Compra directa</button></div>
       <button class="lcb gd-x ${off ? "" : "er"}" onclick="gdQuitar('${id}', ${idx})">${off ? "Restaurar" : "✕ Quitar"}</button>
@@ -3206,6 +3216,7 @@ function verGuiaPorDespachar(guia) {
       </div>
       <div class="gd-prog">Revisados <b>${totN - sinRev.length}</b> de <b>${totN}</b></div>
       ${filas}
+      <div class="gd-desp"><b>¿Quién despacha?</b>${(window.fxEncargados ? window.fxEncargados() : []).map((n, i) => `<button class="lcb ${gdQuienOk() === n ? "okb" : ""}" onclick="gdElegir('${id}', ${i})">${n}</button>`).join("")}</div>
       <div class="gd-acts">
         <button class="lcb ${aviso ? "gd-warn" : "okb"} big" onclick="gdDespachar('${id}')">${aviso ? (falt.length ? "Falta stock en " + falt.length : "Sin revisar: " + sinRev.length + " producto" + (sinRev.length === 1 ? "" : "s")) + " · toca otra vez para despachar igual" : "Despachar (" + n + ")"}</button>
         <button class="lcb er" onclick="gdEliminar('${id}')">Eliminar guía</button>
@@ -9053,8 +9064,9 @@ function cfProductos(alc){
   SECS.forEach(sc => { if(alc !== 'general' && alc !== 'productos' && alc !== 'categorias' && alc !== sc[0]) return; filasInv(sc[0]).forEach(r => { if(m[r.id]) return; m[r.id] = 1; const c = conDatos(Object.assign({}, r, {sec:sc[0]})); out.push({id:r.id, nombre:c.nombre, uni:c.uni || '', sec:sc[0], ref:r3(r.stock || 0), pres:c.pres || ''}); }); });
   return out;
 }
-const CF_ENCARGADOS = [['ernesto', 'santos'], ['adriana', 'montero']];
-function cfContadores(){ const nom = empleados(), l = nom.filter(n => CF_ENCARGADOS.some(t => t.every(w => norm(n).indexOf(w) >= 0))); return l.length ? l : nom; }
+const ENCARGADOS = [['ernesto', 'santos'], ['adriana', 'montero']];
+window.fxEncargados = () => cfContadores();
+function cfContadores(){ const nom = empleados(), l = nom.filter(n => ENCARGADOS.some(t => t.every(w => norm(n).indexOf(w) >= 0))); return l.length ? l : nom; }
 const cfQuien = () => { const r = respDe(); return cfContadores().indexOf(r) >= 0 ? r : ''; };
 function cfQuienRow(){ const r = cfQuien(); return '<div class="rx-dq"><span>Encargado</span><div class="rx-chips sm">' + cfContadores().map(n => '<button class="rx-chip ' + (r === n ? 'on' : '') + '" data-fx="resp" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div></div>'; }
 const cfCatDe = id => catDe(id) || '_sin';
