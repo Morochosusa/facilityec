@@ -92,7 +92,7 @@
     z-index: 10;
   }
   .topbar h1 { margin: 0; font-size: 19px; font-weight: 600; }
-  .topbar p { margin: 4px 0 0; font-size: 13px; color: #888780; }
+  .topbar p { margin: 4px 0 0; font-size: 13px; color: #888780; } .topbar p:empty { display: none; }
 
   @media (max-width: 900px) { .barra-inferior { padding-left: 14px !important; } }
 
@@ -1407,79 +1407,7 @@
   #pd-snack.show{display:block;position:fixed;left:0;right:0;bottom:100px;z-index:160;pointer-events:none}
   .pd-sn{pointer-events:auto;margin:0 auto;max-width:520px;background:#2c2c2a;color:#fff;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px} .pd-sn .lcb{background:#fde8a6;border-color:#fde8a6;color:#2c2c2a;min-height:60px}
   #pd-toast.show{display:block;position:fixed;left:50%;transform:translateX(-50%);top:90px;z-index:170;background:#2c2c2a;color:#fff;padding:14px 20px;border-radius:12px;font-weight:700;font-size:17px;max-width:90vw}
-
-  /* ===== ESTACIONES (Cocina Producción / Cuarto frío) · diseño de la plantilla ===== */
-  #es-root,#es-qm,#es-pop,#es-snack,#es-toast{--e-ac:#3c3489;--e-acbg:#e9e7fb;--e-ok:#1d7a4d;--e-er:#c0392b;--e-mu:#6b6a64;--e-bd:#d6d3c8;--e-s2:#eceae2;--e-bk:#1f1f1d;font-size:18px;-webkit-user-select:none;user-select:none}
-  #es-root{margin:14px 14px 0}
-  #es-root input{-webkit-user-select:text;user-select:text;font-family:inherit}
-  body.es-on .content{padding-bottom:0}
-  body.es-on .clock-fab{display:none}
-  .es-bt{min-height:64px;padding:0 20px;border-radius:14px;border:2px solid var(--e-bd);background:#fff;font-size:18px;font-weight:600;font-family:inherit;cursor:pointer;color:var(--e-bk)}
-  .es-bt:active{transform:scale(.97)} .es-bt:disabled{opacity:.45}
-  .es-bt.ac{background:var(--e-ac);border-color:var(--e-ac);color:#fff} .es-bt.ok{background:var(--e-ok);border-color:var(--e-ok);color:#fff} .es-bt.er{background:var(--e-er);border-color:var(--e-er);color:#fff}
-  .es-bt.val{background:var(--e-acbg);border-color:var(--e-acbg);color:var(--e-ac);font-size:20px}
-  .es2{display:grid;grid-template-columns:310px 1fr;align-items:stretch;height:calc(100vh - 275px);height:calc(100dvh - 275px);min-height:340px;background:#fff;border:2px solid var(--e-bd);border-radius:16px;overflow:hidden}
-  .es-left{background:#f4f2ec;border-right:2px solid var(--e-bd);padding:12px;overflow-y:auto;min-height:0}
-  .es-ests{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
-  .es-est{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;border:2px solid var(--e-bd);background:#fff;border-radius:14px;font-family:inherit;cursor:pointer;color:var(--e-bk);padding:6px}
-  .es-est span{font-size:26px} .es-est b{font-size:15px;font-weight:700;line-height:1.1;text-align:center}
-  .es-est.act{background:var(--e-ac);border-color:var(--e-ac);color:#fff}
-  .es-est i{position:absolute;top:4px;right:6px;background:var(--e-er);color:#fff;font-style:normal;font-size:12px;font-weight:700;border-radius:10px;min-width:20px;padding:1px 6px;text-align:center}
-  .es-in{width:100%;min-height:48px;font-size:18px;border:2px solid var(--e-s2);border-radius:12px;padding:10px 14px;background:var(--e-s2);margin-bottom:12px}
-  .es-in:focus{outline:none;border-color:var(--e-ac);background:#fff}
-  .es-areas{background:#fff;border-radius:14px;overflow:hidden}
-  .es-area{display:flex;align-items:center;gap:12px;width:100%;border:none;border-bottom:1px solid var(--e-bd);background:#fff;padding:12px;font-family:inherit;text-align:left;cursor:pointer;color:var(--e-bk);min-height:72px}
-  .es-area:last-child{border-bottom:none} .es-area.act{background:var(--e-s2)}
-  .es-ai{font-size:34px;width:46px;text-align:center;flex-shrink:0} .es-at{display:flex;flex-direction:column} .es-at b{font-size:18px;font-weight:600} .es-at small{font-size:14px;color:var(--e-mu)}
-  .es-cfg{margin-top:12px;width:100%;min-height:56px;font-size:16px}
-  .es-right{min-width:0;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-  .es2[data-area=mercado],.es-send[data-area=mercado]{--e-ac:#1d7a4d;--e-acbg:#dff3e7;--ar:#1d7a4d;--arbg:#dff3e7}
-  .es2[data-area=proveedores],.es-send[data-area=proveedores]{--e-ac:#b4590e;--e-acbg:#fdebd6;--ar:#b4590e;--arbg:#fdebd6}
-  .es2[data-area=facility],.es-send[data-area=facility]{--e-ac:#6a2fa3;--e-acbg:#eadcf8;--ar:#6a2fa3;--arbg:#eadcf8}
-  .es-area{border-left:8px solid transparent}
-  .es-area[data-v=mercado]{border-left-color:#1d7a4d} .es-area[data-v=facility]{border-left-color:#6a2fa3}
-  .es-area.act[data-v=mercado]{background:#1d7a4d} .es-area.act[data-v=facility]{background:#6a2fa3}
-  .es-area.act .es-at b,.es-area.act .es-at small{color:#fff}
-  .es2[data-area] .es-rh{background:var(--ar);color:#fff;border-bottom:none} .es2[data-area] .es-rh .es-rt{font-size:22px;letter-spacing:.04em} .es2[data-area] .es-rh .es-rs{color:#fff;opacity:.9}
-  .es2[data-area] .es-row.sel{box-shadow:inset 8px 0 0 var(--ar)}
-  .es-no{display:flex;align-items:center;justify-content:center;min-width:44px;font-size:18px;font-weight:800;color:var(--ar,#6b6a64);background:var(--arbg,#f4f2ec);border-right:1px solid var(--e-bd)}
-  .es-rh{position:sticky;top:0;background:#fff;z-index:2;text-align:center;padding:10px 8px;border-bottom:1px solid var(--e-bd)}
-  .es-rt{font-size:19px;font-weight:700} .es-rs{font-size:14px;color:var(--e-mu)}
-  .es-sec{background:var(--e-ac);color:#fff;font-weight:700;font-size:18px;text-align:center;padding:9px 14px}
-  .es-row{display:flex;align-items:stretch;min-height:66px;border-bottom:1px solid var(--e-bd);cursor:pointer}
-  .es-row:active{background:var(--e-s2)}
-  .es-row.sel{background:var(--e-acbg);box-shadow:inset 6px 0 0 var(--e-ac)}
-  .es-th{width:84px;min-height:66px;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;background:hsl(var(--h),40%,86%) center/cover no-repeat;color:hsl(var(--h),40%,28%)}
-  .es-main{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;padding:6px 14px}
-  .es-n{font-size:20px;font-weight:700} .es-d{font-size:17px;color:var(--e-mu)} .es-d b{color:var(--e-ac);font-size:19px}
-  .es-nt{flex-basis:100%;font-size:14px;color:var(--e-mu);margin-top:-2px}
-  .es-row.tachado .es-n,.es-row.tachado .es-d{text-decoration:line-through;text-decoration-color:var(--e-er);text-decoration-thickness:2px}
-  .es-row.tachado .es-n{color:#3a3935}
-  .es-ed{width:78px;min-height:66px;border:none;border-left:1px solid var(--e-bd);background:transparent;font-size:26px;color:var(--e-er);cursor:pointer;flex-shrink:0}
-  .es-row.sel .es-ed{color:var(--e-ac)}
-  .es-vacio{text-align:center;color:var(--e-mu);padding:30px 14px;font-size:17px;line-height:1.5}
-  .es-send{position:sticky;bottom:0;background:#f4f2ecee;padding:10px 0 12px;display:flex;gap:12px;align-items:center;z-index:50}
-  .es-send .cnt{font-size:20px;font-weight:800} .es-send .es-bt{flex:1}
-  @media (max-width:760px){.es2{grid-template-columns:1fr;height:auto;overflow:visible}.es-right{overflow:visible}.es-left{border-right:none;border-bottom:2px solid var(--e-bd)}.es-areas{display:grid;grid-template-columns:1fr 1fr}.es-area{border-bottom:none;border-right:1px solid var(--e-bd)}.es-rh{top:0}}
-  #es-qm{display:none;position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.45);align-items:center;justify-content:center}
-  #es-qm.open{display:flex}
-  .es-box{background:#fff;border-radius:20px;padding:20px;width:min(94vw,420px)}
-  .es-kt{font-size:18px;font-weight:700;margin-bottom:6px;text-align:center}
-  .es-ku{font-size:15px;color:var(--e-mu);min-height:20px;text-align:center}
-  .es-big{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0} .es-big .es-bt{width:84px;min-height:84px;font-size:38px;padding:0}
-  .es-num{font-size:68px;font-weight:800;min-width:110px;text-align:center;line-height:1}
-  .es-qr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
-  #es-pop{display:none;position:fixed;z-index:300;background:#fff;border:2px solid var(--e-bd);border-radius:16px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.22);min-width:260px}
-  #es-pop.show{display:block}
-  .es-pi{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:none;background:#fff;border-radius:12px;padding:8px 14px;font-family:inherit;font-size:18px;font-weight:600;text-align:left;cursor:pointer;color:var(--e-bk)}
-  .es-pi:active,.es-pi.act{background:var(--e-acbg);color:var(--e-ac)} .es-pi span{font-size:30px} .es-pi small{display:block;font-size:14px;font-weight:400;color:var(--e-mu)}
-  #es-snack{display:none;position:fixed;left:0;right:0;bottom:14px;z-index:320;padding:0 14px}
-  #es-snack.show{display:block}
-  .es-sn{max-width:520px;margin:0 auto;background:#1f1f1d;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px}
-  .es-sn .es-bt{min-height:52px;background:#fff;font-size:17px}
-  #es-toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:#1f1f1d;color:#fff;padding:14px 20px;border-radius:14px;font-size:16px;z-index:330;max-width:90vw}
-  #es-toast.show{display:block}
-  .nav-item.es-open{background:#eeedfe}
+  
   @media print{.shell{padding-left:0 !important}.nav-scrim{display:none !important}}
   #bg-root .bg-esp{text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0} #bg-root .bg-esp small{font-size:13px;font-weight:700;color:#4a4943;text-transform:uppercase;letter-spacing:.03em} #bg-root .bg-esp b{font-size:30px;line-height:1.1;font-weight:800;color:#1f1f1d}
   #bg-root .bg-it-top .nm{font-size:20px;font-weight:700}
@@ -1598,38 +1526,8 @@
   #pr-top{padding-top:env(safe-area-inset-top, 0px)}
   @media (max-width:600px){
     .topbar{padding-top:calc(10px + env(safe-area-inset-top, 0px))}
-    #es-pop{max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px));overflow-y:auto}
   }
-  /* ===== Lista interna en teléfono: compacta, como AnyList ===== */
-  @media (max-width:600px){
-    #es-root{margin:8px 8px 0;font-size:15px}
-    .es2{border-width:1px;border-radius:12px}
-    .es-left{padding:8px}
-    .es-ests{gap:6px;margin:0 0 8px}
-    .es-est{min-height:44px;flex-direction:row;gap:8px;border-radius:10px;padding:4px 8px}
-    .es-est span{font-size:20px} .es-est b{font-size:14px}
-    .es-est i{top:2px;right:4px;font-size:11px;min-width:18px;padding:0 5px}
-    .es-in{min-height:40px;font-size:15px;padding:6px 12px;margin-bottom:8px;border-radius:10px}
-    .es-areas{border-radius:10px}
-    .es-area{min-height:48px;padding:6px 10px;gap:8px;border-left-width:6px}
-    .es-ai{font-size:22px;width:30px} .es-at b{font-size:15px} .es-at small{font-size:12px}
-    .es-cfg{margin-top:8px;min-height:40px;font-size:14px}
-    .es-bt{min-height:44px;font-size:15px;padding:0 14px;border-radius:10px;border-width:1px}
-    .es2[data-area] .es-rh{padding:6px 8px} .es2[data-area] .es-rh .es-rt{font-size:15px} .es-rh{padding:6px 8px} .es-rt{font-size:15px} .es-rs{font-size:12px}
-    .es-sec{font-size:14px;padding:5px 10px}
-    .es-row{min-height:54px}
-    .es-no{min-width:28px;font-size:13px}
-    .es-th{width:54px;min-height:54px;font-size:16px}
-    .es-main{padding:4px 10px;gap:0 6px}
-    .es-n{font-size:16px;font-weight:600;line-height:1.2} .es-d{font-size:14px} .es-d b{font-size:15px}
-    .es-nt{font-size:12px}
-    .es-ed{width:48px;min-height:54px;font-size:20px}
-    .es-vacio{font-size:14px;padding:20px 10px}
-    .es-send{padding:6px 0 calc(8px + env(safe-area-inset-bottom, 0px));gap:8px}
-    .es-send .cnt{font-size:16px} .es-send .es-bt{min-height:44px}
-    .es-pi{min-height:52px;font-size:16px} .es-pi span{font-size:24px} .es-pi small{font-size:12px}
-    .es-big .es-bt{width:68px;min-height:68px;font-size:30px} .es-num{font-size:52px;min-width:90px}
-  }
+  
 
   /* ===== Recepción de materia prima (rx) · mobile first ===== */
   #rx-root,#fx-root{max-width:640px;margin:0 auto;padding:10px 12px 110px;font-size:15px;color:#1f1f1d}
@@ -1920,7 +1818,7 @@
   .fx-fbtn{position:relative;flex:0 0 46px;height:46px;border-radius:14px;border:1px solid #d6d9e0;background:#fff;display:flex;align-items:center;justify-content:center;color:#1f1f1d;cursor:pointer;padding:0} .fx-dot{position:absolute;top:-6px;right:-6px;background:#e24b4a;color:#fff;border-radius:10px;min-width:20px;height:20px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center} .fx-qc{font:inherit;font-size:13px;font-weight:600;color:#1f1f1d;background:#fff;border:1px solid #d6d9e0;border-radius:20px;padding:7px 11px;cursor:pointer} .fx-qc b{font-size:15px} .fx-qc.wn{border-color:#e08a00;background:#fff8ec} .fx-qc.on{background:#1f1f1d;color:#fff;border-color:#1f1f1d}
   .fx-sbg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70} .fx-sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;z-index:71;background:#fff;border-radius:20px 20px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.2)} @media (min-width:700px){.fx-sheet{left:50%;right:auto;width:520px;transform:translateX(-50%)}}
   .fx-sh-top{display:flex;justify-content:space-between} .fx-sheet h3{margin:8px 0 4px;font-size:26px} .fx-subh2{font-size:13px;font-weight:800;color:#667085;margin:16px 0 6px} .fx-chips2{display:flex;flex-wrap:wrap;gap:8px} .fx-sel{width:100%;height:46px;border-radius:12px;border:1px solid #d6d9e0;background:#fff;font:inherit;font-size:16px;padding:0 10px}
-  /* ===== Inventario · apariencia de Lista interna ===== */
+  /* ===== Inventario · pantalla de Existencias ===== */
   .iv2{display:grid;grid-template-columns:330px minmax(0,1fr);border:2px solid #d6d3c8;border-radius:18px;overflow:hidden;background:#fff;margin:4px 0 10px}
   .iv2-l{padding:12px;background:#eceae2;display:flex;flex-direction:column;gap:12px;border-right:2px solid #d6d3c8}
   .iv2-secs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -2225,7 +2123,6 @@ body:not(.touch) #pg-root .pg-top .marca small{font-size:16px;color:var(--tx)}
     <button class="nav-item nav-sub" id="nav-recepcion" onclick="cambiarVista('recepcion')"><span class="nav-ic">📦</span><span class="nav-tx">Recepción</span></button>
     <button class="nav-item nav-sub" id="nav-provs" onclick="cambiarVista('provs')"><span class="nav-ic">👥</span><span class="nav-tx">Proveedores</span></button>
     <div class="nav-grupo"><span class="nav-ic">🏭</span><span class="nav-tx">Producción</span></div>
-    <button class="nav-item nav-sub" id="nav-estaciones" onclick="cambiarVista('estaciones')"><span class="nav-ic">📝</span><span class="nav-tx">Lista interna</span></button>
     <button class="nav-item nav-sub" id="nav-elaboracion" onclick="cambiarVista('elaboracion')"><span class="nav-ic">🍳</span><span class="nav-tx">Elaboración</span></button>
     <button class="nav-item nav-sub" id="nav-produccion" onclick="cambiarVista('produccion')"><span class="nav-ic">🏷️</span><span class="nav-tx">Producción</span></button>
     <div class="nav-grupo" style="margin-top:0"></div>
@@ -2360,11 +2257,6 @@ body:not(.touch) #pg-root .pg-top .marca small{font-size:16px;color:var(--tx)}
 <!-- VISTA: ELABORACIÓN (recetas y lote paso a paso; al cerrar pasa a Producción) -->
 <div class="vista" id="vista-elaboracion">
   <div id="el-root"></div>
-</div>
-
-<!-- VISTA: ESTACIONES (Cocina Producción / Cuarto frío) -->
-<div class="vista" id="vista-estaciones">
-  <div id="es-root"></div>
 </div>
 
 <script>
@@ -2767,11 +2659,10 @@ const TITULOS_VISTA = {
   pedidos: ["Pedidos de locales", "Acepta el pedido: el mercado va a Guardadas y la bodega a Despacho"],
   compra: ["Lista de compras", ""],
   provs: ["Proveedores", "Los proveedores que nos entregan: nombre, teléfono y qué nos venden"],
-  fx: ["Inventario", "Qué hay, dónde está y cuánto"],
+  fx: ["Inventario", ""],
   recepcion: ["Recepción", "Proveedor, factura, productos y diferencias en pocos toques"],
   proveedores: ["Recepcion proveedores", "Registra lo que llega de cada proveedor: cantidad, costo y observaciones"],
   elaboracion: ["Elaboración", "Recetas y lote paso a paso. Al cerrar, pasa a Producción"],
-  estaciones: ["Lista interna", "Toca lo que necesita la estación: va directo a Lista de compras"],
   produccion: ["Producción", "Registra lo producido: suma al inventario, descuenta materia prima y saca la etiqueta"],
   despacho: ["Despacho", "Lo aceptado en Pedidos: revisa, ajusta y despacha"],
   guias: ["Guías", "Último paso: imprime la guía de lo despachado"],
@@ -2812,7 +2703,7 @@ function aplicarNombresLocales(){
 window.prRefresh = () => { if(window.PR && window.PR.refresh) window.PR.refresh(); };
 function refrescarNombres(){
   const call = (k, a) => { try { if(typeof window[k] === 'function') window[k](a); } catch(er){ console.error(er); } };
-  call('bgRefresh'); call('esRefresh'); call('lcRefresh'); call('ivRefresh'); call('prRefresh');
+  call('bgRefresh'); call('lcRefresh'); call('ivRefresh'); call('prRefresh');
 }
 function escucharCatalogoLocales(){
   if(CAT_LOC.ready) return; CAT_LOC.ready = true;
@@ -2890,7 +2781,6 @@ function cambiarVista(nombre) {
   if (typeof pgView === 'function') pgView(nombre);
   if (typeof ivView === 'function') ivView(nombre);
   if (typeof lcView === 'function') lcView(nombre);
-  if (typeof esView === 'function') esView(nombre);
   if (typeof bgView === 'function') bgView(nombre);
   if (typeof rxView === 'function') rxView(nombre);
   if (typeof fxView === 'function') fxView(nombre);
@@ -3745,7 +3635,8 @@ async function marcarCompraRealizada(id) {
     try { carga = await cargarCompraAGuias(lista); if (carga.ids.length) await db.collection("listas_compra").doc(id).update({ guias_cargadas: carga.ids }); }
     catch (e2) { console.error(e2); mostrarAviso("Compra realizada, pero no se pudo pasar a Despacho. Reabre y vuelve a marcarla.", "error"); return; }
     if (lista.local !== 'facility') setTimeout(() => lcFlete(id), 350);   // (Facility no lleva flete) pregunta el flete del transporte (se puede dejar en blanco)
-    const aGuias = carga.nombres.length ? " Pasó a Despacho: " + carga.nombres.join(", ") + "." : "";
+    const nRec = lista.desde_inventario ? lista.items.filter(it => it.comprado).length : 0;
+    const aGuias = carga.nombres.length ? " Pasó a Despacho: " + carga.nombres.join(", ") + "." : lista.desde_inventario ? (nRec ? " Pasó a Recepción · Por recibir (" + nRec + ")." : " Ningún producto marcado como comprado: no hay nada por recibir.") : "";
     mostrarAviso((sinCosto ? `Compra realizada. Ojo: ${sinCosto} producto(s) sin costo.` : "Compra realizada. Ya puedes enviarla a contabilidad o imprimirla.") + aGuias, sinCosto ? "error" : "ok");
   } catch (err) {
     console.error(err);
@@ -5915,60 +5806,13 @@ const COMPRA_CAT = [
 ];
 const numerar = rows => rows.map((r, i) => Array.isArray(r) ? ({numero:i + 1, sec:r[0], id:r[1], nombre:r[2], cant:r[3], unidad:r[4], precio:r[5] || null, nota:r[6] || ''}) : ({numero:i + 1, sec:r.sec, id:r.id, nombre:r.nombre, cant:r.cant, unidad:r.unidad, precio:r.precio || null, nota:r.nota || '', prov:r.prov || null}));
 const COMPRA_BASE = numerar(COMPRA_CAT);
-/* Cocina Producción: pide a Facility lo de sus recetas. [seccion, id, nombre, cantidad habitual, unidad, precio sugerido, nota (dónde comprar / detalle)] */
-const CP_CAT = [
-  ['MERCADO','cp_tomates_cherry','Tomates cherry',10,'libras',1.75,'$1,75 la libra'],
-  ['MERCADO','cp_pimiento_verde','Pimiento verde medianos',10,'1 dólar',1,''],
-  ['MERCADO','cp_platano_verde_dominico','Plátano verde Dominico',1,'½ racimo',null,''],
-  ['MERCADO','cp_cebollin','Cebollín',2,'kilos',null,''],
-  ['MERCADO','cp_ajo_entero_verde','Ajo entero verde',3,'libras',null,''],
-  ['MERCADO','cp_choclo_desgranado','Choclo desgranado',11,'libras',null,'$5 el tarro · Feria libre'],
-  ['MERCADO','cp_platano_verde_tigrillo','Plátano verde tigrillo',2,'1 caja',null,''],
-  ['MERCADO','cp_puerro','Puerro',1,'50 ct',null,''],
-  ['MERCADO','cp_cebolla_roja','Cebolla roja',1,'2 dólares',null,''],
-  ['MERCADO','cp_apio','Apio',1,'1 dólar',null,''],
-  ['MERCADO','cp_perejil','Perejil',1,'50 ct',null,''],
-  ['MERCADO','cp_chicharron_lonjas','Chicharrón lonjas',25,'1 libra',null,''],
-  ['MERCADO','cp_naranja','Naranja',1,'1 dólar',null,''],
-  ['MERCADO','cp_camote','Camote',10,'1 libra',null,''],
-  ['MERCADO','cp_zapallo','Zapallo',10,'1 libra',null,''],
-  ['BODEGA','cp_fresa_congelada','Fresa congelada',2,'empaques × 1.500 g',null,''],
-  ['BODEGA','cp_mora_congelada','Mora congelada',2,'empaques × 1.500 g',null,''],
-  ['BODEGA','cp_oregano_entero','Orégano entero',1,'fundas × 200 g',null,''],
-  ['BODEGA','cp_pimienta_negra','Pimienta negra',1,'fundas × 200 g',null,''],
-  ['BODEGA','cp_comino_molido','Comino molido',1,'fundas × 200 g',null,''],
-  ['BODEGA','cp_sal_crisal','Sal Crisal',1,'fundas × 2 kg',null,''],
-  ['BODEGA','cp_cornstarch','Cornstarch',10,'fundas × 220 g',null,''],
-  ['BODEGA','cp_azucar_blanca','Azúcar blanca',5,'fundas × 500 g',null,''],
-  ['BODEGA','cp_vinagre_blanco','Vinagre blanco Marcelos',2,'1 galón',null,'Morochos Facility'],
-  ['BODEGA','cp_mix_morocho','Mix morocho',10,'fundas × 12 g',null,''],
-  ['BODEGA','cp_maiz_partido_cosido','Maíz partido cosido × 450 g',20,'uds',null,'Quintal'],
-  ['BODEGA','cp_achiote','Achiote',1,'1 litro',null,''],
-  ['BODEGA','cp_aceite_vegetal','Aceite vegetal',20,'litros',null,''],
-  ['BODEGA','cp_huevos_medianos','Huevos medianos',6,'cubetas × 30 uds',null,''],
-  ['BODEGA','cp_la_vaquita','La Vaquita (400 g)',1,'uds',4,'$4'],
-  ['BODEGA','cp_maiz_facundo','Maíz Facundo (caja)',1,'uds',2.4,'$2,40'],
-  ['BODEGA','cp_margarina_vegetal','Margarina vegetal (bloque)',1,'uds',null,'Distribuido HYZ'],
-  ['BODEGA','cp_frijol_rojo_cosido','Frijol rojo cosido × 2 kg',12,'uds',null,'Mercado 3 de Noviembre'],
-  ['BODEGA','cp_frijol_rojo_5kg','Frijol rojo × 5 kg',2,'uds',null,'Mercado 3 de Noviembre'],
-  ['BODEGA','cp_maiz_partido_5kg','Maíz partido × 5 kg',5,'uds',null,'Quintal'],
-  ['BODEGA','cp_achiote_semillas','Achiote semillas',1,'1 libra',null,''],
-  ['BODEGA','cp_queso_molido_empanada','Queso molido empanada verde',1,'1,2 kg',null,''],
-  ['BODEGA','cp_laurel_500g','Laurel × 500 g',1,'uds',null,''],
-  ['BODEGA','cp_leche_nutri','Leche Nutrí (caja)',1,'1 lt',null,''],
-  ['BODEGA','cp_guantes_latex_negros','Guantes de látex negros (caja)',2,'cajas',null,'Talla M'],
-  ['BODEGA','cp_limpion_industrial','Limpión industrial',1,'rollo × 550 m',null,''],
-  ['BODEGA','cp_maiz_sabrosa','Maíz Sabrosa',2,'uds',null,'']
-];
 /* Cada local tiene su propia lista numerada. Se puede cambiar desde ⚙ → Configurar lista (con código); lo cambiado se guarda en config_listas_compra/{local}. Pendiente: El Salado y Facility Feria Libre. */
-const LISTAS_BASE = {la_victoria: COMPRA_BASE, cocina_produccion: numerar(CP_CAT), cuarto_frio: [], el_salado: [], facility_feria_libre: [], facility: [], bodega: []};
+const LISTAS_BASE = {la_victoria: COMPRA_BASE, el_salado: [], facility_feria_libre: [], facility: [], bodega: []};
 const LISTAS = Object.assign({}, LISTAS_BASE);
-const EST_LOCALES = ['cocina_produccion', 'cuarto_frio'];   // las estaciones tienen su propia pestaña (Estaciones), no salen en Lista de compras
 const CODIGO_CONFIG = '2468';  // código para modificar listas. Cámbialo aquí (solo números, sin cero al inicio).
 const SEC_NOMBRE = {MERCADO:'Mercado', BEBIDAS:'Bebidas · Mercado', BODEGA:'Bodega'};
-const LOCALES = [['la_victoria', 'La Victoria'], ['el_salado', 'El Salado'], ['facility_feria_libre', 'Facility Feria Libre'], ['cocina_produccion', 'Cocina Producción'], ['cuarto_frio', 'Cuarto frío'], ['facility', 'Facility']];
-const LOCALES_SEL = LOCALES.filter(l => EST_LOCALES.indexOf(l[0]) < 0);
-// Siempre: La Victoria, El Salado y Cocina Producción (su propio cajón). Feria Libre y Cuarto frío aparecen cuando tengan listas guardadas.
+const LOCALES = [['la_victoria', 'La Victoria'], ['el_salado', 'El Salado'], ['facility_feria_libre', 'Facility Feria Libre'], ['facility', 'Facility']];
+// Siempre: La Victoria, El Salado y Facility. Feria Libre aparece cuando tenga listas guardadas.
 const listasDe = lc => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(l => l.local === lc && !l.requerimiento);
 const FIJOS = ['la_victoria', 'el_salado', 'facility'];
 const localesVis = () => LOCALES.filter(l => FIJOS.indexOf(l[0]) >= 0 || listasDe(l[0]).length);
@@ -6232,11 +6076,9 @@ function cfgGuardar(prevItems){ if(L.cfg) L.cfg.undo = prevItems; }
 function cfgPersistir(items){
   const loc = L.cfg ? L.cfg.local : L.local;
   LISTAS[loc] = numerar(items);
-  if(window.esRefresh) window.esRefresh();
   db.collection('config_listas_compra').doc(loc).set({items:items, actualizado:SV()}).catch(e => { console.error(e); beep('err'); toast('No se pudo guardar el cambio. Revisa la conexión.'); });
 }
-const cfgEst = () => !!(L.cfg && EST_LOCALES.indexOf(L.cfg.local) >= 0);
-const secNom = sec => sec === 'PROVEEDORES' ? 'Proveedores' : (cfgEst() && sec === 'BODEGA') ? 'Facility' : (SEC_NOMBRE[sec] || sec);
+const secNom = sec => SEC_NOMBRE[sec] || sec;
 function leerFotoCfg(file){
   const img = new Image(), url = URL.createObjectURL(file);
   img.onload = () => {
@@ -6259,7 +6101,7 @@ function cfgRender(){
   s.className = 'show';
   const nomLocal = (LOCALES.filter(l => l[0] === L.cfg.local)[0] || [0, L.cfg.local])[1], e = L.cfg.ed;
   if(e){
-    const secs = cfgEst() ? [['MERCADO', 'Mercado'], ['BODEGA', 'Facility'], ['PROVEEDORES', 'Proveedores']] : [['MERCADO', 'Mercado'], ['BEBIDAS', 'Bebidas'], ['BODEGA', 'Bodega']];
+    const secs = [['MERCADO', 'Mercado'], ['BEBIDAS', 'Bebidas'], ['BODEGA', 'Bodega']];
     s.innerHTML = '<div class="lc-back" data-lc="cfg-ed-x"></div><div class="lc-sh"><div class="lc-sh-t">' + (e.id ? 'Editar producto' : 'Nuevo producto') + '</div>' +
       '<input id="cfg-nombre" class="lc-in" type="text" placeholder="Nombre del producto" value="' + esc(e.nombre) + '">' +
       '<div class="lc-fotorow" style="margin:8px 0"><div class="lc-ph" style="--h:' + hue(e.id || 'nuevo') + ';' + (e.foto ? 'background-image:url(' + e.foto + ')' : '') + '">' + (e.foto ? '' : esc(iniciales(e.nombre || '?'))) + '</div><div class="lc-col">' +
@@ -6330,7 +6172,7 @@ document.addEventListener('click', e => {
     case 'sonido': L.sound = !L.sound; LSs('sound', L.sound); menu(); break;
     case 'edit-pin': pedirCodigo(() => { L.edit = true; cerrarRev(); L.tab = 'pedir'; render(); }); break;
     case 'cfg-abrir': if(!L.local){ beep('err'); toast('Primero elige el local (arriba)'); cerrarRev(); flashLocal(); break; } pedirCodigo(() => { L.cfg = {local:L.local, ed:null, undo:null}; cfgRender(); }); break;
-    case 'cfg-x': L.cfg = null; cerrarRev(); render(); if(window.esRefresh) window.esRefresh(); break;
+    case 'cfg-x': L.cfg = null; cerrarRev(); render(); break;
     case 'cfg-nofoto': cfgLeer(); L.cfg.ed.foto = null; cfgRender(); break;
     case 'cfg-up': case 'cfg-dn': { const it = cfgItems(), i = it.findIndex(x => x.id === id), j = a === 'cfg-up' ? i - 1 : i + 1; if(i < 0 || j < 0 || j >= it.length) break; cfgGuardar(it.map(x => Object.assign({}, x))); const n = cfgItems(); const t = n[i]; n[i] = n[j]; n[j] = t; cfgPersistir(n); cfgRender(); break; }
     case 'cfg-new': L.cfg.ed = {id:null, nombre:'', sec:(L.cfg.sec || (lista().length ? lista()[lista().length - 1].sec : 'MERCADO')), cant:1, unidad:'', precio:null, nota:'', foto:null, prov:''}; cfgRender(); break;
@@ -6376,8 +6218,8 @@ window.lcInit = function(){
   if(L.ready) return; L.ready = true;
   db.collection('proveedores').onSnapshot(sn => { const a = []; sn.forEach(d => a.push(Object.assign({id:d.id}, d.data()))); window.PROV_LISTA = a.filter(x => x.nombre).sort((x, y) => String(x.nombre).localeCompare(String(y.nombre))); }, e => console.error(e));
   db.collection('vendedores_compra').onSnapshot(snap => { const a = []; snap.forEach(d => { const v = d.data(); if(v && v.nombre && v.activo !== false) a.push(v.nombre); }); L.vendors = a.sort((x, y) => x.localeCompare(y, 'es')); window.lcVendedores = vend; if(typeof verListaCompra === 'function' && typeof listaCompraDetalleAbiertaId !== 'undefined' && listaCompraDetalleAbiertaId) verListaCompra(listaCompraDetalleAbiertaId); }, e => console.error(e));
-  db.collection('config_listas_compra').onSnapshot(snap => { snap.forEach(d => { const x = d.data(); if(x && Array.isArray(x.items) && LISTAS_BASE[d.id] !== undefined) LISTAS[d.id] = numerar(x.items); }); if(!L.sel && !L.ed && !L.cfg) render(); if(window.esRefresh) window.esRefresh(); }, e => console.error(e));
-  db.collection('fichas_compra').onSnapshot(snap => { L.fichas = {}; snap.forEach(d => { L.fichas[d.id] = d.data(); }); if(!L.sel && !L.ed) render(); if(window.esRefresh) window.esRefresh(); }, e => console.error(e));
+  db.collection('config_listas_compra').onSnapshot(snap => { snap.forEach(d => { const x = d.data(); if(x && Array.isArray(x.items) && LISTAS_BASE[d.id] !== undefined) LISTAS[d.id] = numerar(x.items); }); if(!L.sel && !L.ed && !L.cfg) render(); }, e => console.error(e));
+  db.collection('fichas_compra').onSnapshot(snap => { L.fichas = {}; snap.forEach(d => { L.fichas[d.id] = d.data(); }); if(!L.sel && !L.ed) render(); }, e => console.error(e));
   render();
 };
 window.lcRefresh = function(){ if(!L.ready) return; const g = $('#lc-root .lc-grid'); const sc = g ? g.scrollTop : 0; if(!L.sel && !L.ed) render(); const g2 = $('#lc-root .lc-grid'); if(g2) g2.scrollTop = sc; };
@@ -6437,7 +6279,6 @@ window.lcDetalle = function(abierto){
   if(!abierto) render();
 };
 window.LCS = L; window.LC_CAT = COMPRA_BASE; window.LC_LISTAS = LISTAS;
-window.lcConfigurar = function(local, sec){ pedirCodigo(() => { L.cfg = {local:local, ed:null, undo:null, sec:sec || null}; cfgRender(); }); };
 if(window.firebase && typeof db !== 'undefined') lcInit();
 })();
 
@@ -6842,186 +6683,6 @@ if(window.firebase && typeof db !== 'undefined') pdInit();
 
 
 /* ============================================================
-   ESTACIONES: Cocina Producción y Cuarto frío
-   Cada estación pide a Facility lo que necesita para sus recetas. Dos áreas: Mercado (se compra) y Facility (sale de bodega).
-   Tocar = marca / desmarca · ✎ = cantidad · Enviar pedido = crea un pedido en `pedidos_locales`
-   (local: 'cocina_produccion' | 'cuarto_frio'), igual que el de un local: se acepta en Pedidos de locales.
-   La lista de cada estación se edita desde ⚙ (con código) y vive en config_listas_compra/{estacion}.
-   ============================================================ */
-(function(){
-const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const sinAc = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-const r2 = n => Math.round(n * 100) / 100;
-const fmt = n => String(r2(n)).replace('.', ',');
-const SV = () => firebase.firestore.FieldValue.serverTimestamp();
-const lsG = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } };
-const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
-const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p || 20); } catch(e){} };
-const ESTS = [{k:'cocina_produccion', ic:'🍳', nom:'Cocina Producción'}, {k:'cuarto_frio', ic:'🧊', nom:'Cuarto frío'}];
-const AREAS = [{k:'mercado', ic:'🛒', nom:'Mercado'}, {k:'facility', ic:'📦', nom:'Facility'}, {k:'proveedores', ic:'🚚', nom:'Proveedores'}];
-const SECN = {MERCADO:'Mercado', BEBIDAS:'Bebidas', BODEGA:'Facility', PROVEEDORES:'Proveedores'};
-const E = {est:lsG('es_est', 'cocina_produccion'), area:'mercado', q:'', drafts:{}, undo:null, busy:false, qty:null, ready:false};
-if(!ESTS.some(x => x.k === E.est)) E.est = ESTS[0].k;
-const estInfo = () => ESTS.filter(x => x.k === E.est)[0];
-const items = () => (window.LC_LISTAS && window.LC_LISTAS[E.est]) || [];
-const areaDe = p => p.sec === 'PROVEEDORES' ? 'proveedores' : p.sec === 'BODEGA' ? 'facility' : 'mercado';
-const ficha = id => ((window.LCS && window.LCS.fichas) || {})[id] || {};
-const habitual = p => ficha(p.id).cant > 0 ? ficha(p.id).cant : p.cant;
-const draft = () => { if(!E.drafts[E.est]) E.drafts[E.est] = lsG('es_draft_' + E.est, {}) || {}; return E.drafts[E.est]; };
-const saveDraft = () => lsS('es_draft_' + E.est, draft());
-const item = id => items().filter(p => p.id === id)[0] || null;
-const enBorrador = () => Object.keys(draft()).filter(id => item(id));
-const iniciales = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
-const hue = id => { let h = 0; for(const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-const thumb = p => { const f = ficha(p.id).foto; return '<div class="es-th" style="--h:' + hue(p.id) + ';' + (f ? 'background-image:url(' + f + ')' : '') + '">' + (f ? '' : esc(iniciales(p.nombre))) + '</div>'; };
-const resto = u => !u ? '' : (/^[\d½¼¾]/.test(u) ? '× ' + u : u);
-const dsc = (n, u) => fmt(n) + (resto(u) ? ' ' + resto(u) : '');
-let toastT;
-function toast(m){ let t = $('#es-toast'); if(!t){ t = document.createElement('div'); t.id = 'es-toast'; document.body.appendChild(t); } t.textContent = m; t.className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, 2600); }
-
-/* ---------- pantalla ---------- */
-function shell(){
-  const r = $('#es-root'); if(!r) return;
-  r.innerHTML = '<div class="es2"><aside class="es-left"><div class="es-ests" id="es-ests"></div>' +
-    '<input type="search" class="es-in" id="es-q" placeholder="🔍 Buscar producto…" autocomplete="off">' +
-    '<div class="es-areas" id="es-areas"></div>' +
-    '<button class="es-bt es-cfg" data-es="cfg">⚙ Configurar lista 🔒</button></aside>' +
-    '<section class="es-right" id="es-right"><div class="es-rh"><div class="es-rt" id="es-rt"></div><div class="es-rs" id="es-rs"></div></div>' +
-    '<div class="es-vacio" id="es-vacio" style="display:none"></div><div id="es-grid"></div></section></div>' +
-    '<div class="es-send"><div class="cnt" id="es-cnt">0 productos</div><button class="es-bt ac" id="es-go" data-es="send" disabled>Enviar pedido</button></div>';
-  const q = $('#es-q'); q.value = E.q; q.addEventListener('input', e => { E.q = e.target.value; paint(); });
-}
-function paint(){
-  if(!$('#es-grid')) return;
-  const d = draft(), est = estInfo(), todos = items(), q = sinAc(E.q);
-  $('#es-ests').innerHTML = ESTS.map(x => { const n = Object.keys(lsG('es_draft_' + x.k, {}) || {}).length; return '<button class="es-est ' + (x.k === E.est ? 'act' : '') + '" data-es="goto" data-v="' + x.k + '"><span>' + x.ic + '</span><b>' + esc(x.nom) + '</b>' + (n ? '<i>' + n + '</i>' : '') + '</button>'; }).join('');
-  $('#es-areas').innerHTML = AREAS.map(a => {
-    const tot = todos.filter(p => areaDe(p) === a.k).length, sel = todos.filter(p => areaDe(p) === a.k && d[p.id] !== undefined).length;
-    return '<button class="es-area ' + (a.k === E.area && !q ? 'act' : '') + '" data-es="area" data-v="' + a.k + '"><span class="es-ai">' + a.ic + '</span><span class="es-at"><b>' + a.nom + '</b><small>' + (tot ? (sel ? sel + ' por pedir' : 'Nada por pedir') + ' · ' + tot + (tot === 1 ? ' producto' : ' productos') : 'Sin productos') + '</small></span></button>';
-  }).join('');
-  const lista = q ? todos.filter(p => sinAc(p.nombre).includes(q)) : todos.filter(p => areaDe(p) === E.area);
-  const es2 = document.querySelector('#es-root .es2'); [es2, document.querySelector('#es-root .es-send')].forEach(el => { if(!el) return; if(q) el.removeAttribute('data-area'); else el.setAttribute('data-area', E.area); });
-  const aInfo = AREAS.filter(a => a.k === E.area)[0], nSel = lista.filter(p => d[p.id] !== undefined).length;
-  $('#es-rt').textContent = q ? '🔍 Resultados' : (aInfo.ic + ' ' + aInfo.nom.toUpperCase());
-  $('#es-rs').textContent = nSel ? nSel + ' por pedir' : 'Nada por pedir';
-  const v = $('#es-vacio');
-  if(!lista.length){ v.style.display = 'block'; v.innerHTML = q ? 'No encontré ese producto.' : (!todos.length ? '<b>La lista de ' + esc(est.nom) + ' todavía no está cargada.</b><br>Agrega sus productos con ⚙ Configurar lista (pide código).' : 'No hay productos en esta área todavía.<br>Puedes agregarlos con ⚙ Configurar lista.'); }
-  else v.style.display = 'none';
-  const secs = []; lista.forEach(p => { if(secs.indexOf(p.sec) < 0) secs.push(p.sec); });
-  $('#es-grid').innerHTML = secs.map(sc => (secs.length > 1 ? '<div class="es-sec">🗂 ' + esc(SECN[sc] || sc) + '</div>' : '') + lista.filter(p => p.sec === sc).map(p => {
-    const c = d[p.id], sel = c !== undefined, u = resto(p.unidad), nro = lista.indexOf(p) + 1;
-    return '<div class="es-row ' + (sel ? 'sel' : 'tachado') + '" data-es="row" data-id="' + esc(p.id) + '"><span class="es-no">' + nro + '</span>' + thumb(p) +
-      '<div class="es-main"><span class="es-n">' + esc(p.nombre) + '</span> <span class="es-d">' + (sel ? '(<b>' + fmt(c) + '</b>' + (u ? ' ' + esc(u) : '') + ')' : '(' + esc(dsc(habitual(p), p.unidad)) + ')') + '</span>' +
-      (p.nota ? '<span class="es-nt">' + esc(p.nota) + '</span>' : '') + '</div>' +
-      '<button class="es-ed" data-es="ed" data-id="' + esc(p.id) + '" aria-label="Cambiar cantidad">✎</button></div>';
-  }).join('')).join('');
-  const n = enBorrador().length;
-  $('#es-cnt').textContent = n + ' producto' + (n === 1 ? '' : 's');
-  $('#es-go').disabled = !n;
-}
-function titulo(){ const t = $('#topbar-title'); if(t && document.body.classList.contains('es-on')) t.textContent = 'Lista interna · ' + estInfo().nom; }
-window.esRefresh = function(){ if(document.body.classList.contains('es-on') && $('#es-grid')) paint(); };
-window.esView = function(nombre){
-  const on = nombre === 'estaciones';
-  document.body.classList.toggle('es-on', on);
-  cerrarMenu();
-  if(on){ E.q = ''; setTimeout(() => { shell(); paint(); titulo(); }, 0); }
-};
-
-/* ---------- menú desplegable ---------- */
-function cerrarMenu(){ const p = $('#es-pop'); if(p) p.className = ''; const b = $('#nav-produccion'); if(b) b.classList.remove('es-open'); }
-window.esMenu = function(ev){
-  if(ev) ev.stopPropagation();
-  let p = $('#es-pop'); if(!p){ p = document.createElement('div'); p.id = 'es-pop'; document.body.appendChild(p); }
-  const b = $('#nav-produccion');
-  if(p.className === 'show'){ cerrarMenu(); return; }
-  const enLista = document.body.classList.contains('es-on'), enReg = document.body.classList.contains('pr-on');
-  const nLista = ESTS.reduce((a, x) => a + Object.keys(lsG('es_draft_' + x.k, {}) || {}).length, 0);
-  p.innerHTML = '<button class="es-pi ' + (enReg ? 'act' : '') + '" data-es="goto-reg"><span>📝</span><div>Registro<small>Registrar lo producido y sacar etiquetas</small></div></button>' +
-    '<button class="es-pi ' + (enLista ? 'act' : '') + '" data-es="goto-lista"><span>📋</span><div>Lista interna<small>' + (nLista ? nLista + ' por pedir · ' : '') + 'Cocina Producción y Cuarto frío</small></div></button>';
-  const r = b.getBoundingClientRect();
-  p.className = 'show'; b.classList.add('es-open');
-  const ph = p.offsetHeight, vh = window.innerHeight;
-  p.style.top = Math.max(12, Math.min(Math.round(r.bottom + 4), vh - ph - 12)) + 'px'; p.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - 276)) + 'px';
-};
-document.addEventListener('click', e => { const p = $('#es-pop'); if(p && p.className === 'show' && !e.target.closest('#es-pop') && !e.target.closest('#nav-produccion')) cerrarMenu(); });
-
-/* ---------- cantidad ± ---------- */
-function abrirQty(id){
-  E.qty = id; const p = item(id); if(!p) return;
-  let m = $('#es-qm'); if(!m){ m = document.createElement('div'); m.id = 'es-qm'; document.body.appendChild(m); }
-  m.innerHTML = '<div class="es-box"><div class="es-kt" id="es-qn"></div>' +
-    '<div class="es-big"><button class="es-bt" data-es="q" data-a="-1">−</button><div><div class="es-num" id="es-qv">0</div><div class="es-ku" id="es-qu"></div></div><button class="es-bt" data-es="q" data-a="1">+</button></div>' +
-    '<div class="es-qr"><button class="es-bt val" data-es="q" data-a="1">+1</button><button class="es-bt val" data-es="q" data-a="5">+5</button><button class="es-bt val" data-es="q" data-a="10">+10</button></div>' +
-    '<div class="es-qr"><button class="es-bt er" data-es="q" data-a="del">Quitar</button><button class="es-bt" data-es="q" data-a="kp">🔢 Teclado</button><button class="es-bt ok" data-es="q" data-a="done">Listo</button></div></div>';
-  $('#es-qn').textContent = p.nombre; $('#es-qu').textContent = resto(p.unidad); qtyPaint(); m.className = 'open';
-}
-const qtyPaint = () => { const v = $('#es-qv'); if(v) v.textContent = fmt(draft()[E.qty] || 0); };
-function qtyCerrar(){ const d = draft(); if(E.qty && !(d[E.qty] > 0)) delete d[E.qty]; saveDraft(); const m = $('#es-qm'); if(m) m.className = ''; E.qty = null; paint(); }
-
-/* ---------- enviar / deshacer ---------- */
-function enviar(){
-  const d = draft(), ids = enBorrador();
-  if(!ids.length){ toast('Agrega al menos un producto'); return; }
-  if(E.busy) return; E.busy = true; setTimeout(() => { E.busy = false; }, 1500);
-  /* Mercado y Facility van a Lista de compras; Proveedores va a Recepción > Por recibir (un pedido por proveedor) */
-  const est = estInfo(), fich = (window.LCS && window.LCS.fichas) || {}, refs = [];
-  const sel = items().filter(p => d[p.id] !== undefined);
-  const mkIt = (p, k, prov) => { const f = fich[p.id] || {};
-    return {numero:k + 1, seccion:p.sec === 'PROVEEDORES' ? 'MERCADO' : (p.sec || 'MERCADO'), producto_id:p.id, producto_nombre:p.nombre, unidad_medida:p.unidad || '', cantidad_solicitada:d[p.id], comprado:!!prov, costo:null, nota:p.nota || '', precio_sugerido:(f.precio > 0 ? f.precio : (p.precio > 0 ? p.precio : null)), vendedor:prov || null}; };
-  const norm = sel.filter(p => p.sec !== 'PROVEEDORES'), pro = sel.filter(p => p.sec === 'PROVEEDORES');
-  if(norm.length){ const ref = db.collection('listas_compra').doc(); refs.push(ref);
-    ref.set({local:'facility', area:null, origen_estacion:est.k, estado:'pendiente', pedido_id:null, pedido_numero:null, produccion_interna:true, monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Lista interna · ' + est.nom, items:norm.map((p, k) => mkIt(p, k, null))})
-      .catch(er => { console.error(er); toast('No se pudo enviar. Revisa la conexión.'); }); }
-  const grp = {}; pro.forEach(p => { const k = p.prov || ''; (grp[k] = grp[k] || []).push(p); });
-  Object.keys(grp).forEach(k => { const ref = db.collection('listas_compra').doc(); refs.push(ref);
-    ref.set({local:'bodega', estado:'pendiente', requerimiento:true, compra_realizada:true, fecha_compra_realizada:SV(), fecha_necesaria:null, solicitado_por:'Lista interna · ' + est.nom, empresa:(typeof EMPRESA !== 'undefined' ? EMPRESA : null), bodega:(typeof BODEGA !== 'undefined' ? BODEGA : null), origen_estacion:est.k, pedido_id:null, pedido_numero:null, monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Lista interna · ' + est.nom, items:grp[k].map((p, i) => mkIt(p, i, k || null))})
-      .catch(er => { console.error(er); toast('No se pudo enviar. Revisa la conexión.'); }); });
-  E.undo = {refs:refs, est:est.k, draft:Object.assign({}, d), n:sel.length, nProv:pro.length, nNorm:norm.length};
-  E.drafts[est.k] = {}; saveDraft(); vib(40); paint(); snack();
-}
-function snack(){
-  let s = $('#es-snack'); if(!s){ s = document.createElement('div'); s.id = 'es-snack'; document.body.appendChild(s); }
-  const u = E.undo; if(!u){ s.className = ''; return; }
-  const nom = ESTS.filter(x => x.k === u.est)[0].nom;
-  s.innerHTML = '<div class="es-sn"><div><b>' + (u.nProv && u.nNorm ? 'Enviado a Lista de compras y a Recepción' : u.nProv ? 'Enviado a Recepción · Por recibir' : 'Enviado a Lista de compras') + '</b><br>' + u.n + ' producto' + (u.n === 1 ? '' : 's') + ' · ' + esc(nom) + '</div><button class="es-bt" data-es="undo">Deshacer</button></div>';
-  s.className = 'show'; clearTimeout(snack.t); snack.t = setTimeout(() => { s.className = ''; E.undo = null; }, 10000);
-}
-function deshacer(){
-  const u = E.undo; if(!u) return; E.undo = null; E.busy = false;
-  (u.refs || []).forEach(r => r.delete().catch(er => console.error(er)));
-  const prev = E.est; E.est = u.est; E.drafts[u.est] = u.draft; saveDraft(); E.est = prev;
-  const s = $('#es-snack'); if(s) s.className = ''; paint(); toast('Pedido cancelado · tu lista volvió');
-}
-
-/* ---------- eventos ---------- */
-document.addEventListener('click', e => {
-  const t = e.target.closest ? e.target.closest('[data-es]') : null; if(!t) return;
-  const a = t.getAttribute('data-es'), v = t.getAttribute('data-v'), id = t.getAttribute('data-id'), d = draft();
-  switch(a){
-    case 'goto-reg': cerrarMenu(); cambiarVista('produccion'); break;
-    case 'goto-lista': cerrarMenu(); cambiarVista('estaciones'); break;
-    case 'goto': E.est = v; lsS('es_est', v); E.q = ''; E.area = 'mercado'; cerrarMenu(); if(document.body.classList.contains('es-on')){ paint(); titulo(); const q = $('#es-q'); if(q) q.value = ''; } else cambiarVista('estaciones'); break;
-    case 'area': E.area = v; E.q = ''; { const q = $('#es-q'); if(q) q.value = ''; } vib(); paint(); break;
-    case 'row': { const p = item(id); if(!p) break; vib(); if(d[id] === undefined) d[id] = habitual(p); else delete d[id]; saveDraft(); paint(); break; }
-    case 'ed': { const p = item(id); if(!p) break; vib(); if(d[id] === undefined){ d[id] = habitual(p); saveDraft(); paint(); } abrirQty(id); break; }
-    case 'q': {
-      const x = t.getAttribute('data-a');
-      if(x === 'del'){ delete d[E.qty]; qtyCerrar(); }
-      else if(x === 'done') qtyCerrar();
-      else if(x === 'kp'){ const p = item(E.qty); abrirTeclado({titulo:p.nombre, unidad:resto(p.unidad), inicial:d[E.qty] > 0 ? d[E.qty] : '', decimales:true, permitirVacio:true, permitirCero:true, onListo:n => { if(n != null) d[E.qty] = n; qtyPaint(); }}); }
-      else { vib(10); d[E.qty] = Math.max(0, r2((d[E.qty] || 0) + Number(x))); qtyPaint(); }
-      break; }
-    case 'send': enviar(); break;
-    case 'undo': deshacer(); break;
-    case 'cfg': if(window.lcConfigurar) window.lcConfigurar(E.est, E.area === 'facility' ? 'BODEGA' : E.area === 'proveedores' ? 'PROVEEDORES' : 'MERCADO'); break;
-  }
-});
-})();
-
-
-/* ============================================================
    APP INSTALABLE + PANTALLA COMPLETA
    - Chrome ofrece "Instalar app" (manifest.webmanifest + sw.js).
    - Ya instalada, abre en pantalla completa desde el icono.
@@ -7062,7 +6723,7 @@ document.addEventListener('click', e => {
   window.aplicarVistaInicial = function(){
     if(vistaAplicada) return; vistaAplicada = true;
     const m = /[?&]vista=([a-z]+)/.exec(location.search);
-    let v = m ? m[1] : null; if(v === 'lista') v = 'estaciones'; if(v === 'registro') v = 'produccion';
+    let v = m ? m[1] : null; if(v === 'registro') v = 'produccion';
     if(!v){ try { v = localStorage.getItem('ultima_vista'); } catch(e){} }   // sin parametro: abre donde se quedo la tablet
     if(v && typeof TITULOS_VISTA !== 'undefined' && TITULOS_VISTA[v] && (document.getElementById('vista-' + v) || HUB_TAB[v])) cambiarVista(v);
   };
@@ -7115,7 +6776,7 @@ const B = {respEd:false, ctl:null, provs:[], pm:null, libre:LSg('libre', null), 
   sel:{}, q:'', verOtros:false, filtro:'todos', reqEd:null, cont:null, contaOk:false, undo:null, busy:false, ready:false, shCb:null};
 if(['provs', 'inventario', 'req', 'conta'].indexOf(B.tab) < 0) B.tab = null;   // null = lista de módulos
 const compras = () => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []);
-const porRecibir = () => compras().filter(l => l.requerimiento && l.compra_realizada && !l.recepcion_id);   // solo lo que Facility pide a proveedores; las compras de los locales NUNCA se reciben aquí (van a Guías)
+const porRecibir = () => compras().filter(l => (l.requerimiento || l.desde_inventario) && l.compra_realizada && !l.recepcion_id);   // lo que Facility pide a proveedores y el mercado pedido desde Inventario; las compras de los locales NUNCA se reciben aquí (van a Guías)
 const recDe = l => B.recs.filter(r => r.id === l.recepcion_id)[0] || null;
 const itemInv = id => (window.ivItems ? window.ivItems() : []).filter(x => x.id === id)[0] || null;
 const rendDe = id => (B.rend || {})[id] || null;
@@ -7224,6 +6885,7 @@ const acumDe = (l, pid) => ((l.recibido_acum || {})[pid]) || 0;
 const espDe = (l, it) => l.libre ? null : (it.comprado === false ? 0 : r3(Math.max(0, (it.cantidad_solicitada || 0) - acumDe(l, it.producto_id))));
 const pendItems = l => l.libre ? (l.items || []) : (l.items || []).filter(it => espDe(l, it) > 0);
 const provDe = l => { const vc = {}; (l.items || []).forEach(it => { if(it.vendedor) vc[it.vendedor] = (vc[it.vendedor] || 0) + 1; }); return Object.keys(vc).sort((a, b) => vc[b] - vc[a])[0] || ''; };
+const provTxt = l => provDe(l) || (l.desde_inventario ? 'Mercado · ' + NOM_LOCAL(l.origen_estacion) : NOM_LOCAL(l.local));
 const destDe = pid => B.dest[pid] || ((rendDe(pid) || B.mp.some(m => m.id === pid)) ? 'procesamiento' : 'directo');
 const recsDe = l => B.recs.filter(r => r.compra_id === l.id).sort((a, b) => (a.secuencia || 0) - (b.secuencia || 0) || ms(a.fecha) - ms(b.fecha));
 const saldoItems = l => (l.items || []).filter(it => it.comprado !== false && espDe(l, it) > 0);
@@ -7268,10 +6930,10 @@ function vRecepcion(){
   if(B.abierta) return vRecDetalle();
   const pend = porRecibir().sort((a, b) => ms(b.fecha_compra_realizada) - ms(a.fecha_compra_realizada));
   let h = '<div class="iv-card"><h3>¿Qué entrega llegó?</h3><div class="mu">Toca la compra que estás recibiendo. Se cargan el proveedor, los productos y las cantidades esperadas.</div></div>';
-  if(!pend.length) h += '<div class="iv-vacio">No hay compras pendientes de recibir.</div><div class="iv-card"><h3>¿De dónde sale esta lista?</h3><div class="mu"><b>1.</b> En <b>Inventario</b> toca “＋ Pedir” en los productos que necesitas (por ejemplo pollo) y “Enviar pedido a proveedor”.<br><b>2.</b> Aparece aquí mismo para recibirlo cuando llegue. No pasa por Lista de compras.</div><div class="bg-acts"><button class="ivb on big" data-bg="ir-inv">📦 Ir a Inventario para pedir</button></div></div>';
-  h += '<div class="iv-list">' + pend.map(l => { const prov = provDe(l), parc = (l.recepciones_n || 0) > 0, falta = saldoItems(l).length;
-    return '<button class="iv-row" data-bg="abrir" data-id="' + esc(l.id) + '"><div class="iv-n"><div class="nm">' + esc(prov || NOM_LOCAL(l.local)) + '</div>' +
-    '<div class="mu">' + (l.requerimiento ? 'Pedido a proveedor' : (l.pedido_numero ? 'Pedido #' + l.pedido_numero : 'Compra')) + ' · pedido el ' + esc(fechaTxt(l.fecha_compra_realizada)) + (l.fecha_necesaria ? ' · para el ' + esc(fechaCorta(l.fecha_necesaria)) : '') + ' · ' + (l.items || []).length + ' productos</div>' +
+  if(!pend.length) h += '<div class="iv-vacio">No hay compras pendientes de recibir.</div><div class="iv-card"><h3>¿De dónde sale esta lista?</h3><div class="mu"><b>1.</b> En <b>Inventario</b> toca “Pedir” en los productos que necesitas y “Enviar pedido”.<br><b>2.</b> Lo de proveedor aparece aquí. Lo de mercado aparece aquí cuando das “Compra realizada” en Lista de compras.</div><div class="bg-acts"><button class="ivb on big" data-bg="ir-inv">📦 Ir a Inventario para pedir</button></div></div>';
+  h += '<div class="iv-list">' + pend.map(l => { const parc = (l.recepciones_n || 0) > 0, falta = saldoItems(l).length;
+    return '<button class="iv-row" data-bg="abrir" data-id="' + esc(l.id) + '"><div class="iv-n"><div class="nm">' + esc(provTxt(l)) + '</div>' +
+    '<div class="mu">' + (l.requerimiento ? 'Pedido a proveedor' : l.desde_inventario ? 'Compra del mercado' : (l.pedido_numero ? 'Pedido #' + l.pedido_numero : 'Compra')) + ' · pedido el ' + esc(fechaTxt(l.fecha_compra_realizada)) + (l.fecha_necesaria ? ' · para el ' + esc(fechaCorta(l.fecha_necesaria)) : '') + ' · ' + (l.items || []).length + ' productos</div>' +
     (parc ? '<span class="bg-tag am">⏳ Parcial · faltan ' + falta + ' productos</span> ' : '') + (B.draft[l.id] ? '<span class="bg-tag az">recepción empezada</span>' : '') + '</div><div class="iv-s"><b>Recibir</b><span>›</span></div></button>' + (window.MODO_PRUEBA ? '<button class="mp-del" data-bg="mp-del-lista" data-id="' + esc(l.id) + '">🗑 Borrar este pedido (prueba)</button>' : ''); }).join('') + '</div>';
   return h;
 }
@@ -7794,7 +7456,7 @@ function vConta(){
   const libres = B.recs.filter(r => r.sin_compra);
   if(!ls.length && !libres.length) return h + '<div class="iv-vacio">Todavía no hay compras realizadas.</div>';
   h += '<div class="iv-list">' + ls.slice(0, 60).map(l => { const tot = l.total_costo || 0, n = l.recepciones_n || 0;
-    const rb = (!l.recepcion_id && !n && !l.requerimiento) ? '<span class="bg-tag ok">→ Va a Despacho (no se recibe)</span>' : l.recepcion_parcial ? '<span class="bg-tag am">⏳ Recibida parcial (' + n + ')</span>' : !l.recepcion_id ? '<span class="bg-tag am">⏳ Sin recibir</span>' : (l.recepcion_estado === 'con_diferencias' ? '<span class="bg-tag am">⚠ Con diferencias</span>' : '<span class="bg-tag ok">✓ Recibida completa</span>');
+    const rb = (!l.recepcion_id && !n && !l.requerimiento && !l.desde_inventario) ? '<span class="bg-tag ok">→ Va a Despacho (no se recibe)</span>' : l.recepcion_parcial ? '<span class="bg-tag am">⏳ Recibida parcial (' + n + ')</span>' : !l.recepcion_id ? '<span class="bg-tag am">⏳ Sin recibir</span>' : (l.recepcion_estado === 'con_diferencias' ? '<span class="bg-tag am">⚠ Con diferencias</span>' : '<span class="bg-tag ok">✓ Recibida completa</span>');
     return '<button class="iv-row" data-bg="conta-abrir" data-id="' + esc(l.id) + '"><div class="iv-n"><div class="nm">' + (l.requerimiento ? '<span class="lc-pnum">Requerimiento</span> ' : (l.pedido_numero ? '<span class="lc-pnum">Pedido #' + l.pedido_numero + '</span> ' : '')) + esc(NOM_LOCAL(l.local)) + '</div>' +
       '<div class="mu">Compra del ' + esc(fechaTxt(l.fecha_compra_realizada || l.fecha_creacion)) + ' · comprobante: ' + (l.comprobante ? esc(l.comprobante) : '<i>sin anotar</i>') + '</div>' + rb + '</div><div class="iv-s"><b>' + money(tot) + '</b><span>total gastado</span></div></button>'; }).join('') + '</div>';
   if(libres.length) h += '<div class="iv-card" style="margin-top:12px"><h3>Entregas sin compra previa</h3>' + libres.slice(0, 20).map(r => '<div class="bg-line"><div><b>' + esc(r.proveedor || 'Proveedor') + (r.documento ? ' · ' + esc(r.documento) : '') + '</b><div class="mu">' + esc(fechaTxt(r.fecha)) + ' · ' + esc(r.responsable || '') + ' · ' + (r.items || []).map(i => esc(i.nombre) + ' ' + fmt(i.entra)).join(', ') + '</div></div>' + (r.foto ? '<button class="ivb" data-bg="foto-ver" data-id="' + esc(r.id) + '">📷 Ver recibo</button>' : '') + '</div>').join('') + '</div>';
@@ -7974,7 +7636,8 @@ function escuchar(){
 }
 window.bgInit = function(){ if(B.ready) return; B.ready = true; escuchar(); };
 window.bgPorRecibirN = function(){ try { return porRecibir().length; } catch(e){ return 0; } };
-window.bgPedidos = function(){ try { return porRecibir().sort((a, b) => ms(b.fecha_compra_realizada) - ms(a.fecha_compra_realizada)).map(l => ({id:l.id, prov:provDe(l) || NOM_LOCAL(l.local), fecha:l.fecha_compra_realizada, para:l.fecha_necesaria, num:l.pedido_numero || null, origen:l.origen_estacion || null,
+window.bgEsMp = id => { try { return B.mp.some(m => m.id === id); } catch(e){ return false; } };   // el producto ya está en Materia prima (Inventario)
+window.bgPedidos = function(){ try { return porRecibir().sort((a, b) => ms(b.fecha_compra_realizada) - ms(a.fecha_compra_realizada)).map(l => ({id:l.id, prov:provTxt(l), fecha:l.fecha_compra_realizada, para:l.fecha_necesaria, num:l.pedido_numero || null, origen:l.origen_estacion || null, merc:!!l.desde_inventario,
   items:pendItems(l).map(it => ({producto_id:it.producto_id, nombre:it.producto_nombre, unidad:it.unidad_medida || '', esperado:espDe(l, it), dest:destDe(it.producto_id)}))})); } catch(e){ return []; } };
 window.bgView = function(n){ B.coOn = false; B.coTab = null; if(n === 'bodega'){ bgInit(); render(); } };
 window.bgPend = pedidosPend; window.bgSalida = salida; window.bgAjuste = ajuste;
@@ -8323,11 +7986,11 @@ function vConfirmar(){
     '<div class="rx-card"><h3>Observaciones <span class="rx-mu">(opcional)</span></h3><input class="rx-in" id="rx-obs" placeholder="Ej. entrega completa, buen estado" autocomplete="off" value="' + esc(d.observaciones) + '"></div>';
 }
 
-/* ---- Por recibir: pedidos a proveedor y lista interna ---- */
+/* ---- Por recibir: pedidos a proveedor ---- */
 function vPorRecibir(){
   const l = window.bgPedidos ? bgPedidos() : [];
-  if(!l.length) return '<div class="rx-vacio">No hay pedidos por recibir.<br><span class="rx-mu">Aquí llegan los pedidos a proveedor y la lista interna (Proveedores).</span></div>';
-  return '<div class="rx-list">' + l.map(x => '<div class="rx-row"><button class="rx-rb" data-rx="pr-open" data-id="' + esc(x.id) + '"><b>' + esc(x.prov) + '</b><div class="rx-mu">' + x.items.length + ' producto' + (x.items.length === 1 ? '' : 's') + ' · pedido el ' + esc(fechaDia(x.fecha)) + (x.para ? ' · para el ' + esc(String(x.para).slice(0, 10)) : '') + (x.origen ? ' · lista interna' : '') + '</div>' +
+  if(!l.length) return '<div class="rx-vacio">No hay pedidos por recibir.<br><span class="rx-mu">Aquí llegan los pedidos a proveedor.</span></div>';
+  return '<div class="rx-list">' + l.map(x => '<div class="rx-row"><button class="rx-rb" data-rx="pr-open" data-id="' + esc(x.id) + '"><b>' + esc(x.prov) + '</b><div class="rx-mu">' + x.items.length + ' producto' + (x.items.length === 1 ? '' : 's') + ' · pedido el ' + esc(fechaDia(x.fecha)) + (x.para ? ' · para el ' + esc(String(x.para).slice(0, 10)) : '') + (x.merc ? ' · compra del mercado' : x.origen ? ' · de estación' : '') + '</div>' +
     '<div class="rx-mu">' + x.items.slice(0, 4).map(i => esc(i.nombre)).join(', ') + (x.items.length > 4 ? '…' : '') + '</div>' + '</button></div>').join('') + '</div>';
 }
 function abrirPedido(id){
@@ -8335,7 +7998,7 @@ function abrirPedido(id){
   const rid = 'rec_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   R.id = rid; R.q = ''; R.tab = 'porrec';
   R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:ped.prov || '', proveedor_id:ped.prov ? 'prov_' + slug(ped.prov) : null, documento:'', destino:'bodega', comprobante:{foto:false, excepcion:null},
-    items:ped.items.map(i => { const mp = i.dest === 'procesamiento', vinc = !!(catPor(i.producto_id) || R.mpCat[i.producto_id]);
+    items:ped.items.map(i => { const mp = i.dest === 'procesamiento', vinc = !!(catPor(i.producto_id) || R.mpCat[i.producto_id] || (window.bgEsMp && bgEsMp(i.producto_id)));
       return {producto_id:i.producto_id, nombre:i.nombre, presentacion:'', unidad:i.unidad || 'unidades', facturado:i.esperado, recibido:null, rechazado:0, motivos:[], motivo_texto:'', destino:mp ? 'procesamiento' : 'directo', provisional:false, vinculado:vinc, revisado:false,
         conservacion:vinc ? consDe(i.producto_id) : 'ambiente', temperatura_c:null, peso_valor:0, peso_unidad:'kg', lote_proveedor:'', vence:'', nota_item:''}; }),
     observaciones:'', responsable:R.resp || '', creado_por_email:mail(), orden_compra_id:id, historial:[hist('borrador creado', 'desde pedido por recibir')]};
@@ -9312,7 +8975,7 @@ function vInv(){
   igInit(); const dups = dupDirectos(), impN = impBodegaPend().nuevos.length, uniN = uniCand().reduce((a, x) => a + x.unir.length, 0), uniY = uniDocs().length;
   const nFil = ((F.ver || 'activos') !== 'activos' ? 1 : 0) + (F.rap ? 1 : 0), G = F.ing, nIng = Object.keys(igMapa()).length;
   const qc = (cls, a, v, n, lbl) => '<button class="fx-qc ' + cls + '" data-fx="' + a + '"' + (v ? ' data-v="' + v + '"' : '') + '><b>' + n + '</b> ' + lbl + '</button>';
-  const ver = F.ver || 'activos', ICAT = {mercado:'🛒', facility:'🏭', bodega:'📦', proveedores:'🚚'};
+  const ver = F.ver || 'activos';
   const filasDe = sc => (ver === 'activos' ? filasInv(sc[0]) : filasInvTodo(sc[0]).filter(r => estProd(r.id) === ver)).map(conDatosS(sc[0]));
   const todas = {}; SECS.forEach(sc => { todas[sc[0]] = filasDe(sc); });
   const igM = F.rap === 'ing' ? igMapa() : null;
@@ -9321,23 +8984,22 @@ function vInv(){
   if(q) base = base.filter(r => norm(r.nombre).indexOf(q) >= 0);
   if(F.rap === 'pedir' || F.rap === 'producir'){ const ids = F.rap === 'pedir' ? idsParaPedir() : idsParaProducir(); base = base.filter(r => ids.indexOf(r.id) >= 0); }
   if(igM) base = base.filter(r => igM[r.id]);
-  const catsL = [['todas', '🗂', 'Todas']].concat(F.cats.map(c => [c.id, ICAT[c.id] || '🏷️', c.nombre]));
-  if(base.some(r => !catDe(r.id))) catsL.push(['__sin', '❔', 'Sin categoría']);
+  const catsL = [['todas', 'Todas']].concat(F.cats.map(c => [c.id, c.nombre]));
+  if(base.some(r => !catDe(r.id))) catsL.push(['__sin', 'Sin categoría']);
   const enCat = k => k === 'todas' ? base : base.filter(r => (k === '__sin' ? '' : k) === catDe(r.id));
   const catAct = F.cat === '' ? '__sin' : F.cat;
   let l = enCat(catAct);
   const ordCat = r => { const k = F.cats.findIndex(c => c.id === catDe(r.id)); return k < 0 ? 999 : k; };
   const ordAr = r => SECS.findIndex(x => x[0] === r.sec);
   l.sort((a, b) => ordAr(a) - ordAr(b) || ordCat(a) - ordCat(b) || String(a.nombre).localeCompare(String(b.nombre)));
-  const nBajoL = l.filter(bajo).length, cAct = catsL.filter(c => c[0] === catAct)[0] || catsL[0];
+  const cAct = catsL.filter(c => c[0] === catAct)[0] || catsL[0];
   let h = '<div class="iv2"><aside class="iv2-l"><div class="iv2-secs">' +
     SECS.map(sc => { const n = todas[sc[0]].filter(r => bajo(r) && !pend[r.id]).length, on = F.loc.indexOf(sc[0]) >= 0;
       return '<button class="iv2-sec' + (on ? ' on' : '') + '" data-fx="area-t" data-v="' + sc[0] + '"><span>' + ({terminado:'✅', mp:'🌿', directo:'📦'}[sc[0]] || '📦') + '</span>' + esc(sc[1]) + (n ? '<i>' + n + '</i>' : '') + '</button>'; }).join('') + '</div>' +
     '<div class="iv2-bq"><input class="iv2-q" id="fx-q" data-focus type="search" placeholder="🔍 Buscar…" autocomplete="off" value="' + esc(F.q) + '">' +
     '<button class="fx-fbtn" data-fx="fil-abrir" aria-label="Filtros"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>' + (nFil ? '<span class="fx-dot">' + nFil + '</span>' : '') + '</button><button class="iv2-cb" data-fx="cf-abrir">Conteo</button></div>' +
-    '<select class="iv2-sel" id="fx-fcat" aria-label="Categoría">' + catsL.map(c => { const lc = enCat(c[0]), m = lc.filter(bajo).length;
-      return '<option value="' + esc(c[0]) + '"' + (c[0] === catAct ? ' selected' : '') + '>' + c[1] + ' ' + esc(c[2]) + ' · ' + lc.length + (m ? ' (' + m + ' bajo mínimo)' : '') + '</option>'; }).join('') + '</select></aside>' +
-    '<section class="iv2-rt"><div class="iv2-hd">' + cAct[1] + ' ' + esc(cAct[2]).toUpperCase() + '<small>' + (nBajoL ? nBajoL + ' bajo mínimo · ' : '') + l.length + (l.length === 1 ? ' producto' : ' productos') + '</small></div>' +
+    '<select class="iv2-sel" id="fx-fcat" aria-label="Categoría">' + catsL.map(c => { return '<option value="' + esc(c[0]) + '"' + (c[0] === catAct ? ' selected' : '') + '>' + esc(c[1]) + ' · ' + enCat(c[0]).length + '</option>'; }).join('') + '</select></aside>' +
+    '<section class="iv2-rt"><div class="iv2-hd">' + esc(cAct[1]).toUpperCase() + '<small>' + l.length + (l.length === 1 ? ' producto' : ' productos') + '</small></div>' +
     (F.rap === 'ing' ? '<div class="fx-rapido">Ingresó · ' + esc(igTitulo(F.ing)) + (F.ing.cargando ? ' · cargando…' : '') + ' <button class="rx-b sm" data-fx="rap-x">✕ Ver todo</button></div>' : '') +
     ((F.rap === 'pedir' || F.rap === 'producir') ? '<div class="fx-rapido">' + (F.rap === 'pedir' ? 'Por pedir' : 'Por producir') + ' <button class="rx-b sm" data-fx="rap-x">✕ Ver todo</button></div>' : '') +
     (l.length ? l.map(fila).join('') : '<div class="iv2-vacio">' + (F.rap === 'ing' ? (F.ing.cargando ? 'Cargando…' : 'No entró nada en estas fechas.') : q ? 'Sin resultados' : 'Aquí aparecen los productos de Producción y lo que entra por Recepción.') + '</div>') + '</section></div>';
