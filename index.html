@@ -1788,7 +1788,7 @@
   .fx-fl select{border:0;background:none;font:inherit;font-weight:700;color:#1f1f1d;max-width:150px;min-width:0;flex:1;outline:none;cursor:pointer} .fx-pb{cursor:pointer;color:#1f1f1d;font-weight:600} .fx-pb:disabled{opacity:.45;cursor:default} .fx-pb b{background:#e24b4a;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px}
   .fx-pd{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;background:#e7f1fb;color:#1b4f8f;white-space:nowrap} .fx-r.sel,.fx-tb tr.sel td{background:#eef4ff}
   .fx-pie{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;justify-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e4e7ec} .fx-pie .rx-b{min-height:48px;flex:0 1 280px}
-  .fx-pl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee} .fx-pn{flex:1;min-width:0} .fx-fe{display:grid;gap:4px;font-size:13px;font-weight:700;margin:8px 0}
+  .fx-pl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee} .fx-pn{flex:1;min-width:0} .fx-fe{display:grid;gap:4px;font-size:13px;font-weight:700;margin:8px 0} .fx-pg{font-weight:800;font-size:15px;margin:12px 0 2px}
   .fx-subh{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:16px 0 2px;padding-top:12px;border-top:2px solid #1f1f1d}
   .fx-r,.fx-r.sp{grid-template-columns:48px minmax(0,1fr) auto} .fx-rq .fx-pk{margin-top:6px}
   .fx-pk{height:38px;padding:0 14px;border-radius:19px;border:1.5px solid #2f5fd0;background:#2f5fd0;font-size:14px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap;font-family:inherit} .fx-pk.on{background:#fff;color:#2f5fd0}
@@ -7650,7 +7650,7 @@ function bajaBodega(id){
 /* ============ 3. INVENTARIO (salidas, ajustes, requerimientos) ============ */
 function pedidosPend(){
   const m = {};
-  compras().filter(l => l.requerimiento && !l.recepcion_id).forEach(l => (l.items || []).forEach(it => {
+  compras().filter(l => (l.requerimiento || l.desde_inventario) && !l.recepcion_id).forEach(l => (l.items || []).forEach(it => {
     const e = m[it.producto_id] || (m[it.producto_id] = {cant:0, fecha:''}); e.cant += it.cantidad_solicitada || 0; if(!e.fecha) e.fecha = l.fecha_necesaria || '';
   }));
   return m;
@@ -9352,7 +9352,7 @@ function vInv(){
   h += '<div class="fx-cnt rx-mu">' + l.length + ' producto' + (l.length === 1 ? '' : 's') + '</div>';
   if(!l.length) h += '<div class="rx-mu" style="padding:4px 4px 10px">' + (F.rap === 'ing' ? (F.ing.cargando ? 'Cargando…' : 'No entró nada en estas fechas.') : q ? 'Sin resultados' : 'Aquí aparecen los productos de Producción y lo que entra por Recepción.') + '</div>';
   else h += '<div class="fx-lista">' + l.map(fila).join('') + '</div><div class="fx-tw"><table class="fx-tb"><thead><tr><th></th><th>Producto</th><th class="fx-tst">Stock actual</th><th>Estado</th><th>Categoría</th><th>Pedir / Producir</th><th></th></tr></thead><tbody>' + l.map(trow).join('') + '</tbody></table></div>';
-  if(nSel) h += '<div class="fx-pie"><button class="rx-b" data-fx="ped-limpiar">Cancelar</button><button class="rx-b ac" data-fx="ped-abrir">Pedir a proveedor (' + nSel + ')</button></div>';
+  if(nSel) h += '<div class="fx-pie"><button class="rx-b" data-fx="ped-limpiar">Cancelar</button><button class="rx-b ac" data-fx="ped-abrir">Pedir (' + nSel + ')</button></div>';
   else if(bajoN && F.rap === 'pedir') h += '<div class="fx-pie fx-pe"><button class="rx-b ac big" data-fx="ped-bajos">Pedir (' + bajoN + ')</button></div>';
   h += '<div style="height:84px"></div>';
   if(F.fo){
@@ -9403,30 +9403,45 @@ function idsParaProducir(){   // Procesado (terminado): agotado o bajo el mínim
 }
 function filaPorId(id){ for(const sc of SECS){ const r = filasInv(sc[0]).filter(x => x.id === id)[0]; if(r) return conDatos(Object.assign(r, {sec:sc[0]})); } return null; }
 function sugeridaF(r, it){ const max = it && it.max > 0 ? it.max : 0; if(max) return Math.max(1, Math.ceil(max - r.stock)); if(r.min > 0) return Math.max(1, Math.ceil(r.min * 2 - r.stock)); return 1; }
+const ESTP = [['cocina_produccion', '🍳 Cocina Producción'], ['cuarto_frio', '🧊 Cuarto frío']];   // quién pide el mercado
 function abrirPedido(ids){
   const items = ids.map(id => { const r = filaPorId(id); if(!r) return null; const it = catPor(id);
-    return {id:id, nombre:r.nombre, unidad:(it && it.uCompra) || r.uni || '', cant:sugeridaF(r, it), stock:r.stock, min:r.min, prov:(it && it.prov) || null}; }).filter(Boolean);
+    return {id:id, nombre:r.nombre, unidad:(it && it.uCompra) || r.uni || '', cant:sugeridaF(r, it), stock:r.stock, min:r.min, prov:(it && it.prov) || null, merc:catDe(id) === 'mercado'}; }).filter(Boolean);
   if(!items.length){ toast('No hay nada que pedir'); return; }
-  F.ped = {items:items, fecha:hoyMasF(2), dup:false}; pedidoModal();
+  let est = ''; try { est = localStorage.getItem('fx_ped_est') || ''; } catch(e){}
+  F.ped = {items:items, fecha:hoyMasF(2), dup:false, est:ESTP.some(x => x[0] === est) ? est : ''}; pedidoModal();
 }
 function pedidoModal(){
   const E = F.ped; if(!E) return; const pend = pendDe(), dups = E.items.filter(i => pend[i.id]).length;
-  modal('<h3>Pedido a proveedor</h3><label class="fx-fe">¿Para qué fecha lo necesitas?<input type="date" id="fx-fecha" class="rx-in" value="' + esc(E.fecha) + '" min="' + hoyMasF(0) + '"></label><div class="rx-mu">Va directo a Recepción proveedores, con esa fecha. No pasa por Lista de compras.</div>' +
-    E.items.map(i => '<div class="fx-pl"><div class="fx-pn"><b>' + esc(i.nombre) + '</b><div class="rx-mu">En bodega ' + fmt(i.stock) + (i.min ? ' · mínimo ' + fmt(i.min) : '') + (pend[i.id] ? ' · ya hay un pedido pendiente' : '') + '</div></div>' +
-      '<button class="rx-b" data-fx="ped-cant" data-id="' + esc(i.id) + '">' + fmt(i.cant) + ' ' + esc(i.unidad) + '</button><button class="rx-b sm" data-fx="ped-quitar" data-id="' + esc(i.id) + '" aria-label="Quitar">✕</button></div>').join('') +
-    '<button class="rx-b ac big" data-fx="ped-enviar">' + (dups && E.dup ? 'Toca otra vez: ya hay ' + dups + ' pendiente' + (dups > 1 ? 's' : '') : 'Enviar pedido a proveedor') + '</button>');
+  const linea = i => '<div class="fx-pl"><div class="fx-pn"><b>' + esc(i.nombre) + '</b><div class="rx-mu">En bodega ' + fmt(i.stock) + (i.min ? ' · mínimo ' + fmt(i.min) : '') + (pend[i.id] ? ' · ya hay un pedido pendiente' : '') + '</div></div>' +
+    '<button class="rx-b" data-fx="ped-cant" data-id="' + esc(i.id) + '">' + fmt(i.cant) + ' ' + esc(i.unidad) + '</button><button class="rx-b sm" data-fx="ped-quitar" data-id="' + esc(i.id) + '" aria-label="Quitar">✕</button></div>';
+  const merc = E.items.filter(i => i.merc), prov = E.items.filter(i => !i.merc);
+  modal('<h3>Pedido</h3>' +
+    (merc.length ? '<div class="fx-pg">🛒 Mercado</div><div class="rx-mu">Va a Lista de compras · Facility. ¿Quién lo pide?</div><div class="rx-chips sm">' + ESTP.map(x => '<button class="rx-chip' + (E.est === x[0] ? ' on' : '') + '" data-fx="ped-est" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + merc.map(linea).join('') : '') +
+    (prov.length ? '<div class="fx-pg">🚚 Proveedor</div><label class="fx-fe">¿Para qué fecha lo necesitas?<input type="date" id="fx-fecha" class="rx-in" value="' + esc(E.fecha) + '" min="' + hoyMasF(0) + '"></label><div class="rx-mu">Va directo a Recepción proveedores, con esa fecha.</div>' + prov.map(linea).join('') : '') +
+    '<button class="rx-b ac big" data-fx="ped-enviar">' + (dups && E.dup ? 'Toca otra vez: ya hay ' + dups + ' pendiente' + (dups > 1 ? 's' : '') : 'Enviar pedido') + '</button>');
 }
 async function enviarPedido(){
   const E = F.ped; if(!E || F.busy) return; if(!E.items.length){ toast('No hay productos'); return; }
   const pend = pendDe(), dups = E.items.filter(i => pend[i.id]).length;
   if(dups && !E.dup){ E.dup = true; pedidoModal(); setTimeout(() => { if(F.ped){ F.ped.dup = false; } }, 6000); return; }
+  const merc = E.items.filter(i => i.merc), prov = E.items.filter(i => !i.merc);
+  if(merc.length && !E.est){ toast('Elige quién pide el mercado'); return; }
   F.busy = true; const quien = respDe() || mail() || 'Inventario';
   try {
-    const ref = db.collection('listas_compra').doc();
-    const items = E.items.map(i => ({numero:null, seccion:'MERCADO', producto_id:i.id, producto_nombre:i.nombre, unidad_medida:i.unidad, cantidad_solicitada:i.cant, comprado:true, costo:null, nota:'', precio_sugerido:null, vendedor:i.prov || null}));
-    await ref.set({local:'bodega', estado:'pendiente', requerimiento:true, compra_realizada:true, fecha_compra_realizada:SV(), fecha_necesaria:E.fecha, solicitado_por:quien, empresa:EMPRESA, bodega:(typeof BODEGA !== 'undefined' ? BODEGA : null), pedido_id:null, pedido_numero:null,
-      monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Pedido a proveedor (Inventario)', items:items});
-    F.sel = {}; F.ped = null; modal(null); render(); toast('Pedido enviado a Recepción · ' + items.length + ' producto' + (items.length === 1 ? '' : 's'));
+    const fich = (window.LCS && window.LCS.fichas) || {};
+    if(merc.length){
+      const items = merc.map((i, k) => ({numero:k + 1, seccion:'MERCADO', producto_id:i.id, producto_nombre:i.nombre, unidad_medida:i.unidad, cantidad_solicitada:i.cant, comprado:false, costo:null, nota:'', precio_sugerido:((fich[i.id] || {}).precio > 0 ? fich[i.id].precio : null), vendedor:null}));
+      await db.collection('listas_compra').add({local:'facility', area:null, origen_estacion:E.est, desde_inventario:true, estado:'pendiente', pedido_id:null, pedido_numero:null, monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Inventario · ' + quien, items:items});
+      try { localStorage.setItem('fx_ped_est', E.est); } catch(e){}
+    }
+    if(prov.length){
+      const items = prov.map(i => ({numero:null, seccion:'MERCADO', producto_id:i.id, producto_nombre:i.nombre, unidad_medida:i.unidad, cantidad_solicitada:i.cant, comprado:true, costo:null, nota:'', precio_sugerido:null, vendedor:i.prov || null}));
+      await db.collection('listas_compra').add({local:'bodega', estado:'pendiente', requerimiento:true, compra_realizada:true, fecha_compra_realizada:SV(), fecha_necesaria:E.fecha, solicitado_por:quien, empresa:EMPRESA, bodega:(typeof BODEGA !== 'undefined' ? BODEGA : null), pedido_id:null, pedido_numero:null,
+        monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Pedido a proveedor (Inventario)', items:items});
+    }
+    const n = E.items.length; F.sel = {}; F.ped = null; modal(null); render();
+    toast((merc.length ? 'Mercado → Lista de compras · Facility (' + merc.length + ')' : '') + (merc.length && prov.length ? ' · ' : '') + (prov.length ? 'Proveedor → Recepción (' + prov.length + ')' : ''));
   } catch(e){ console.error(e); toast(errTxt(e)); }
   F.busy = false;
 }
@@ -9553,6 +9568,7 @@ document.addEventListener('click', e => {
     case 'ed-pedir': if(F.sel[id]) delete F.sel[id]; else F.sel[id] = true; modal(null); render(); break;
     case 'ed-salida': modal(null); window.bgSalida(id); break;
     case 'ed-conteo': modal(null); window.bgAjuste(id); break;
+    case 'ped-est': if(F.ped){ F.ped.est = v; pedidoModal(); } break;
     case 'ped-limpiar': F.sel = {}; render(); break;
     case 'ped-abrir': abrirPedido(Object.keys(F.sel)); break;
     case 'prod-t': { const p = Object.assign({}, F.prod); if(p[id]) delete p[id]; else p[id] = {por:respDe() || mail() || '', fecha:Date.now()}; F.prod = p; render(); db.collection('config_facility').doc('inventario_producir').set({items:p, actualizado:SV()}).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
