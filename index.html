@@ -1829,6 +1829,7 @@
   .iv2-nu{position:absolute;right:10px;top:50%;transform:translateY(-50%);height:36px;padding:0 12px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
   .iv2-cb{flex:0 0 auto;height:46px;padding:0 16px;border-radius:12px;border:2px solid #d6d3c8;background:#fff;font-family:inherit;font-weight:700;font-size:15px;color:#1f1f1d;cursor:pointer}
   .iv2-rt{min-width:0} .iv2-hd{position:relative;background:#1d7a4d;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:22px;letter-spacing:.3px} .iv2-hd small{display:block;font-weight:500;font-size:14px;letter-spacing:0}
+  .iv2-r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} .iv2-r.arr{background:#fff7d6;box-shadow:0 4px 14px rgba(0,0,0,.28);position:relative;z-index:2}
   .iv2-r{display:grid;grid-template-columns:50px 64px minmax(0,1fr) auto;align-items:stretch;border-bottom:1px solid #d6d3c8;min-height:68px;cursor:pointer;background:#fff} .iv2-r:active{background:#f1f5ff} .iv2-r.sel{background:#f3fbf6}
   .iv2-no{background:#dff2e7;color:#1d7a4d;font-weight:800;display:flex;align-items:center;justify-content:center} .iv2-th{display:flex;align-items:center;justify-content:center}
   .iv2-m{padding:8px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0} .iv2-m>b{font-size:17px;line-height:1.2} .iv2-tg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px;color:#6b6a64;font-size:12.5px} .iv2-tg:empty{display:none}
@@ -8427,6 +8428,7 @@ function escuchar(){
   db.collection('catalogo_materia_prima').onSnapshot(snap => { const m = {}, u = {}; snap.forEach(d => { const x = d.data() || {}; if(x.nombre){ m[d.id] = x.nombre; u[d.id] = x.unidad || ''; } }); F.mpn = m; F.mpu = u; refrescar(); }, e => console.error(e));   // nombre vigente de lo que se registra en Recepción
   db.collection('movimientos_estacion').orderBy('fecha', 'desc').limit(250).onSnapshot(snap => { F.movs = []; snap.forEach(d => F.movs.push(Object.assign({}, d.data({serverTimestamps:'estimate'}), {id:d.id}))); refrescar(); if(F.ing && F.ing.h >= igIso(new Date())) igCargar(); }, e => console.error(e));
   db.collection('config_facility').doc('categorias_inventario').onSnapshot(s => { const x = s.exists ? s.data() : {}; F.cats = x.lista || []; F.asig = x.asignadas || {}; refrescar(); }, e => console.error(e));
+  db.collection('config_facility').doc('orden_inventario').onSnapshot(s => { F.ord = s.exists ? (s.data().ids || []) : []; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('inventario_producir').onSnapshot(s => { F.prod = s.exists ? (s.data().items || {}) : {}; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('inventario_datos').onSnapshot(s => { F.dat = s.exists ? (s.data().items || {}) : {}; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('estaciones').onSnapshot(s => { F.extra = s.exists ? (s.data().lista || []) : []; refrescar(); }, e => console.error(e));
@@ -8727,9 +8729,9 @@ function vCf(){
     return h;
   }
   if(C.vista === 'elegir'){
-    const q = norm(C.q || ''), all = cfProductos('productos').filter(p => (!C.agot || p.ref <= 0.0001) && (!q || norm(p.nombre).indexOf(q) >= 0)), n = Object.keys(C.sel || {}).length;
-    h += '<input class="rx-in" id="fx-cfq" data-focus placeholder="Buscar producto…" autocomplete="off" value="' + esc(C.q || '') + '"><div class="fx-cnt rx-mu">' + n + ' elegido' + (n === 1 ? '' : 's') + (C.agot ? ' · ' + all.length + ' agotado' + (all.length === 1 ? '' : 's') : '') + '</div>' + (C.agot ? '<button class="rx-b sm" data-fx="cf-todos">' + (all.every(p => C.sel[p.id]) ? 'Quitar todos' : 'Elegir todos') + '</button>' : '') +
-      all.slice(0, C.agot ? 1000 : 120).map(p => '<button class="cf-r' + (C.sel && C.sel[p.id] ? ' ok' : '') + '" data-fx="cf-sel" data-id="' + esc(p.id) + '">' + phInv(p) + '<div class="cf-n"><b>' + esc(p.nombre) + '</b>' + (p.pres ? '<small class="fx-pre">' + esc(p.pres) + '</small>' : '') + '<small class="rx-mu">' + esc(p.uni) + ' · ' + esc((SECS.filter(x => x[0] === p.sec)[0] || [0, ''])[1]) + '</small></div><span class="cf-v">' + (C.sel && C.sel[p.id] ? '✓' : '') + '</span></button>').join('') +
+    const q = norm(C.q || ''), all = cfProductos('productos').filter(p => (!C.agot || C.todos || p.ref <= 0.0001) && (!C.ecat || catDe(p.id) === C.ecat) && (!q || norm(p.nombre).indexOf(q) >= 0)), n = Object.keys(C.sel || {}).length;
+    h += '<input class="rx-in" id="fx-cfq" data-focus placeholder="Buscar producto…" autocomplete="off" value="' + esc(C.q || '') + '"><div class="fx-cnt rx-mu">' + n + ' elegido' + (n === 1 ? '' : 's') + (C.agot ? ' · ' + all.length + (C.todos ? ' producto' : ' agotado') + (all.length === 1 ? '' : 's') : '') + '</div>' + (C.agot ? '<div class="fx-vis"><button class="rx-b sm" data-fx="cf-ver">' + (C.todos ? 'Solo agotados' : 'Ver todos') + '</button>' + (F.cats.length ? '<select class="iv2-sel" id="fx-elcat" aria-label="Categoría"><option value="">Todas las categorías</option>' + F.cats.map(c => '<option value="' + esc(c.id) + '"' + (C.ecat === c.id ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '</select>' : '') + '</div><button class="rx-b sm" data-fx="cf-todos">' + (all.every(p => C.sel[p.id]) ? 'Quitar todos' : 'Elegir todos') + '</button>' : '') +
+      all.slice(0, C.agot ? 1000 : 120).map(p => '<button class="cf-r' + (C.sel && C.sel[p.id] ? ' ok' : '') + '" data-fx="cf-sel" data-id="' + esc(p.id) + '">' + phInv(p) + '<div class="cf-n"><b>' + esc(p.nombre) + '</b>' + (p.pres ? '<small class="fx-pre">' + esc(p.pres) + '</small>' : '') + '<small class="rx-mu">' + esc(p.uni) + ' · ' + esc((SECS.filter(x => x[0] === p.sec)[0] || [0, ''])[1]) + (C.todos ? ' · sistema: ' + fmt(p.ref) : '') + '</small></div><span class="cf-v">' + (C.sel && C.sel[p.id] ? '✓' : '') + '</span></button>').join('') +
       '<div class="fx-pie"><button class="rx-b ac big" data-fx="cf-go"' + (n ? '' : ' disabled') + '>Empezar a contar (' + n + ')</button></div>';
     return h;
   }
@@ -8737,7 +8739,7 @@ function vCf(){
   const s0 = cfSes(C.id); if(!s0) return h + '<div class="rx-vacio">Este conteo ya no está disponible.</div>';
   const prods = s0.productos || [], ln = s0.lineas || {}, hecho = cfCont(s0), pct = prods.length ? Math.round(hecho * 100 / prods.length) : 0, cerrado = s0.estado !== 'en_progreso';
   const hechoP = p => ln[p.id] && typeof ln[p.id].c === 'number', qn = norm(C.q || ''), secs = SECS.filter(sc => prods.some(p => p.sec === sc[0])), cids = F.cats.filter(c => prods.some(p => catDe(p.id) === c.id));
-  let l = prods; if(C.f === 'pend') l = l.filter(p => !hechoP(p)); else if(C.f === 'cont') l = l.filter(hechoP);
+  let l = prods.slice().sort(ordInv()); if(C.f === 'pend') l = l.filter(p => !hechoP(p)); else if(C.f === 'cont') l = l.filter(hechoP);
   if(qn) l = l.filter(p => norm(p.nombre).indexOf(qn) >= 0); if(C.sec) l = l.filter(p => p.sec === C.sec);
   if(C.cat === '') l = l.filter(p => !catDe(p.id)); else if(C.cat) l = l.filter(p => catDe(p.id) === C.cat);
   h += '<div class="cf-prog"><b>' + hecho + ' de ' + prods.length + ' productos contados</b><div class="iv-prog"><i style="width:' + pct + '%;display:block;height:100%;background:#1d7a4d"></i></div></div>' +
@@ -8847,6 +8849,9 @@ function filasInvTodo(sec){
   return out.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
 }
 const estadoInv = r => r.stock <= 0.0001 ? ['ag', 'Agotado'] : (r.min > 0 && r.stock < r.min ? ['bj', 'Bajo mínimo'] : ['ok', 'En stock']);
+/* Orden del inventario: área → categoría → el orden que tú arrastraste → nombre */
+function ordInv(){ const m = {}; (F.ord || []).forEach((id, i) => { m[id] = i; }); const big = 1e9, ca = r => { const k = F.cats.findIndex(c => c.id === catDe(r.id)); return k < 0 ? 999 : k; }, ar = r => SECS.findIndex(x => x[0] === r.sec);
+  return (a, b) => ar(a) - ar(b) || ca(a) - ca(b) || (m[a.id] != null ? m[a.id] : big) - (m[b.id] != null ? m[b.id] : big) || String(a.nombre).localeCompare(String(b.nombre)); }
 const catDe = id => { const c = F.asig[id]; return F.cats.some(x => x.id === c) ? c : ''; };
 const catNom = id => (F.cats.filter(x => x.id === id)[0] || {nombre:'Sin categoría'}).nombre;
 const PILL = [['#1e6b45','#fff'], ['#fbe8a6','#6b4e00'], ['#cfe3fb','#1b4f8f'], ['#f6d0e0','#8a1f50'], ['#e0d4f7','#4b2a8a'], ['#ffd9c2','#8a3a0a'], ['#d3ede4','#0f5c45']];
@@ -8990,9 +8995,7 @@ function vInv(){
   const enCat = k => k === 'todas' ? base : base.filter(r => (k === '__sin' ? '' : k) === catDe(r.id));
   const catAct = F.cat === '' ? '__sin' : F.cat;
   let l = enCat(catAct);
-  const ordCat = r => { const k = F.cats.findIndex(c => c.id === catDe(r.id)); return k < 0 ? 999 : k; };
-  const ordAr = r => SECS.findIndex(x => x[0] === r.sec);
-  l.sort((a, b) => ordAr(a) - ordAr(b) || ordCat(a) - ordCat(b) || String(a.nombre).localeCompare(String(b.nombre)));
+  l.sort(ordInv());
   const cAct = catsL.filter(c => c[0] === catAct)[0] || catsL[0];
   let h = '<div class="iv2"><aside class="iv2-l"><div class="iv2-secs">' +
     SECS.map(sc => { const n = todas[sc[0]].filter(r => bajo(r) && !pend[r.id]).length, on = F.loc.indexOf(sc[0]) >= 0;
@@ -9294,7 +9297,8 @@ document.addEventListener('click', e => {
     case 'cf-csel': { const C = F.cf; if(C.sel[id]) delete C.sel[id]; else C.sel[id] = 1; render(); break; }
     case 'cf-cgo': { const ks = Object.keys(F.cf.sel || {}), ids = cfProductos('general').filter(p => F.cf.sel[cfCatDe(p.id)]).map(p => p.id), nom = ks.length === 1 ? (ks[0] === '_sin' ? 'Sin categoría' : catNom(ks[0])) : 'Categorías (' + ks.length + ')'; cfCrear('categorias', ids, nom); break; }
     case 'cf-sel': { const C = F.cf; if(C.sel[id]) delete C.sel[id]; else C.sel[id] = 1; render(); break; }
-    case 'cf-todos': { const C = F.cf, ag = cfProductos('productos').filter(p => p.ref <= 0.0001); if(ag.every(p => C.sel[p.id])) C.sel = {}; else ag.forEach(p => { C.sel[p.id] = 1; }); render(); break; }
+    case 'cf-todos': { const C = F.cf, ag = cfProductos('productos').filter(p => (C.todos || p.ref <= 0.0001) && (!C.ecat || catDe(p.id) === C.ecat)); if(ag.every(p => C.sel[p.id])) C.sel = {}; else ag.forEach(p => { C.sel[p.id] = 1; }); render(); break; }
+    case 'cf-ver': F.cf.todos = !F.cf.todos; render(); break;
     case 'cf-go': cfCrear('productos', Object.keys(F.cf.sel || {}), F.cf.agot ? 'Agotados' : undefined); break;
     case 'cf-cont': F.cf = {vista:'contar', id:id, f:'todos'}; render(); window.scrollTo(0, 0); break;
     case 'cf-f': F.cf.f = v; render(); break;
@@ -9364,7 +9368,32 @@ document.addEventListener('click', e => { const t = e.target; if(!t || !t.closes
   const pid = ph.parentNode.getAttribute('data-id') || '', h = ph.parentNode.querySelector('h3');
   verFoto(fotoDe(pid), h ? h.textContent : ''); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') cerrarVisor(); });
-document.addEventListener('change', e => { const t = e.target; if(!t || !t.id) return; if(t.id === 'fx-fcat'){ F.cat = t.value === '__sin' ? '' : t.value; render(); } else if(t.id === 'fx-nu-cat' && F.nu){ F.nu.cat = t.value; } else if(t.id === 'fx-cfcat' && F.cf){ F.cf.cat = t.value === 'todas' ? undefined : t.value; render(); } else if(t.id === 'fx-ptipo' && F.cfg){ F.cfg.tipo = t.value; F.cfg.t.tipo = 1; cfgPintar(); } else if(t.id === 'fx-puni' && F.cfg){ F.cfg.uni = t.value; F.cfg.t.uni = 1; if(DEC_U.indexOf(t.value) < 0){ F.cfg.cant = String(F.cfg.cant).split('.')[0].replace(/[^0-9]/g, ''); const pc = document.getElementById('fx-pcant'); if(pc) pc.value = F.cfg.cant; } cfgPintar(); } else if(t.id === 'fx-foto-in' && t.files && t.files[0]){ const pid = t.getAttribute('data-id'), sec = t.getAttribute('data-sec'); window.PR.fotoLeer(t.files[0], d => { F.fotoTmp = {pid:pid, sec:sec, d:d}; t.value = ''; reabrirFicha(pid, sec); }); } });
+/* Ordenar: mantén presionado un producto y arrástralo */
+(function(){
+  let D = null, bloq = 0;
+  const filaDe = t => t && t.closest ? t.closest('.iv2-r[data-id]') : null, pt = e => e.touches && e.touches[0] ? e.touches[0] : e;
+  const fin = () => { if(D){ clearTimeout(D.t); if(D.on) D.r.classList.remove('arr'); } D = null; };
+  function ini(e){ if(e.type === 'mousedown' && e.button) return; const r = filaDe(e.target); if(!r || e.target.closest('button')) return; const p = pt(e);
+    D = {r:r, x:p.clientX, y:p.clientY, on:false, t:setTimeout(() => { if(D){ D.on = true; r.classList.add('arr'); if(navigator.vibrate) try { navigator.vibrate(15); } catch(_){} } }, 350)}; }
+  function mover(e){ if(!D) return; const p = pt(e);
+    if(!D.on){ if(Math.abs(p.clientY - D.y) > 10 || Math.abs(p.clientX - D.x) > 10) fin(); return; }
+    if(e.cancelable) e.preventDefault();
+    if(p.clientY < 80) window.scrollBy(0, -14); else if(p.clientY > window.innerHeight - 80) window.scrollBy(0, 14);
+    const o = filaDe(document.elementFromPoint(p.clientX, p.clientY)); if(!o || o === D.r || o.parentNode !== D.r.parentNode) return;
+    const b = o.getBoundingClientRect(); if(p.clientY < b.top + b.height / 2) o.parentNode.insertBefore(D.r, o); else o.parentNode.insertBefore(D.r, o.nextElementSibling); }
+  function soltar(){ if(!D) return; const d = D; fin(); if(!d.on) return; bloq = Date.now() + 500; if(!d.r.isConnected) return; guardarOrden(d.r); }
+  function guardarOrden(r){
+    const id = r.getAttribute('data-id'), cmp = ordInv(), todo = []; SECS.forEach(sc => filasInv(sc[0]).forEach(x => { const c = conDatos(Object.assign({}, x, {sec:sc[0]})); todo.push({id:x.id, sec:sc[0], nombre:c.nombre}); }));
+    const full = todo.sort(cmp).map(x => x.id).filter(x => x !== id), sig = r.nextElementSibling, ant = r.previousElementSibling;
+    const nx = sig && sig.getAttribute && sig.getAttribute('data-id'), pv = ant && ant.getAttribute && ant.getAttribute('data-id');
+    let k = nx ? full.indexOf(nx) : pv ? full.indexOf(pv) + 1 : -1; if(k < 0) k = full.length; full.splice(k, 0, id);
+    F.ord = full; db.collection('config_facility').doc('orden_inventario').set({ids:full, actualizado:SV()}).catch(er => { console.error(er); toast(errTxt(er)); }); render(); }
+  document.addEventListener('touchstart', ini, {passive:true}); document.addEventListener('touchmove', mover, {passive:false}); document.addEventListener('touchend', soltar); document.addEventListener('touchcancel', fin);
+  document.addEventListener('mousedown', ini); document.addEventListener('mousemove', mover); document.addEventListener('mouseup', soltar);
+  document.addEventListener('contextmenu', e => { if(filaDe(e.target)) e.preventDefault(); });
+  document.addEventListener('click', e => { if(Date.now() < bloq){ e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+document.addEventListener('change', e => { const t = e.target; if(!t || !t.id) return; if(t.id === 'fx-fcat'){ F.cat = t.value === '__sin' ? '' : t.value; render(); } else if(t.id === 'fx-nu-cat' && F.nu){ F.nu.cat = t.value; } else if(t.id === 'fx-elcat' && F.cf){ F.cf.ecat = t.value; render(); } else if(t.id === 'fx-cfcat' && F.cf){ F.cf.cat = t.value === 'todas' ? undefined : t.value; render(); } else if(t.id === 'fx-ptipo' && F.cfg){ F.cfg.tipo = t.value; F.cfg.t.tipo = 1; cfgPintar(); } else if(t.id === 'fx-puni' && F.cfg){ F.cfg.uni = t.value; F.cfg.t.uni = 1; if(DEC_U.indexOf(t.value) < 0){ F.cfg.cant = String(F.cfg.cant).split('.')[0].replace(/[^0-9]/g, ''); const pc = document.getElementById('fx-pcant'); if(pc) pc.value = F.cfg.cant; } cfgPintar(); } else if(t.id === 'fx-foto-in' && t.files && t.files[0]){ const pid = t.getAttribute('data-id'), sec = t.getAttribute('data-sec'); window.PR.fotoLeer(t.files[0], d => { F.fotoTmp = {pid:pid, sec:sec, d:d}; t.value = ''; reabrirFicha(pid, sec); }); } });
 window.fxRefresh = () => { try { if(document.getElementById('fx-root') && document.getElementById('vista-fx') && document.getElementById('vista-fx').classList.contains('activa')) render(); } catch(e){} };
 window.fxView = function(n){ if(n === 'fx'){ escuchar(); render(); } };
 window.FXS = F;
