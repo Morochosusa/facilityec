@@ -7307,9 +7307,11 @@ function bajaBodega(id){
 }
 
 /* ============ 3. INVENTARIO (salidas, ajustes, requerimientos) ============ */
+const listasPend = () => compras().filter(l => (l.requerimiento || l.desde_inventario) && !l.recepcion_id);
+window.bgListasPend = listasPend;
 function pedidosPend(){
   const m = {};
-  compras().filter(l => (l.requerimiento || l.desde_inventario) && !l.recepcion_id).forEach(l => (l.items || []).forEach(it => {
+  listasPend().forEach(l => (l.items || []).forEach(it => {
     const e = m[it.producto_id] || (m[it.producto_id] = {cant:0, fecha:''}); e.cant += it.cantidad_solicitada || 0; if(!e.fecha) e.fecha = l.fecha_necesaria || '';
   }));
   return m;
@@ -9009,13 +9011,15 @@ function vInv(){
   if(nSel) h += '<div class="iv2-bar"><div class="iv2-cnt">' + nSel + ' por pedir</div><button class="rx-b" data-fx="ped-limpiar" aria-label="Cancelar">✕</button><button class="iv2-send" data-fx="ped-abrir">Enviar pedido</button></div>';
   else if(bajoN && F.rap === 'pedir') h += '<div class="iv2-bar"><div class="iv2-cnt">' + bajoN + ' por pedir</div><button class="iv2-send" data-fx="ped-bajos">Enviar pedido</button></div>';
   h += '<div style="height:84px"></div>';
+  const nPl = (() => { try { return window.bgListasPend().length; } catch(e){ return 0; } })();
   if(F.fo){
     const fr = (t, extra) => '<div class="fx-fr">' + t + (extra || '') + '</div>';
     h += '<div class="fx-sbg" data-fx="fil-x"></div><div class="fx-sheet" role="dialog" aria-label="Filtros"><div class="fx-sh-top"><button class="rx-b sm" data-fx="fil-x" aria-label="Cerrar">✕</button><button class="rx-b sm" data-fx="fil-reset"' + (nFil || F.rap ? '' : ' disabled') + '>Reiniciar</button></div><h3>Filtros</h3>' +
       '<div class="fx-subh2">Rápido</div><div class="fx-chips2">' + qc(F.rap === 'pedir' ? 'on' : '', 'kp', 'pedir', bajoN, 'por pedir') + qc(F.rap === 'producir' ? 'on' : '', 'kp', 'producir', prodN, 'por producir') + qc(F.rap === 'ing' ? 'on' : '', 'ing-f', '', G.cargando ? '…' : nIng, 'ingresados' + (G.preset === 'hoy' ? ' hoy' : '')) + '</div>' +
       '' + (() => { const c = {oculto:0, archivado:0}; Object.keys(F.dat || {}).forEach(k => { const e = estProd(k); if(c[e] != null) c[e]++; }); return ['<div class="fx-subh2">Mostrar</div><div class="fx-chips2">' + [['activos', 'Activos'], ['oculto', 'Ocultos' + (c.oculto ? ' (' + c.oculto + ')' : '')], ['archivado', 'Archivados' + (c.archivado ? ' (' + c.archivado + ')' : '')]].map(x => '<button class="fx-chip' + ((F.ver || 'activos') === x[0] ? ' on' : '') + '" data-fx="ver" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'][0]; })() +
             '<div class="fx-subh2">Fecha de ingresos</div><button class="fx-er" data-fx="ing-cal"><span>📅 ' + esc(igTitulo(G)) + '</span><b>' + (G.cal ? '▴' : '▾') + '</b></button>' + (G.cal ? igCal(G) : '') +
-      ((impN || uniN || uniY || dups.length) ? '<div class="fx-subh2">Revisar</div>' : '') +
+      ((impN || uniN || uniY || dups.length || nPl) ? '<div class="fx-subh2">Revisar</div>' : '') +
+      (nPl ? '<button class="fx-er" data-fx="pl-ver"><span>🧹 Pedidos pendientes</span><b>' + nPl + ' ›</b></button>' : '') +
       (impN ? '<button class="fx-er" data-fx="imp-ver"><span>📥 Productos de bodega por importar</span><b>' + impN + ' ›</b></button>' : '') +
       ((uniN || uniY) ? '<button class="fx-er" data-fx="uni-ver"><span>🔗 Duplicados</span><b>' + (uniN ? uniN + ' por unir' : uniY + ' unidos') + ' ›</b></button>' : '') +
       (dups.length ? '<button class="fx-er" data-fx="dup-ver"><span>⚠ Repetidos ocultos en Bodega</span><b>' + dups.length + ' ›</b></button>' : '') +
@@ -9075,6 +9079,12 @@ function pedidoModal(){
     (merc.length ? '<div class="fx-pg">🛒 Mercado</div><div class="rx-mu">Va a Lista de compras · Facility. ¿Quién lo pide?</div><div class="rx-chips sm">' + ESTP.map(x => '<button class="rx-chip' + (E.est === x[0] ? ' on' : '') + '" data-fx="ped-est" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + merc.map(linea).join('') : '') +
     (prov.length ? '<div class="fx-pg">🚚 Proveedor</div><label class="fx-fe">¿Para qué fecha lo necesitas?<input type="date" id="fx-fecha" class="rx-in" value="' + esc(E.fecha) + '" min="' + hoyMasF(0) + '"></label><div class="rx-mu">Va directo a Recepción proveedores, con esa fecha.</div>' + prov.map(linea).join('') : '') +
     '<button class="rx-b ac big" data-fx="ped-enviar">' + (dups && E.dup ? 'Toca otra vez: ya hay ' + dups + ' pendiente' + (dups > 1 ? 's' : '') : 'Enviar pedido') + '</button>');
+}
+async function limpiarPend(){
+  if(F.busy) return; F.busy = true;
+  try { const refs = window.bgListasPend().map(l => db.collection('listas_compra').doc(l.id)); for(let i = 0; i < refs.length; i += 400){ const b = db.batch(); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); } toast('Pedidos pendientes quitados'); }
+  catch(e){ console.error(e); toast(errTxt(e)); }
+  F.busy = false; modal(null); render();
 }
 const NU_UNI = ['unidades', 'lb', 'kg', 'L', 'galón', 'fundas', 'cajas'];
 function nuevoModal(){
@@ -9246,6 +9256,8 @@ document.addEventListener('click', e => {
     case 'ed-pedir': if(F.sel[id]) delete F.sel[id]; else F.sel[id] = true; modal(null); render(); break;
     case 'ed-salida': modal(null); window.bgSalida(id); break;
     case 'ed-conteo': modal(null); window.bgAjuste(id); break;
+    case 'pl-ver': { const n = window.bgListasPend().length; F.fo = false; document.body.classList.remove('fx-sh-on'); modal('<h3>¿Quitar ' + n + ' pedido' + (n === 1 ? '' : 's') + ' pendiente' + (n === 1 ? '' : 's') + '?</h3><div class="rx-mu">Son los que no han llegado a Recepción. Se borran también de Lista de compras. El stock no cambia. No se puede deshacer.</div><div class="fx-vis"><button class="rx-b" data-fx="m-x">Cancelar</button><button class="rx-b er" data-fx="pl-ok">Sí, quitar todos</button></div>'); render(); break; }
+    case 'pl-ok': limpiarPend(); break;
     case 'nu-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.nu = {sec:'mp', nombre:'', uni:'unidades', cat:F.cat && F.cat !== 'todas' ? F.cat : ''}; nuevoModal(); break;
     case 'nu-sec': if(F.nu){ F.nu.sec = v; nuevoModal(); } break;
     case 'nu-uni': if(F.nu){ F.nu.uni = v; nuevoModal(); } break;
