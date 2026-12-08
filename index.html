@@ -1835,9 +1835,11 @@
   .iv2-s{display:flex;align-items:center;gap:10px;padding:0 12px} .iv2-big{font-size:24px;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums} .iv2-big small{font-size:13px;font-weight:500;color:#6b6a64;margin-left:4px}
   .iv2-tg .fx-pk{height:30px;font-size:13px;padding:0 12px}
   .iv2-vacio{padding:40px 16px;text-align:center;color:#6b6a64}
+  .iv2-cl{display:flex;flex-direction:column;gap:6px} .iv2-ci{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid #d6d3c8;background:#fff;font-family:inherit;font-weight:700;font-size:16px;color:#1f1f1d;text-align:left;cursor:pointer} .iv2-ci.on{background:#1d7a4d;border-color:#1d7a4d;color:#fff} .iv2-ci i{font-style:normal;font-weight:600;font-size:14px;opacity:.75} .iv2-cs{display:none}
   .iv2-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:12px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)) 82px;background:#f2f0ea;border-top:1px solid #d6d3c8} .iv2-bar .rx-b{min-height:56px;flex:0 0 56px;padding:0}
   .iv2-cnt{font-weight:800;font-size:20px;white-space:nowrap} .iv2-send{flex:1;min-height:56px;border-radius:14px;border:0;background:#1d7a4d;color:#fff;font-family:inherit;font-weight:700;font-size:20px;cursor:pointer} .iv2-send:active{transform:scale(.98)}
   @media (max-width:760px){
+    .iv2-cl{display:none} .iv2-cs{display:block}
     .iv2{grid-template-columns:minmax(0,1fr)} .iv2-l{border-right:0;border-bottom:2px solid #d6d3c8;padding:10px;gap:10px} .iv2-sec{min-height:64px;font-size:13px} .iv2-sec span{font-size:22px}
     .iv2-hd{font-size:18px;padding:8px} .iv2-r{grid-template-columns:34px 52px minmax(0,1fr) auto} .iv2-th .fx-ph{width:40px;height:40px} .iv2-s{padding:0 8px 0 0;gap:2px;flex-direction:column;align-items:flex-end;justify-content:center} .iv2-s .fx-es{font-size:11px} .iv2-big{font-size:20px;display:flex;flex-direction:column;align-items:flex-end} .iv2-big small{margin:0;text-align:right;white-space:normal;max-width:110px;line-height:1.15} .iv2-bar{padding-left:58px} .iv2-m{padding:6px 8px}
   }
@@ -8894,7 +8896,7 @@ function cfgGuardar(){ const c = F.cfg; if(!c) return; if(Object.keys(cfgErrores
     if(!confirm('Hoy hay ' + fmt(r3(r.stock)) + ' ' + r.uni + ' en inventario.\n\nAl guardar, el mismo número se leerá como:\n' + txt + '\n\n¿Es correcto? Si no, toca Cancelar y corrige antes de guardar.')) return; }
   window.PR.setFicha(c.pid, {nombre:String(c.nombre).trim(), presentacion:cfgDerivada(c), pres_tipo:c.tipo, pres_cant:c.tipo === 'granel' ? null : parseFloat(c.cant), pres_uni:c.uni});
   const dd = F.dat[c.pid] || {}; if(dd.pres != null) guardarDato(c.pid, 'pres', ''); if(dd.uni != null) guardarDato(c.pid, 'uni', '');
-  render(); reabrirFicha(c.pid, c.sec); toast('Ficha guardada'); }
+  modal(null); render(); toast('Ficha guardada'); }
 function cfgHtml(r, pid, sec){
   F.cfg = {pid:pid, sec:sec, nombre:r.nombre || '', tipo:r.est ? r.ptipo : '', cant:r.est && !r.granel ? String(r.pcant) : '', uni:r.est ? r.puni : '', stock:r3(r.stock), t:{}};
   const c = F.cfg, op = (v, l, sel) => '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(l) + '</option>';
@@ -9004,7 +9006,7 @@ function vInv(){
       return '<button class="iv2-sec' + (on ? ' on' : '') + '" data-fx="area-t" data-v="' + sc[0] + '"><span>' + ({terminado:'✅', mp:'🌿', directo:'📦'}[sc[0]] || '📦') + '</span>' + esc(sc[1]) + (n ? '<i>' + n + '</i>' : '') + '</button>'; }).join('') + '</div>' +
     '<div class="iv2-bq"><input class="iv2-q" id="fx-q" data-focus type="search" placeholder="🔍 Buscar…" autocomplete="off" value="' + esc(F.q) + '">' +
     '<button class="fx-fbtn" data-fx="fil-abrir" aria-label="Filtros"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>' + (nFil ? '<span class="fx-dot">' + nFil + '</span>' : '') + '</button><button class="iv2-cb" data-fx="cf-abrir">Conteo</button></div>' +
-    '<select class="iv2-sel" id="fx-fcat" aria-label="Categoría">' + catsL.map(c => { return '<option value="' + esc(c[0]) + '"' + (c[0] === catAct ? ' selected' : '') + '>' + esc(c[1]) + ' · ' + enCat(c[0]).length + '</option>'; }).join('') + '</select></aside>' +
+    '<div class="iv2-cl">' + catsL.map(c => '<button class="iv2-ci' + (c[0] === catAct ? ' on' : '') + '" data-fx="cat-s" data-v="' + esc(c[0]) + '"><span>' + esc(c[1]) + '</span><i>' + enCat(c[0]).length + '</i></button>').join('') + '</div><select class="iv2-sel iv2-cs" id="fx-fcat" aria-label="Categoría">' + catsL.map(c => { return '<option value="' + esc(c[0]) + '"' + (c[0] === catAct ? ' selected' : '') + '>' + esc(c[1]) + ' · ' + enCat(c[0]).length + '</option>'; }).join('') + '</select></aside>' +
     '<section class="iv2-rt"><div class="iv2-hd">' + esc(cAct[1]).toUpperCase() + '<small>' + l.length + (l.length === 1 ? ' producto' : ' productos') + '</small></div>' +
     (F.rap === 'ing' ? '<div class="fx-rapido">Ingresó · ' + esc(igTitulo(F.ing)) + (F.ing.cargando ? ' · cargando…' : '') + ' <button class="rx-b sm" data-fx="rap-x">✕ Ver todo</button></div>' : '') +
     ((F.rap === 'pedir' || F.rap === 'producir') ? '<div class="fx-rapido">' + (F.rap === 'pedir' ? 'Por pedir' : 'Por producir') + ' <button class="rx-b sm" data-fx="rap-x">✕ Ver todo</button></div>' : '') +
@@ -9274,6 +9276,7 @@ document.addEventListener('click', e => {
     case 'ped-enviar': enviarPedido(); break;
     case 'sec': F.sec = v; F.cat = 'todas'; render(); break;
     case 'cat': F.cat = v; render(); break;
+    case 'cat-s': F.cat = v === '__sin' ? '' : v; render(); break;
     case 'area-t': { const k = F.loc.indexOf(v); if(k >= 0) F.loc.splice(k, 1); else F.loc.push(v); render(); break; }
     case 'cat-nueva': catNueva(null); break;
     case 'cat-nueva-p': catNueva(id); break;
@@ -9512,8 +9515,10 @@ const UREC = ['g', 'kg', 'lb', 'ml', 'L', 'u'];
 const SEC_N = {terminado:'Procesado', mp:'Materia prima', directo:'Bodega'};
 
 /* ---------- inventario, unidades y costos ---------- */
-const inv = () => (window.FXI ? window.FXI.items() : []);
-const invDe = pid => inv().filter(x => x.id === pid)[0] || null;
+/* El inventario se arma una vez cada 1,5 s (antes se rearmaba completo por cada ingrediente y cada tecla) */
+let invC = null, invM = null, invT = 0;
+const inv = () => { const t = Date.now(); if(!invC || t - invT > 1500){ invC = window.FXI ? window.FXI.items() : []; invM = null; invT = t; } return invC; };
+const invDe = pid => { inv(); if(!invM){ invM = {}; invC.forEach(x => { if(!(x.id in invM)) invM[x.id] = x; }); } return invM[pid] || null; };
 const UB = {g:['m', 1], kg:['m', 1000], lb:['m', 453.592], ml:['v', 1], l:['v', 1000], 'galón':['v', 3785.41], u:['c', 1]};
 const ALIAS = {gramos:'g', gramo:'g', kilos:'kg', kilo:'kg', kilogramos:'kg', libras:'lb', libra:'lb', litros:'l', litro:'l', mililitros:'ml', galon:'galón', galones:'galón', unidades:'u', unidad:'u', und:'u'};
 const ub = u => { const k0 = sinAc(u).replace(/\./g, ''), k = ALIAS[k0] || k0; return UB[k] ? {fam:UB[k][0], b:UB[k][1], k:k} : null; };
@@ -9606,7 +9611,9 @@ function conSup(fn){ if(supOk()){ G.sup.hasta = Date.now() + 20 * 60000; fn(); r
 
 /* ---------- reglas del proceso ---------- */
 const pasos = L => L.rec.pasos;
-const cant = (L, id) => { const R = L.rec, i = R.ingredientes.filter(x => x.id === id)[0]; return Math.round(i.q * L.kg / R.base * 10) / 10; };
+/* Cantidad fácil de pesar: g y ml enteros desde 20 (49,2 g → 49 g); menos de 20 con 1 decimal; kg, lb y L con 2 */
+function redPeso(q, u){ const k = (ub(u) || {}).k; if(k === 'g' || k === 'ml') return q >= 20 ? Math.round(q) : Math.round(q * 10) / 10; if(k === 'kg' || k === 'lb' || k === 'l' || k === 'galón') return Math.round(q * 100) / 100; return Math.round(q * 10) / 10; }
+const cant = (L, id) => { const R = L.rec, i = R.ingredientes.filter(x => x.id === id)[0]; return redPeso(i.q * L.kg / R.base, i.u); };
 const fueraRango = (p, v) => (p.min != null && v < p.min) || (p.max != null && v > p.max);
 const rangoTxt = p => p.min != null && p.max != null ? 'entre ' + NF.format(p.min) + ' y ' + NF.format(p.max) + ' ' + p.u : p.min != null ? 'mínimo ' + NF.format(p.min) + ' ' + p.u : p.max != null ? 'máximo ' + NF.format(p.max) + ' ' + p.u : 'sin rango';
 const visto = k => { try { return !!JSON.parse(LS.get('vistos') || '{}')[(G.coc || '') + '|' + k]; } catch(e){ return false; } };
@@ -9672,7 +9679,7 @@ function vCocina(){
 }
 function prevIngs(R, kg){
   if(!(kg > 0)) return '';
-  const filas = (esT(R) ? [] : [{n:R.mp.n, q:kg, u:'kg', stock:stockTxt(R.mp, kg)}]).concat(R.ingredientes.filter(i => usados(R)[i.id]).map(i => ({n:i.n, q:Math.round(i.q * kg / R.base * 10) / 10, u:i.u, stock:stockTxt(i, i.q * kg / R.base)})));
+  const filas = (esT(R) ? [] : [{n:R.mp.n, q:kg, u:'kg', stock:stockTxt(R.mp, kg)}]).concat(R.ingredientes.filter(i => usados(R)[i.id]).map(i => ({n:i.n, q:redPeso(i.q * kg / R.base, i.u), u:i.u, stock:stockTxt(i, i.q * kg / R.base)})));
   return '<div class="sec" style="margin-top:4px">Vas a necesitar</div>' + filas.map((f, n) => '<div class="fila"><div class="t"><b>' + (n >= (esT(R) ? 0 : 1) ? (n + 1 - (esT(R) ? 0 : 1)) + '. ' : '') + h(f.n) + '</b>' + (f.stock ? '<small class="wnc">' + h(f.stock) + '</small>' : '') + '</div><div class="ing-q" style="font-size:22px">' + NF.format(f.q) + ' ' + h(f.u) + '</div></div>').join('') + '<div style="height:14px"></div>';
 }
 /* avisa si el inventario no alcanza (solo avisa: el bloqueo es al registrar) */
