@@ -4261,7 +4261,7 @@ function fichaDe(pid){
   const d = S.fichas[pid];
   const f = Object.assign(defaultFicha(p), d || {});
   f.vida = Object.assign({ref:0, con:0, amb:0}, f.vida || {});
-  f.receta = f.receta || [];
+  f.receta = (f.receta || []).map(l => l.mp_id ? Object.assign({}, l, {nombre:nomFicha(l.mp_id, l.nombre)}) : l);   // el nombre vigente lo manda Inventario
   f.id = pid; f.guardada = !!d; f.inv = p.inv; f.seccion = p.seccion;
   const cl = window.catLocal ? catLocal(pid) : null; if(cl && cl.nombre && !(d && d.nombre_propio)) f.nombre = cl.nombre;   // si Facility lo renombró, manda Facility
   return f;
@@ -5069,7 +5069,7 @@ function renderLista(){
     e.secciones.forEach(sec => {
       const items = PROD_ALL.filter(p => p.seccion === sec); if(!items.length) return;
       html += '<div class="subcatt">' + esc(SECCION_NOMBRE[sec]) + '</div>';
-      items.forEach(p => { html += '<button class="btn ' + (S.lt.has(p.id) ? 'on' : '') + '" data-act="lista-tog" data-pid="' + p.id + '">' + (S.lt.has(p.id) ? '✓ ' : '') + esc(p.nombre) + ' <span class="small">(' + esc(p.unidad) + ')</span></button>'; });
+      items.forEach(p => { html += '<button class="btn ' + (S.lt.has(p.id) ? 'on' : '') + '" data-act="lista-tog" data-pid="' + p.id + '">' + (S.lt.has(p.id) ? '✓ ' : '') + esc(fichaDe(p.id).nombre) + ' <span class="small">(' + esc(p.unidad) + ')</span></button>'; });
     });
   });
   return html + '</div></div>';
@@ -5255,8 +5255,9 @@ const lnCant = l => { const k = lnVer(l); return k ? Math.round(l.cantidad * k.f
 const lnUni = l => lnVer(l) ? l.ver : l.unidad;
 function mpTodos(){
   const ids = {}, out = [];
-  (S.mp || []).forEach(m => { ids[m.id] = 1; out.push(m); });
-  (S.mpCat || []).forEach(m => { if(!ids[m.id]){ ids[m.id] = 1; out.push(m); } });
+  const vig = m => Object.assign({}, m, {producto_nombre:nomFicha(m.id, m.producto_nombre)});
+  (S.mp || []).forEach(m => { ids[m.id] = 1; out.push(vig(m)); });
+  (S.mpCat || []).forEach(m => { if(!ids[m.id]){ ids[m.id] = 1; out.push(vig(m)); } });
   return out.sort((a, b) => (a.producto_nombre || '').localeCompare(b.producto_nombre || ''));
 }
 function pickIngredient(){
