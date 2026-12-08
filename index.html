@@ -9779,7 +9779,8 @@ function hLote(id){
       if(p.tipo === 'porcionado') det = (r.porciones || 0) + ' porciones o paquetes, ' + NF.format(r.peso || 0) + ' kg';
       if(p.tipo === 'despiece') det = salidasTxt(L) + '. Merma ' + NF.format(r.merma || 0) + ' kg';
       return '<div class="tl-it' + (ds.length ? ' desv' : '') + '"><b>' + (i + 1) + '. ' + h(p.t) + '</b><small>' + (r.fin ? 'Terminado ' + fT(r.fin) : 'En curso') + (det ? '. ' + h(det) : '') + '</small>' + ds.map(d => '<small class="wnc">⚠️ ' + h(d.tipo) + ': ' + h(d.motivo) + '</small>').join('') + (r.foto ? '<img src="' + r.foto + '" alt="Foto de ' + h(p.t) + '">' : '') + '</div>'; }).join('') + '</div>' +
-    (L.estado === 'Cerrado' && G.rol === 'sup' ? '<button class="bt er" style="margin-top:16px" data-pg="anular" data-v="' + h(L.id) + '">Anular lote</button>' : '');
+    (L.estado === 'Cerrado' && G.rol === 'sup' ? '<button class="bt er" style="margin-top:16px" data-pg="anular" data-v="' + h(L.id) + '">Anular lote</button>' : '') +
+    (L.estado === 'En proceso' && G.rol === 'sup' ? '<button class="bt er" style="margin-top:16px" data-pg="cancelarSup" data-v="' + h(L.id) + '">Cancelar lote</button>' : '');
 }
 function vReceta(){
   const R = rsel();
@@ -10020,6 +10021,7 @@ const ACT = {
   tgcap:() => { G.nuevo.cap = !G.nuevo.cap; render(); },
   per:v => { G.per = v; render(); },
   anular:v => { const L = G.lotes.filter(l => l.id === v)[0]; if(!L) return; conSup(() => motivo('Anular lote', 'Se devuelve al inventario lo que se descontó y se quita lo que entró. Las etiquetas pendientes se cancelan.', ['Error de datos', 'Se repitió el lote', 'No se produjo', 'Otro'], t => anular(L, t), 'Anular lote', 'Queda registrado quién lo anuló y por qué.')); },
+  cancelarSup:v => { const L = G.lotes.filter(l => l.id === v)[0]; if(!L) return; conSup(() => motivo('Cancelar lote', 'El lote queda cancelado y registrado. No cambia el inventario: todavía no se había descontado nada.', ['Producto en mal estado', 'Error al iniciar', 'Receta cambió', 'Otro'], m => { const ps = pasos(L); L.estado = 'Cancelado'; L.fin = nowIso(); desv(L, ps[Math.min(L.paso, ps.length - 1)].id, 'Lote cancelado por el supervisor', m); guardarLote(L, true); cerrarHoja(); render(); }, 'Cancelar lote', 'Queda registrado quién lo canceló y por qué.')); },
   vquita:v => { if(v === 'paso'){ leerPaso(); G.ed.p.video = null; G.ed.p.videoObligatorio = false; formPaso(); } else { leerReceta(); G.ed.r.video = null; formReceta(); } },
   verRec:v => { const R = G.recetas.filter(r => r.id === v)[0]; verVideo(R.nombre, R.video, claveV(R.id, 'receta', R.video)); },
   yaVi:v => { marcarVisto(v); const e = $('#vest'); if(e) e.textContent = '✅ Video visto.'; aviso('✅ Video visto'); },
