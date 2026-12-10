@@ -4294,7 +4294,7 @@ const stockDe = pid => (typeof inventarioActual !== 'undefined' && inventarioAct
 /* ---------- estado ---------- */
 const S = {
   screen:'main', op:opInicial(LS.get('op', '')), sound:LS.get('sound', true), size:LS.get('size', 'n'), zones:false, prueba:LS.get('prueba', false), forzarPrueba:false,
-  hr:'hoy', hf:'', hq:'', fichas:{}, listaIds:DEFAULT_LIST.slice(), mp:[], regsPor:{producciones_facility:[], pruebas_produccion:[]}, cola:[], hb:{n:null, lastSeen:0, imp:'', msg:''},
+  hr:'hoy', hf:'', hq:'', enElab:{}, fichas:{}, listaIds:DEFAULT_LIST.slice(), mp:[], regsPor:{producciones_facility:[], pruebas_produccion:[]}, cola:[], hb:{n:null, lastSeen:0, imp:'', msg:''},
   online:navigator.onLine, pendientes:0,
   q:'', orden:{}, np:null, pid:null, qty:0, mode:'preload', buf:'', modo:'ref', etqOv:null, guard:null, kbd:false, undo:null, ultima:LS.get('ultima', {}),
   bajas:[], fd:null, filtroFalta:false, lt:new Set(), audit:null, T:null, tcond:'Con guantes', top:opInicial(LS.get('op', '')), lastRun:null, pruebas:LS.get('pruebas_ux', []), ready:false
@@ -4306,6 +4306,12 @@ const cur = () => S.pid ? fichaDe(S.pid) : null;
 
 /* ---------- escuchas de Firestore ---------- */
 function escuchar(){
+  /* productos que tienen receta activa en Elaboración: se registran allá, no aquí */
+  db.collection('recetas_guiadas').onSnapshot(snap => {
+    const m = {};
+    snap.forEach(d => { const r = d.data() || {}; if(r.activa === false) return; const add = x => { if(x && x.pid) m[x.pid] = r.nombre || ''; }; add(r.salida); (r.pasos || []).forEach(p => (p.salidas || []).forEach(add)); });
+    S.enElab = m; if(S.screen === 'main' && S.pid) renderPanel();
+  }, e => console.error(e));
   db.collection('fichas_produccion').onSnapshot(snap => {
     S.fichas = {}; snap.forEach(d => { const x = d.data(); S.fichas[d.id] = x; const pp = prodDe(d.id); if(pp && x && SECCION_NOMBRE[x.seccion]) pp.seccion = x.seccion; });
     if(S.pid && !enEstacion(S.pid, S.op)) S.pid = null;
@@ -4534,7 +4540,7 @@ function renderPanel(){
       '<div class="vrow">' + chip + (vida ? '<div class="etq"><button class="btn" data-act="etq" data-d="-1" aria-label="Menos etiquetas">−</button><span>' + etq + ' etiq.</span><button class="btn" data-act="etq" data-d="1" aria-label="Más etiquetas">+</button></div>' : '') + '</div>' +
       '<div class="mu small lotetx">Lote ' + lote + '</div>' +
       (f.por_etiqueta > 0 && S.qty > 0 ? '<div class="mu small">' + etq + ' paquete' + (etq === 1 ? '' : 's') + ' de ' + fmt(f.por_etiqueta) + ' ' + esc(f.unidad) + ' · 1 etiqueta cada uno' + (S.etqOv == null && !eq(S.qty % f.por_etiqueta, 0) ? ' · sobran ' + fmt(round2(S.qty % f.por_etiqueta)) + ' (último paquete incompleto)' : '') + '. Al inventario entran ' + fmt(S.qty) + '.</div>' : '') +
-      '<button class="btn regbtn ' + (g ? 'wnb' : 'okb') + '" data-act="reg">' + (g ? '' : ic('check', 30) + ' ') + regTxt + '</button>' +
+      (S.enElab[f.id] != null ? '<div class="mu" style="text-align:center;padding:10px 4px;font-weight:700">Este producto se registra en Elaboración' + (S.enElab[f.id] ? ' (' + esc(S.enElab[f.id]) + ')' : '') + '. Aquí solo puedes reimprimir etiquetas, en Historial.</div>' : '<button class="btn regbtn ' + (g ? 'wnb' : 'okb') + '" data-act="reg">' + (g ? '' : ic('check', 30) + ' ') + regTxt + '</button>') +
     '</div></div>';
 }
 function actualizarStock(){ const e = $('#pr-stock'); const f = cur(); if(e && f) e.textContent = 'En inventario: ' + fmt(stockDe(f.id)); }
@@ -4575,6 +4581,7 @@ function panelQuick(i){
 function registrar(){
   const f = cur();
   if(!f){ snd('warn'); toast('Primero elige un producto'); return; }
+  if(S.enElab[f.id] != null){ snd('warn'); toast('Este producto se registra en Elaboración'); return; }
   if(!(S.qty > 0)){ snd('warn'); toast('Pon una cantidad'); return; }
   const dup = regsActuales().filter(r => r.pid === f.id && !r.anulado && eq(r.cant, S.qty) && (Date.now() - r.ts) < 120000)[0];
   const alto = S.qty > maxOf(f);
