@@ -542,6 +542,8 @@
   #pr-root .reg-item{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
   #pr-root .reg-item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
   #pr-root #pr-hf{font:inherit;font-weight:700;padding:0 12px}
+  #pr-root .sec .qwrap{flex:none;width:100%}
+  #pr-root #pr-hq{width:100%;min-height:calc(var(--u)*50px);font:inherit;font-size:18px;padding:0 14px;border:2px solid var(--bd);border-radius:14px;background:var(--s1);color:#1f1f1d;-webkit-user-select:text;user-select:text}
   #pr-root .reg-item .acts{display:flex;gap:8px;flex-wrap:wrap}
   #pr-root .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:700;background:var(--s2)}
   #pr-root .pill.ok{background:var(--okbg);color:var(--ok)}
@@ -4871,7 +4873,7 @@ function renderHoy(){
   const chips = HIST_R.map(x => '<button class="btn ' + (S.hr === x[0] ? 'on' : '') + '" data-act="hist-r" data-v="' + x[0] + '">' + x[1] + '</button>').join('');
   return '<div class="subbar"><button class="btn" data-act="go" data-v="main">← Registrar</button><div class="subt">Historial' + (modoPrueba() ? ' · modo prueba' : '') + '</div></div><div class="screen">' +
     '<div class="sec"><div class="chips">' + chips + '<input type="date" id="pr-hf" class="btn' + (S.hr === 'fecha' ? ' on' : '') + '" value="' + esc(S.hf || '') + '" max="' + new Date().toISOString().slice(0, 10) + '" aria-label="Elegir fecha"></div>' +
-    '<div class="qwrap" style="margin-top:8px"><input id="pr-hq" type="search" placeholder="Buscar producto, lote o persona…" autocomplete="off" autocapitalize="off" value="' + esc(S.hq || '') + '"></div></div>' +
+    '<div class="qwrap"><input id="pr-hq" type="search" placeholder="Buscar producto, lote o persona…" autocomplete="off" autocapitalize="off" value="' + esc(S.hq || '') + '"></div></div>' +
     '<div id="pr-hl">' + histLista() + '</div></div>';
 }
 
@@ -5051,6 +5053,7 @@ const UNIS_NUEVO = ['unidades', 'fundas', 'libras', 'galones', 'litros', 'porcio
 function renderNuevo(){
   const n = S.np || (S.np = {nombre:'', pres:'', uni:'unidades', seccion:'EMPACADO', batch:10});
   return '<div class="subbar"><button class="btn" data-act="np-cancel">Cancelar</button><div class="subt">Producto nuevo</div><button class="btn okb" data-act="np-save">Guardar y configurar</button></div><div class="screen"><div class="sec npf">' +
+    '<button class="btn" data-act="np-inv" style="width:100%;margin-bottom:10px">📦 Traer de Inventario (ya lo tengo creado)</button>' + (n.invId ? '<div class="mu small" style="margin-bottom:8px">✓ Viene de Inventario: se queda con su stock.</div>' : '') +
     '<div class="lbl">Nombre del producto</div><input type="text" id="pr-np-nombre" value="' + esc(n.nombre) + '" placeholder="Ej. Salsa de mango" autocomplete="off">' +
     '<div class="lbl">Presentación (opcional)</div><input type="text" id="pr-np-pres" value="' + esc(n.pres) + '" placeholder="Ej. Funda 250 g" autocomplete="off">' +
     '<div class="lbl">Se cuenta en</div><div class="chips">' + UNIS_NUEVO.map(u => '<button class="btn ' + (n.uni === u ? 'on' : '') + '" data-act="np-uni" data-v="' + u + '">' + u + '</button>').join('') + '</div>' +
@@ -5068,9 +5071,9 @@ function guardarNuevo(){
   const n = S.np; if(!n) return;
   const nombre = String(n.nombre || '').trim();
   if(!nombre){ toast('Escribe el nombre del producto'); snd('warn'); return; }
-  if(PROD_ALL.some(p => sinAcP(p.nombre) === sinAcP(nombre) && sinAcP(p.unidad) === sinAcP(n.pres))){ toast('Ese producto ya existe'); snd('warn'); return; }
+  if(!n.invId && PROD_ALL.some(p => sinAcP(p.nombre) === sinAcP(nombre) && sinAcP(p.unidad) === sinAcP(n.pres))){ toast('Ese producto ya existe'); snd('warn'); return; }
   const slug = sinAcP(nombre + ' ' + n.pres).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'producto';
-  let id = 'x_' + slug, k = 2; while(PROD_ALL.some(p => p.id === id)) id = 'x_' + slug + '_' + (k++);
+  let id = n.invId || ('x_' + slug), k = 2; if(!n.invId) while(PROD_ALL.some(p => p.id === id)) id = 'x_' + slug + '_' + (k++);
   const r = {id:id, nombre:nombre, unidad:String(n.pres || '').trim(), uni:n.uni, batch:n.batch || 10, seccion:n.seccion};
   const p = agregarProducto(r);
   db.collection('productos_produccion').doc(id).set(Object.assign({}, r, {creado:SV(), creado_por:(typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser.email : null})).catch(e => { console.error(e); toast('No se pudo guardar el producto'); });
@@ -5323,6 +5326,13 @@ function onClick(e){
     case 'np-batch': pedirNumero({titulo:'Batch estándar', unidad:S.np.uni, valor:S.np.batch || '', cero:false, dec:true, onOk:v => { S.np.batch = v; render(); }}); break;
     case 'np-cancel': S.np = null; go('main'); break;
     case 'np-save': guardarNuevo(); break;
+    case 'np-inv': {
+      const l = ((window.FXI && window.FXI.items()) || []).filter(x => x.sec === 'directo' && !prodDe(x.id)).sort((a, b) => a.nombre.localeCompare(b.nombre));
+      openModal('<div class="mt">Elige de Inventario (Bodega)</div>' + (l.length ? '<div class="tgrid">' + l.slice(0, 80).map(x => '<button class="btn" data-act="np-inv-ok" data-id="' + esc(x.id) + '">' + esc(x.nombre) + ' <span class="small">(' + esc(x.uni) + ')</span></button>').join('') + '</div>' : '<div class="mu">No hay productos de Bodega sin conectar. Si es materia prima, no va aquí: se usa en las recetas.</div>') + '<button class="btn" data-act="mclose">Cancelar</button>');
+      break; }
+    case 'np-inv-ok': {
+      const x = ((window.FXI && window.FXI.items()) || []).filter(i => i.id === d.id)[0]; if(!x || !S.np) break;
+      S.np.invId = x.id; S.np.nombre = x.nombre; S.np.pres = ''; S.np.uni = UNIS_NUEVO.indexOf(x.uni) >= 0 ? x.uni : S.np.uni; closeModal(); render(); break; }
     case 'key': panelKey(d.k); break;
     case 'quick': panelQuick(parseInt(d.i, 10)); break;
     case 'kbd': S.kbd = !S.kbd; layout(); renderPanel(); break;
