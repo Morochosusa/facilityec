@@ -5005,7 +5005,7 @@ function renderFichaEdit(){
       row('Refrigerado', 'vida.ref', dm('ref'), '') + row('Congelado', 'vida.con', dm('con'), '') + row('Ambiente', 'vida.amb', dm('amb'), '') +
       '<div class="mu small">Conservación que aparece primero:</div><div class="modos">' + ['ref', 'con', 'amb'].filter(m => p.vida[m] > 0).map(m => '<button class="btn ' + (p.modo_defecto === m ? 'on' : '') + '" data-act="fdef" data-v="' + m + '">' + MODOS[m] + '</button>').join('') + '</div></div>' +
     (!usaReceta(p.id) ? '' : '<div class="sec"><h3>Receta por batch</h3><div class="mu small">Todo lo que lleva este producto terminado: ingredientes y empaques (fundas, etiquetas, cajas). Se descuenta de la materia prima al registrar. Se elige de lo registrado en Proveedores o recibido en Recepción.</div>' +
-      p.receta.map((l, i) => '<div class="rline"><div class="rn">' + esc(l.nombre) + '</div><button class="btn val" data-act="rq" data-i="' + i + '">' + fmt(lnCant(l)) + ' ' + esc(lnUni(l)) + '</button><button class="btn" data-act="rdel" data-i="' + i + '" aria-label="Quitar">' + ic('x', 22) + '</button></div>').join('') +
+      p.receta.map((l, i) => '<div class="rline"><div class="rn">' + esc(l.nombre) + '</div><button class="btn val" data-act="rq" data-i="' + i + '">' + fmt(lnCant(l)) + ' ' + (lnUni(l) ? esc(lnUni(l)) : '<small>¿unidad?</small>') + '</button><button class="btn" data-act="ru" data-i="' + i + '">Unidad</button><button class="btn" data-act="rdel" data-i="' + i + '" aria-label="Quitar">' + ic('x', 22) + '</button></div>').join('') +
       '<button class="btn pri" data-act="radd">+ Agregar ingrediente o empaque</button></div>') + '</div>';
 }
 const getField = (o, f) => f.indexOf('.') >= 0 ? o[f.split('.')[0]][f.split('.')[1]] : o[f];
@@ -5381,6 +5381,7 @@ function pickIngredient(){
     ? '<div class="tgrid">' + libres.map(m => '<button class="btn" data-act="ipick" data-id="' + esc(m.id) + '">' + esc(m.producto_nombre) + ' <span class="small">(' + esc(m.unidad_medida || '') + ')</span></button>').join('') + '</div>'
     : '<div class="mu">Todavía no hay materia prima registrada. Primero agrégala en Proveedores (Productos que nos vende) o recíbela en Recepción.</div>') + '<button class="btn" data-act="mclose">Cancelar</button>');
 }
+function pedirUnidad(ix){ const l = S.fd.draft.receta[ix]; openModal('<h3>' + esc(l.nombre) + '</h3><div class="mu small">¿En qué unidad va por batch?</div>' + ['g', 'kg', 'ml', 'L', 'unidades'].map(u => '<button class="btn" data-act="ruset" data-i="' + ix + '" data-u="' + u + '">' + u + '</button>').join('')); }
 function pedirNumero(o){
   abrirTeclado({titulo:o.titulo, subtitulo:o.sub || '', unidad:o.unidad || '', inicial:o.valor || '', permitirCero:!!o.cero, permitirVacio:!!o.cero, decimales:o.dec !== false, onListo:v => o.onOk(v == null ? 0 : v)});
 }
@@ -5473,7 +5474,9 @@ function onClick(e){
         onOk:v => { setField(dr, f2, v); if(esDias && dr.vida[dr.modo_defecto] <= 0){ const m = ['ref', 'con', 'amb'].filter(x => dr.vida[x] > 0)[0]; if(m) dr.modo_defecto = m; } render(); }});
       break;
     }
-    case 'rq': { const dr = S.fd.draft, ix = parseInt(d.i, 10), l = dr.receta[ix]; const k = lnVer(l); pedirNumero({titulo:l.nombre + ' por batch', unidad:lnUni(l), valor:lnCant(l), dec:true, onOk:v => { l.cantidad = k ? Math.round(v / k.f * 1e6) / 1e6 : v; render(); }}); break; }
+    case 'ru': pedirUnidad(parseInt(d.i, 10)); break;
+    case 'ruset': { const l = S.fd.draft.receta[parseInt(d.i, 10)]; closeModal(); l.unidad = d.u; l.ver = null; pedirNumero({titulo:l.nombre + ' por batch', unidad:l.unidad, valor:l.cantidad, dec:true, onOk:v => { l.cantidad = v; render(); }}); break; }
+    case 'rq': { const dr = S.fd.draft, ix = parseInt(d.i, 10), l = dr.receta[ix]; if(!lnUni(l)){ pedirUnidad(ix); break; } const k = lnVer(l); pedirNumero({titulo:l.nombre + ' por batch', unidad:lnUni(l), valor:lnCant(l), dec:true, onOk:v => { l.cantidad = k ? Math.round(v / k.f * 1e6) / 1e6 : v; render(); }}); break; }
     case 'rdel': S.fd.draft.receta.splice(parseInt(d.i, 10), 1); render(); break;
     case 'radd': pickIngredient(); break;
     case 'ipick': { const dr = S.fd.draft, m = mpTodos().filter(x => x.id === d.id)[0]; closeModal(); if(m){ const k = SUBU(m.unidad_medida); pedirNumero({titulo:m.producto_nombre + ' por batch', unidad:k ? k.v : (m.unidad_medida || ''), valor:'', dec:true, onOk:v => { dr.receta.push({mp_id:m.id, nombre:m.producto_nombre, unidad:m.unidad_medida || '', cantidad:k ? Math.round(v / k.f * 1e6) / 1e6 : v, ver:k ? k.v : null}); render(); }}); } break; }
