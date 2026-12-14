@@ -4677,7 +4677,11 @@ function registrar(){
   const etq = S.etqOv != null ? S.etqOv : etqOf(f, S.qty), ratio = S.qty / f.batch;
   const lote = nextLote(f, now);
   const opNombre = OPERADOR_NOMBRE[S.op] || S.op;
-  const insumos = f.receta.map(l => ({materia_prima_id:l.mp_id, nombre:l.nombre, unidad:l.unidad, cantidad:round3(l.cantidad * ratio)}));
+  /* todo consumo se convierte a la unidad del inventario; si no se puede, no se registra (antes se restaba el número tal cual: 4 kg bajaban 4 sacos) */
+  const malos = [], cv = (pid, nom, q, u) => { const r = (pid && window.FXU) ? window.FXU.aInv(pid, q, u) : {q:q}; if(r.err) malos.push(nom + ' (' + (u || 'sin unidad') + ')'); return r; };
+  const insumos = f.receta.map(l => { const q = round3(l.cantidad * ratio), r = cv(l.mp_id, l.nombre, q, l.unidad); return {materia_prima_id:l.mp_id, nombre:l.nombre, unidad:r.uni || l.unidad, cantidad:round3(r.q), cantidad_receta:q, unidad_receta:l.unidad || ''}; });
+  const bajas = S.bajas.map(b => { const r = cv(b.materia_prima_id, b.nombre, b.cantidad, b.unidad); return Object.assign({}, b, {cantidad:round3(r.q), unidad:r.uni || b.unidad, cantidad_original:b.cantidad, unidad_original:b.unidad || ''}); });
+  if(malos.length && !prueba){ snd('warn'); toast('No se puede convertir a la unidad del inventario: ' + malos.join(', ') + '. Corrige la unidad en la receta o la presentación en Inventario.'); return; }
   const email = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser.email : null;
 
   const regRef = db.collection(prueba ? 'pruebas_produccion' : 'producciones_facility').doc();
@@ -4687,7 +4691,7 @@ function registrar(){
   batch.set(regRef, {
     producto_id:f.id, producto_nombre:f.nombre, unidad_medida:f.unidad, presentacion:f.presentacion, estacion:S.op, inventario:!!f.inv,
     cantidad_producida:S.qty, cantidad_por_etiqueta:f.por_etiqueta > 0 ? f.por_etiqueta : 0, batches:round2(ratio), conservacion_modo:S.modo, dias_vida:dias, vence:vence ? TS().fromDate(vence) : null,
-    lote:lote, etiquetas:vida ? etq : 0, operador:opNombre, insumos:insumos, bajas:S.bajas.slice(), anulado:false, prueba:prueba,
+    lote:lote, etiquetas:vida ? etq : 0, operador:opNombre, insumos:insumos, bajas:bajas, anulado:false, prueba:prueba,
     registrado_por_email:email, fecha_produccion:SV()
   });
   if(!prueba){
@@ -4703,7 +4707,7 @@ function registrar(){
       fxEco(batch, {inv:'mp', pid:l.materia_prima_id, nombre:l.nombre, delta:-l.cantidad, tipo:'consumo_produccion', lote:lote, ref:regRef.id, resp:opNombre, nota:'Para producir ' + f.nombre});
       batch.set(db.collection('movimientos_inventario_bodega').doc(), {producto_id:l.materia_prima_id, producto_nombre:l.nombre, inventario:'materia_prima', tipo:'consumo_produccion', cantidad:-l.cantidad, lote:lote, registro_id:regRef.id, fecha:ts, nota:'Usado para producir ' + f.nombre});
     });
-    S.bajas.forEach((b, i) => {
+    bajas.forEach((b, i) => {
       batch.set(db.collection('inventario_materia_prima').doc(b.materia_prima_id), {cantidad_actual:INC(-b.cantidad), ultima_actualizacion:ts}, {merge:true});
       fxEco(batch, {inv:'mp', pid:b.materia_prima_id, nombre:b.nombre, delta:-b.cantidad, tipo:'baja', ref:regRef.id, resp:opNombre, nota:b.motivo});
       batch.set(db.collection('bajas_bodega').doc('baja_' + regRef.id + '_' + i), {empresa:'morochos_ec', bodega:'bodega_central', origen:'procesamiento', registro_id:regRef.id, producto_origen:f.nombre, inventario:'materia_prima',
@@ -4731,7 +4735,7 @@ function registrar(){
 
   S.ultima[f.id] = S.qty; LS.set('ultima', S.ultima);
   const r = {id:regRef.id, col:prueba ? 'pruebas_produccion' : 'producciones_facility', prueba:prueba, pid:f.id, pres:f.presentacion, nombre:f.nombre, unidad:f.unidad, cant:S.qty, cpe:f.por_etiqueta > 0 ? f.por_etiqueta : 0, modo:S.modo, ts:now.getTime(),
-             vence:vence ? vence.getTime() : 0, dias:dias, lote:lote, etq:vida ? etq : 0, op:opNombre, inv:!!f.inv, jobId:jobRef ? jobRef.id : null, insumos:insumos, bajas:S.bajas.slice()};
+             vence:vence ? vence.getTime() : 0, dias:dias, lote:lote, etq:vida ? etq : 0, op:opNombre, inv:!!f.inv, jobId:jobRef ? jobRef.id : null, insumos:insumos, bajas:bajas};
   S.bajas = [];
   S.undo = r;
   if(vida && U.directo) imprimirDirectoReg(r, jobRef.id);
@@ -9270,8 +9274,8 @@ function editarProd(pid, sec){
   const cid = catDe(pid), b = (k, t, v) => '<button class="fx-er" data-fx="ed-f" data-v="' + k + '" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>' + t + '</span><b>' + esc(v === '' || v == null ? 'Agregar ›' : v + ' ›') + '</b></button>';
   modal('<div class="fx-dh" data-id="' + esc(pid) + '">' + phInv(r, true) + '<div style="min-width:0"><h3 style="margin:0">' + esc(r.nombre) + '</h3><div class="rx-mu fx-cod">Código: ' + esc(pid) + '</div>' + (F.fotoTmp && F.fotoTmp.pid === pid ? '<div class="fx-fl"><button class="fx-fok" data-fx="foto-ok">Guardar foto</button> <button data-fx="foto-no">Quitar</button></div>' : (fotoDe(pid) ? '<div class="fx-fl"><label class="fx-fb">Cambiar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label> <button data-fx="ed-foto-del" data-id="' + esc(pid) + '" data-sec="' + sec + '">Quitar foto</button></div>' : '<div class="fx-fl"><label class="fx-fb">Agregar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label></div>')) + '</div></div>' +
     '<div class="fx-dq"><span class="fx-big lg">' + fmt(r3(r.stock)) + '<small>' + esc(unTxt(r)) + '</small></span><span class="fx-es ' + e[0] + '">' + e[1] + '</span></div>' +
-    '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div>' + cfgHtml(r, pid, sec) +
-    '<div class="fx-g"><div class="fx-er" style="cursor:default"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + '</b></div>' +
+    '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div><button class="rx-b" data-fx="audit" data-id="' + esc(pid) + '" data-sec="' + sec + '">🔍 Revisar movimientos</button>' + cfgHtml(r, pid, sec) +
+    '<div class="fx-g">' + (sec === 'terminado' ? '<div class="fx-er" style="cursor:default"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + '</b></div>' : '<button class="fx-er" data-fx="area-ed" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + ' ›</b></button>') +
     '<button class="fx-er" data-fx="cat-prod" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Categoría</span><b>' + esc(cid ? catNom(cid) : 'Elegir ›') + '</b></button>' +
     '<button class="fx-er" data-fx="ed-ff" data-v="proveedor" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Proveedor</span><b>' + esc(fichaRaw(pid).proveedor ? fichaRaw(pid).proveedor + ' ›' : 'Agregar ›') + '</b></button>' +
     b('costo', 'Costo unitario', r.costo != null ? '$' + fmt(r.costo) + ' por ' + (r.uniS || r.uni) : '') + b('min', 'Stock mínimo', r.min ? fmt(r.min) : '') + b('ini', 'Inventario inicial', r.ini != null ? fmt(r.ini) : '') + '</div>' +
@@ -9314,6 +9318,51 @@ function catNueva(pid){
   if(F.cats.some(c => c.id === id)){ toast('Esa categoría ya existe'); return; }
   const asig = Object.assign({}, F.asig); if(pid) asig[pid] = id;
   guardarCats(F.cats.concat([{id:id, nombre:n.trim()}]), asig); if(pid) modal(null); else F.cat = id;
+}
+/* ---------- cambiar de área (Bodega ↔ Materia prima): el stock se mueve con el producto ---------- */
+const areaNom = k => (SECS.filter(x => x[0] === k)[0] || [0, ''])[1];
+function areaPick(pid, sec){
+  const a = sec === 'mp' ? 'directo' : 'mp', r = filaPorId(pid);
+  modal('<h3>Cambiar de área</h3><div class="rx-mu"><b>' + esc(r ? r.nombre : pid) + '</b> pasa de ' + esc(areaNom(sec)) + ' a <b>' + esc(areaNom(a)) + '</b>. Su stock' + (r ? ' (' + fmt(r3(r.stock)) + ' ' + esc(unTxt(r)) + ')' : '') + ' se mueve con él.</div>' +
+    '<div class="fx-cg"><button class="rx-b ac" data-fx="area-ok" data-id="' + esc(pid) + '" data-sec="' + sec + '">Pasar a ' + esc(areaNom(a)) + '</button><button class="rx-b" data-fx="m-x">Cancelar</button></div>');
+}
+async function areaMover(pid, de){
+  if(F.busy) return;
+  const a = de === 'mp' ? 'directo' : 'mp';
+  if(uniDocs().some(d => d.a === pid || d.id === pid)){ modal(null); toast('Este producto tiene productos unidos. Sepáralos primero.'); return; }
+  const col = k => k === 'mp' ? 'inventario_materia_prima' : 'inventario_bodega', est0 = de === 'mp' ? 'materia_prima' : 'terminado', est1 = a === 'mp' ? 'materia_prima' : 'terminado';
+  F.busy = true;
+  try {
+    const sref = db.collection(col(de)).doc(pid), dref = db.collection(col(a)).doc(pid), r = filaPorId(pid) || {}, ts = SV();
+    const [sd, dd] = await Promise.all([sref.get(), dref.get()]), b = db.batch();
+    const data = sd.exists ? sd.data() : {producto_nombre:r.nombre || pid, unidad_medida:r.uni || '', cantidad_actual:0, empresa:EMPRESA, bodega:BODEGA};
+    b.set(dref, Object.assign({}, data, {ultima_actualizacion:ts}, dd.exists ? {cantidad_actual:INC(data.cantidad_actual || 0)} : {}), {merge:true});
+    if(sd.exists) b.delete(sref);
+    Object.keys(F.stock || {}).forEach(k => {
+      const x = F.stock[k]; if(x.producto_id !== pid || x.estado !== est0) return;
+      const nid = docId(pid, x.estacion, est1), o = Object.assign({}, x); delete o.id; o.estado = est1; o.actualizado = ts; if(F.stock[nid]) o.cantidad = INC(x.cantidad || 0);
+      b.set(db.collection('stock_facility').doc(nid), o, {merge:true}); b.delete(db.collection('stock_facility').doc(k));
+    });
+    await b.commit();
+    modal(null); toast('Pasó a ' + areaNom(a));
+    setTimeout(() => editarProd(pid, a), 800);
+  } catch(e){ console.error(e); toast(errTxt(e)); }
+  F.busy = false;
+}
+/* ---------- revisar movimientos de un producto (solo lectura) ---------- */
+const AUD_T = {recepcion_compra:'Recepción', anulacion_recepcion:'Anula recepción', consumo_produccion:'Consumo producción', anulacion_consumo:'Anula consumo', baja_produccion:'Baja producción', anulacion_baja:'Anula baja', ajuste_conteo:'Conteo', produccion:'Producción', anulacion_produccion:'Anula producción', baja:'Baja', salida:'Salida', despacho:'Despacho'};
+async function auditar(pid, sec){
+  const r = filaPorId(pid) || {nombre:pid, stock:0};
+  modal('<h3>' + esc(r.nombre) + '</h3><div class="rx-mu">Buscando movimientos…</div>');
+  try {
+    const sn = await db.collection('movimientos_inventario_bodega').where('producto_id', '==', pid).limit(500).get(), L = [];
+    sn.forEach(d => { const x = d.data(); L.push({t:x.fecha && x.fecha.toMillis ? x.fecha.toMillis() : 0, tipo:x.tipo || '', c:Number(x.cantidad) || 0, u:x.unidad || x.unidad_medida || '', ref:x.lote || x.recepcion_id || ''}); });
+    L.sort((a, b) => a.t - b.t); let acc = 0; L.forEach(x => { acc = r3(acc + x.c); x.acc = acc; });
+    const fh = t => t ? new Date(t).toLocaleString('es-EC', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—', dif = r3(r.stock - acc);
+    modal('<h3>' + esc(r.nombre) + '</h3><div class="rx-mu">Stock ahora: <b>' + fmt(r3(r.stock)) + '</b> · suma de movimientos: <b>' + fmt(acc) + '</b>' + (Math.abs(dif) > 0.01 ? ' · <b>sin explicar: ' + fmt(dif) + '</b> (inventario inicial, conteos o movimientos que no se guardaron aquí)' : '') + '</div>' +
+      (L.length ? '<div style="max-height:55vh;overflow:auto">' + L.slice().reverse().map(x => '<div class="fx-er" style="cursor:default"><span>' + fh(x.t) + ' · ' + esc(AUD_T[x.tipo] || x.tipo) + (x.u ? ' · ' + esc(x.u) : '') + '</span><b>' + (x.c > 0 ? '+' : '') + fmt(x.c) + ' <small>→ ' + fmt(x.acc) + '</small></b></div>').join('') + '</div>' : '<div class="rx-mu">Sin movimientos guardados.</div>') +
+      '<button class="rx-b" data-fx="ed-back" data-id="' + esc(pid) + '" data-sec="' + sec + '">‹ Volver a la ficha</button>');
+  } catch(e){ console.error(e); modal(null); toast(errTxt(e)); }
 }
 function provPick(pid, sec){
   const cur = fichaRaw(pid).proveedor || '', l = window.PROV_LISTA || [];
@@ -9416,6 +9465,10 @@ document.addEventListener('click', e => {
     case 'cat-nueva-p': catNueva(id); break;
     case 'prov-set': fichaSet(id, {proveedor:v}); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
     case 'prov-nuevo': provNuevo(id, t.getAttribute('data-sec')); break;
+    case 'audit': auditar(id, t.getAttribute('data-sec')); break;
+    case 'ed-back': editarProd(id, t.getAttribute('data-sec')); break;
+    case 'area-ed': areaPick(id, t.getAttribute('data-sec')); break;
+    case 'area-ok': areaMover(id, t.getAttribute('data-sec')); break;
     case 'cat-prod': F.catEd = false; catProducto(id, t.getAttribute('data-sec')); break;
     case 'ed': editarProd(id, t.getAttribute('data-sec')); break;
     case 'ed-f': { const sec = t.getAttribute('data-sec'), r = conDatos(Object.assign(filasInvTodo(sec).filter(x => x.id === id)[0] || {id:id}, {sec:sec}));
@@ -9671,6 +9724,15 @@ function factor(ing){
   const ib = invBase(invDe(ing.pid)), ru = ub(ing.u); if(!ib || !ru || ib.fam !== ru.fam || !(ib.b > 0)) return null;
   return ru.b / ib.b;
 }
+/* conversión central a la unidad del inventario (la usa también Producción): {q, uni} o {err:true} si no se puede convertir */
+window.FXU = {aInv:(pid, q, u) => {
+  const it = invDe(pid); if(!it) return {q:q};
+  const nm = x => sinAc(x).replace(/\./g, ''), nu = nm(u);
+  if(nu && [it.uni, it.uniS].map(nm).indexOf(nu) >= 0) return {q:q, uni:it.uni};
+  const ib = invBase(it), ru = ub(u);
+  if(ib && ru && ib.fam === ru.fam && ib.b > 0) return {q:Math.round(q * ru.b / ib.b * 10000) / 10000, uni:it.uni};
+  return {q:q, err:true};
+}};
 const cUni = ing => { const it = invDe(ing.pid), f = factor(ing); return (it && it.costo != null && f != null) ? it.costo * f : null; };
 const esMasa = it => { const b = invBase(it); return !!(b && b.fam === 'm'); };
 /* producto que se cuenta en paquetes o fundas enteras (no a granel): entra al inventario en números enteros */
@@ -10266,3 +10328,4 @@ window.pgView = nombre => {
 </script>
 </body>
 </html>
+  
