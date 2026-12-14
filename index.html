@@ -6737,6 +6737,9 @@ const saldoItems = l => (l.items || []).filter(it => it.comprado !== false && es
 const slugProv = n => 'prov_' + String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const PL_U = ['kg', 'libras', 'litros', 'galones', 'unidades', 'fundas', 'sacos', 'cajas'];
 function plSync(){ const E = B.pm && B.pm.ed; if(!E) return; const g = id => { const e = $(id); return e ? e.value : null; }; const n = g('#bg-pn'), t = g('#bg-pt'); if(n != null) E.nombre = n; if(t != null) E.telefono = t; const dd = g('#bg-pd'); if(dd != null) E.destino = dd; const pn = g('#bg-pln'); if(pn != null && E.add) E.add.nombre = pn; const pp = g('#bg-plp'); if(pp != null && E.add) E.add.pres = pp; }
+/* Lo que vende un proveedor es materia prima o compra directa: lo que sale de Producción (procesado, empacado, cocina) no entra */
+const provItems = () => { const prod = {}; ((window.PR && window.PR.PROD_ALL) || []).forEach(x => { prod[x.id] = 1; }); (typeof PRODUCTOS !== 'undefined' ? PRODUCTOS : []).forEach(x => { if(x.categoria === 'procesado' || x.categoria === 'empacado') prod[x.id] = 1; });
+  return (window.ivItems ? window.ivItems() : []).filter(it => !prod[it.id]); };
 function vProvLista(E){
   const l = E.lista || [], A = E.add;
   let h = '<div class="iv-card"><h3>Productos que nos vende</h3><div class="mu">Al recibir de este proveedor, estos son los que aparecen primero.</div>' +
@@ -6749,7 +6752,7 @@ function vProvLista(E){
       [['ambiente', 'Ambiente'], ['refrigerado', 'Refrigerado'], ['congelado', 'Congelado']].map(c => '<button class="ivb ' + (A.cons === c[0] ? 'on' : '') + '" data-bg="pl-c" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
       '<div class="bg-acts"><button class="ivb" data-bg="pl-x">Cancelar</button><button class="ivb okb" data-bg="pl-ok">' + (A.idx != null ? 'Guardar cambios' : 'Agregar') + '</button></div>';
   } else {
-    const q = String(A.q || '').toLowerCase(), ids = l.map(x => x.id), lista = (window.ivItems ? window.ivItems() : []).filter(it => !q || String(it.nombre).toLowerCase().indexOf(q) >= 0).slice(0, 200);
+    const q = String(A.q || '').toLowerCase(), ids = l.map(x => x.id), lista = provItems().filter(it => !q || String(it.nombre).toLowerCase().indexOf(q) >= 0).slice(0, 200);
     h += '<div class="iv-f"><label>Elige los productos que vende (toca para marcar)</label><input class="bg-obs" id="bg-plq" placeholder="Buscar…" autocomplete="off" value="' + esc(A.q || '') + '"></div>' +
       lista.map(it => '<button class="ivb' + (ids.indexOf(it.id) >= 0 ? ' on' : '') + '" style="display:block;width:100%;text-align:left;margin:4px 0" data-bg="pl-b" data-id="' + esc(it.id) + '">' + (ids.indexOf(it.id) >= 0 ? '☑ ' : '☐ ') + esc(it.nombre) + ' <span class="mu">' + esc(it.uCompra || it.uAlmacen || it.unidad || '') + '</span></button>').join('') +
       '<div class="bg-acts"><button class="ivb okb" data-bg="pl-x">Listo · ' + ids.length + ' marcados</button></div>';
@@ -10183,3 +10186,4 @@ setInterval(() => { const n = document.getElementById('nav-pedidos'); if(n && n.
 </script>
 </body>
 </html>
+  
