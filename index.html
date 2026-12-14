@@ -1502,6 +1502,7 @@
   .bg-dqr .ivb.val{display:flex;flex-direction:column;align-items:center;justify-content:center} .bg-dqr .ivb.val b{font-size:30px} .bg-dqr .ivb.val small{font-size:13px;color:#6b6a64}
   .bg-dqr:not(:has(button:nth-child(3))){grid-template-columns:1fr}
   .bg-dacc{margin-top:12px;padding:12px;border-radius:12px;background:#f0faf4;border:2px solid #1d7a4d;font-size:18px}
+  .bg-dmot.bg-col{flex-direction:column;flex-wrap:nowrap} .bg-dmot.bg-col .ivb{width:100%;text-align:left}
   .bg-dmot{display:flex;flex-wrap:wrap;gap:8px}.bg-dmot .ivb{min-height:52px;padding:0 14px}.bg-dmot .ivb.on,.bg-dbt .ivb.on{background:#1f1f1d;color:#fff;border-color:#1f1f1d}
   .bg-dbt{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px} .bg-dbt.uno{grid-template-columns:1fr}.bg-dbt .ivb{min-height:60px;font-size:17px;font-weight:700}
   .bg-pl{display:grid;gap:8px;margin-top:10px;max-height:46vh;overflow:auto}.bg-pl .ivb{min-height:56px;text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -1557,6 +1558,7 @@
   .rx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
   .rx-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #d6d4cb;background:#fff;font-size:15px;cursor:pointer;color:#1f1f1d}
   .rx-chips.sm .rx-chip{min-height:38px;font-size:13.5px;padding:0 11px}
+  .rx-chips.col{flex-direction:column;flex-wrap:nowrap} .rx-chips.col .rx-chip{width:100%;text-align:left;border-radius:14px;min-height:52px}
   .rx-chip.on{background:#eeedfe;border-color:#4285f4;color:#2a5fc4;font-weight:700}
   .rx-chip.auto.on{background:#fff3e0;border-color:#e08a00;color:#8a5200}
   .rx-chip[disabled]{opacity:.75}
@@ -6733,7 +6735,6 @@ const saldoItems = l => (l.items || []).filter(it => it.comprado !== false && es
 
 const slugProv = n => 'prov_' + String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const PL_U = ['kg', 'libras', 'litros', 'galones', 'unidades', 'fundas', 'sacos', 'cajas'];
-const bodegaItems = () => (window.ivItems ? window.ivItems() : []).filter(it => !it.local || (typeof PRODUCTOS !== 'undefined' && PRODUCTOS.some(p => p.id === it.id)));
 function plSync(){ const E = B.pm && B.pm.ed; if(!E) return; const g = id => { const e = $(id); return e ? e.value : null; }; const n = g('#bg-pn'), t = g('#bg-pt'); if(n != null) E.nombre = n; if(t != null) E.telefono = t; const dd = g('#bg-pd'); if(dd != null) E.destino = dd; const pn = g('#bg-pln'); if(pn != null && E.add) E.add.nombre = pn; const pp = g('#bg-plp'); if(pp != null && E.add) E.add.pres = pp; }
 function vProvLista(E){
   const l = E.lista || [], A = E.add;
@@ -6747,10 +6748,10 @@ function vProvLista(E){
       [['ambiente', 'Ambiente'], ['refrigerado', 'Refrigerado'], ['congelado', 'Congelado']].map(c => '<button class="ivb ' + (A.cons === c[0] ? 'on' : '') + '" data-bg="pl-c" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
       '<div class="bg-acts"><button class="ivb" data-bg="pl-x">Cancelar</button><button class="ivb okb" data-bg="pl-ok">' + (A.idx != null ? 'Guardar cambios' : 'Agregar') + '</button></div>';
   } else {
-    const q = String(A.q || '').toLowerCase(), ids = l.map(x => x.id), lista = bodegaItems().filter(it => !q || String(it.nombre).toLowerCase().indexOf(q) >= 0).slice(0, 30);
-    h += '<div class="iv-f"><label>Buscar en los productos de bodega</label><input class="bg-obs" id="bg-plq" placeholder="Buscar…" autocomplete="off" value="' + esc(A.q || '') + '"></div>' +
-      lista.map(it => '<button class="ivb' + (ids.indexOf(it.id) >= 0 ? ' on' : '') + '" style="display:block;width:100%;text-align:left;margin:4px 0" data-bg="pl-b" data-id="' + esc(it.id) + '">' + (ids.indexOf(it.id) >= 0 ? '✓ ' : '') + esc(it.nombre) + ' <span class="mu">' + esc(it.uCompra || it.uAlmacen || it.unidad || '') + '</span></button>').join('') +
-      '<div class="bg-acts"><button class="ivb" data-bg="pl-x">Listo</button></div>';
+    const q = String(A.q || '').toLowerCase(), ids = l.map(x => x.id), lista = (window.ivItems ? window.ivItems() : []).filter(it => !q || String(it.nombre).toLowerCase().indexOf(q) >= 0).slice(0, 200);
+    h += '<div class="iv-f"><label>Elige los productos que vende (toca para marcar)</label><input class="bg-obs" id="bg-plq" placeholder="Buscar…" autocomplete="off" value="' + esc(A.q || '') + '"></div>' +
+      lista.map(it => '<button class="ivb' + (ids.indexOf(it.id) >= 0 ? ' on' : '') + '" style="display:block;width:100%;text-align:left;margin:4px 0" data-bg="pl-b" data-id="' + esc(it.id) + '">' + (ids.indexOf(it.id) >= 0 ? '☑ ' : '☐ ') + esc(it.nombre) + ' <span class="mu">' + esc(it.uCompra || it.uAlmacen || it.unidad || '') + '</span></button>').join('') +
+      '<div class="bg-acts"><button class="ivb okb" data-bg="pl-x">Listo · ' + ids.length + ' marcados</button></div>';
   }
   return h + '</div></div>';
 }
@@ -6819,7 +6820,7 @@ function vRecDetalle(){
   const nRev = pend.filter(it => d.items[it.producto_id].st).length, foto = B.foto[key];
   const saldo = (!l.libre && pend.length && nRev === pend.length) ? saldoTras(l, buildItems(l, d)) : [];
   let h = '<div class="iv-subbar"><button class="ivb" data-bg="cerrar">← Volver</button><div class="iv-st">' + (l.libre ? 'Entrega sin compra previa' : (l.requerimiento ? 'Requerimiento' : (l.pedido_numero ? 'Pedido #' + l.pedido_numero : 'Compra'))) + '</div><span></span></div>';
-  const hProv = '<div class="iv-card">' + (B.provs.length ? '<div class="bg-dmot" style="margin-bottom:8px">' + B.provs.slice(0, 10).map(p => '<button class="ivb ' + (String(d.prov || '').toLowerCase() === String(p.nombre).toLowerCase() ? 'on' : '') + '" data-bg="prov-pick" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + '</button>').join('') + '</div>' : '') + '<div class="bg-tr"><input class="bg-obs" id="bg-prov" list="bg-provs" placeholder="Proveedor" autocomplete="off" value="' + esc(d.prov || '') + '"><datalist id="bg-provs">' + B.provs.map(p => '<option value="' + esc(p.nombre) + '">').join('') + '</datalist><input class="bg-obs" id="bg-doc" placeholder="Factura / guía del proveedor (opcional)" autocomplete="off" value="' + esc(d.doc || '') + '"></div></div>';
+  const hProv = '<div class="iv-card">' + (B.provs.length ? '<div class="bg-dmot bg-col" style="margin-bottom:8px">' + B.provs.map(p => '<button class="ivb ' + (String(d.prov || '').toLowerCase() === String(p.nombre).toLowerCase() ? 'on' : '') + '" data-bg="prov-pick" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + '</button>').join('') + '</div>' : '') + '<div class="bg-tr"><input class="bg-obs" id="bg-prov" list="bg-provs" placeholder="Proveedor" autocomplete="off" value="' + esc(d.prov || '') + '"><datalist id="bg-provs">' + B.provs.map(p => '<option value="' + esc(p.nombre) + '">').join('') + '</datalist><input class="bg-obs" id="bg-doc" placeholder="Factura / guía del proveedor (opcional)" autocomplete="off" value="' + esc(d.doc || '') + '"></div></div>';
   h += '<div class="cf-sh"><b>Productos recibidos</b><span>' + pend.length + ' producto' + (pend.length === 1 ? '' : 's') + '</span></div>';
   h += pend.map(it => cardItem(l, it, d)).join('');
   if(l.libre) h += '<div class="bg-acts"><button class="ivb on bg-addp" data-bg="pick-abrir">＋ Agregar producto</button></div>' + (pend.length ? '' : '<div class="iv-vacio">Agrega los productos que llegaron.</div>');
@@ -7389,7 +7390,7 @@ document.addEventListener('click', e => {
     case 'prov-abrir': cambiarVista('provs'); break;
     case 'prov-lista': B.pm = null; render(); break;
     case 'prov-nuevo': B.pm = {ed:{id:null, nombre:'', telefono:'', productos:'', destino:'', lista:[]}}; render(); window.scrollTo(0, 0); break;
-    case 'pl-add': plSync(); B.pm.ed.add = {tipo:'mp', nombre:'', unidad:'kg', cons:'ambiente', q:''}; render(); break;
+    case 'pl-add': plSync(); B.pm.ed.add = {tipo:'bodega', nombre:'', unidad:'kg', cons:'ambiente', q:''}; render(); break;
     case 'pl-edit': { plSync(); const i = parseInt(t.getAttribute('data-i'), 10), x = B.pm.ed.lista[i]; if(!x) break; B.pm.ed.add = {tipo:'mp', nombre:x.nombre, unidad:x.unidad || 'kg', cons:x.cons || 'ambiente', pres:x.pres || '', q:'', idx:i}; render(); break; }
     case 'pl-x': plSync(); B.pm.ed.add = null; render(); break;
     case 'pl-tipo': plSync(); B.pm.ed.add.tipo = v; render(); break;
@@ -7764,7 +7765,7 @@ function vProveedor(){
   const exacto = todos.some(n => norm(n) === q);
   const sel = R.d ? R.d.proveedor : '';
   return '<div class="rx-card"><h3>¿Quién entrega?</h3><input class="rx-in" id="rx-q" data-focus placeholder="Buscar o escribir proveedor…" autocomplete="off" value="' + esc(R.q) + '">' +
-    '<div class="rx-chips">' + lista.slice(0, q ? 30 : 12).map(n => '<button class="rx-chip ' + (sel === n ? 'on' : '') + '" data-rx="prov-pick" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' +
+    '<div class="rx-chips col">' + lista.slice(0, q ? 40 : 30).map(n => '<button class="rx-chip ' + (sel === n ? 'on' : '') + '" data-rx="prov-pick" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' +
     (q && !exacto ? '<button class="rx-b ac" data-rx="prov-add">＋ Agregar «' + esc(R.q.trim()) + '» como proveedor nuevo</button>' : '') +
     (!todos.length && !q ? '<div class="rx-mu">Todavía no hay proveedores. Escribe el nombre y agrégalo.</div>' : '') + '</div>';
 }
@@ -8913,7 +8914,7 @@ function sugeridaF(r, it){ const max = it && it.max > 0 ? it.max : 0; if(max) re
 const ESTP = [['cocina_produccion', '🍳 Cocina Producción'], ['cuarto_frio', '🧊 Cuarto frío']];   // quién pide el mercado
 function abrirPedido(ids){
   const items = ids.map(id => { const r = filaPorId(id); if(!r) return null; const it = catPor(id);
-    return {id:id, nombre:r.nombre, unidad:r.est ? r.uni : ((it && it.uCompra) || r.uni || ''), cant:sugeridaF(r, it), stock:r.stock, min:r.min, prov:(it && it.prov) || null, merc:catDe(id) === 'mercado'}; }).filter(Boolean);
+    return {id:id, nombre:r.nombre, unidad:r.est ? r.uni : ((it && it.uCompra) || r.uni || ''), cant:sugeridaF(r, it), stock:r.stock, min:r.min, prov:provDeProd(id) || (it && it.prov) || null, merc:catDe(id) === 'mercado'}; }).filter(Boolean);
   if(!items.length){ toast('No hay nada que pedir'); return; }
   let est = ''; try { est = localStorage.getItem('fx_ped_est') || ''; } catch(e){}
   F.ped = {items:items, fecha:hoyMasF(2), dup:false, est:ESTP.some(x => x[0] === est) ? est : ''}; pedidoModal();
@@ -8922,10 +8923,13 @@ function pedidoModal(){
   const E = F.ped; if(!E) return; const pend = pendDe(), dups = E.items.filter(i => pend[i.id]).length;
   const linea = i => '<div class="fx-pl"><div class="fx-pn"><b>' + esc(i.nombre) + '</b><div class="rx-mu">En bodega ' + fmt(i.stock) + (i.min ? ' · mínimo ' + fmt(i.min) : '') + (pend[i.id] ? ' · ya hay un pedido pendiente' : '') + '</div></div>' +
     '<button class="rx-b" data-fx="ped-cant" data-id="' + esc(i.id) + '">' + fmt(i.cant) + ' ' + esc(i.unidad) + '</button><button class="rx-b sm" data-fx="ped-quitar" data-id="' + esc(i.id) + '" aria-label="Quitar">✕</button></div>';
-  const merc = E.items.filter(i => i.merc), prov = E.items.filter(i => !i.merc);
+  const merc = E.items.filter(i => i.merc), prov = E.items.filter(i => !i.merc), sinP = prov.filter(i => !i.prov), porP = {};
+  prov.filter(i => i.prov).forEach(i => { (porP[i.prov] = porP[i.prov] || []).push(i); });
   modal('<h3>Pedido</h3>' +
     (merc.length ? '<div class="fx-pg">🛒 Mercado</div><div class="rx-mu">Va a Lista de compras · Facility. ¿Quién lo pide?</div><div class="rx-chips sm">' + ESTP.map(x => '<button class="rx-chip' + (E.est === x[0] ? ' on' : '') + '" data-fx="ped-est" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + merc.map(linea).join('') : '') +
-    (prov.length ? '<div class="fx-pg">🚚 Proveedor</div><label class="fx-fe">¿Para qué fecha lo necesitas?<input type="date" id="fx-fecha" class="rx-in" value="' + esc(E.fecha) + '" min="' + hoyMasF(0) + '"></label><div class="rx-mu">Va directo a Recepción proveedores, con esa fecha.</div>' + prov.map(linea).join('') : '') +
+    (prov.length ? '<div class="fx-pg">🚚 Proveedores</div><label class="fx-fe">¿Para qué fecha lo necesitas?<input type="date" id="fx-fecha" class="rx-in" value="' + esc(E.fecha) + '" min="' + hoyMasF(0) + '"></label><div class="rx-mu">Un pedido por proveedor. Van directo a Recepción, con esa fecha.</div>' +
+      (sinP.length ? '<div class="fx-pg" style="color:#c0392b">⚠ Sin proveedor: elige uno para poder enviar</div>' + sinP.map(i => linea(i) + '<button class="rx-b sm" data-fx="ped-prov" data-id="' + esc(i.id) + '">Elegir proveedor</button>').join('') : '') +
+      Object.keys(porP).sort().map(n => '<div class="fx-pg">🚚 ' + esc(n) + '</div>' + porP[n].map(linea).join('')).join('') : '') +
     '<button class="rx-b ac big" data-fx="ped-enviar">' + (dups && E.dup ? 'Toca otra vez: ya hay ' + dups + ' pendiente' + (dups > 1 ? 's' : '') : 'Enviar pedido') + '</button>');
 }
 async function limpiarPend(){
@@ -8963,6 +8967,8 @@ async function enviarPedido(){
   if(dups && !E.dup){ E.dup = true; pedidoModal(); setTimeout(() => { if(F.ped){ F.ped.dup = false; } }, 6000); return; }
   const merc = E.items.filter(i => i.merc), prov = E.items.filter(i => !i.merc);
   if(merc.length && !E.est){ toast('Elige quién pide el mercado'); return; }
+  const sinProv = prov.filter(i => !i.prov);
+  if(sinProv.length){ toast('Falta el proveedor de: ' + sinProv.map(i => i.nombre).join(', ')); return; }
   F.busy = true; const quien = respDe() || mail() || 'Inventario';
   try {
     const fich = (window.LCS && window.LCS.fichas) || {};
@@ -8972,12 +8978,15 @@ async function enviarPedido(){
       try { localStorage.setItem('fx_ped_est', E.est); } catch(e){}
     }
     if(prov.length){
-      const items = prov.map(i => ({numero:null, seccion:'MERCADO', producto_id:i.id, producto_nombre:i.nombre, unidad_medida:i.unidad, cantidad_solicitada:i.cant, comprado:true, costo:null, nota:'', precio_sugerido:null, vendedor:i.prov || null}));
-      await db.collection('listas_compra').add({local:'bodega', estado:'pendiente', requerimiento:true, compra_realizada:true, fecha_compra_realizada:SV(), fecha_necesaria:E.fecha, solicitado_por:quien, empresa:EMPRESA, bodega:(typeof BODEGA !== 'undefined' ? BODEGA : null), pedido_id:null, pedido_numero:null,
-        monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Pedido a proveedor (Inventario)', items:items});
+      const porP = {}; prov.forEach(i => { (porP[i.prov] = porP[i.prov] || []).push(i); });
+      await Promise.all(Object.keys(porP).map(n => {
+        const items = porP[n].map(i => ({numero:null, seccion:'MERCADO', producto_id:i.id, producto_nombre:i.nombre, unidad_medida:i.unidad, cantidad_solicitada:i.cant, comprado:true, costo:null, nota:'', precio_sugerido:null, vendedor:n}));
+        return db.collection('listas_compra').add({local:'bodega', estado:'pendiente', requerimiento:true, compra_realizada:true, fecha_compra_realizada:SV(), fecha_necesaria:E.fecha, solicitado_por:quien, empresa:EMPRESA, bodega:(typeof BODEGA !== 'undefined' ? BODEGA : null), pedido_id:null, pedido_numero:null,
+          monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Pedido a proveedor (Inventario)', items:items});
+      }));
     }
     const n = E.items.length; F.sel = {}; F.ped = null; modal(null); render();
-    toast((merc.length ? 'Mercado → Lista de compras · Facility (' + merc.length + ')' : '') + (merc.length && prov.length ? ' · ' : '') + (prov.length ? 'Proveedor → Recepción (' + prov.length + ')' : ''));
+    toast((merc.length ? 'Mercado → Lista de compras · Facility (' + merc.length + ')' : '') + (merc.length && prov.length ? ' · ' : '') + (prov.length ? 'Proveedores → Recepción (' + new Set(prov.map(i => i.prov)).size + ' pedido' + (new Set(prov.map(i => i.prov)).size === 1 ? '' : 's') + ')' : ''));
   } catch(e){ console.error(e); toast(errTxt(e)); }
   F.busy = false;
 }
@@ -8988,6 +8997,8 @@ function guardarDato(pid, campo, val){
   if(campo === 'min' && catPor(pid)) fichaSet(pid, {minimo:val || 0});
   render();
 }
+const provDeProd = pid => fichaRaw(pid).proveedor || ((F.dat[pid] || {}).proveedor) || '';
+function provSet(pid, nom){ if(!fichaSet(pid, {proveedor:nom || ''})) guardarDato(pid, 'proveedor', nom || ''); }
 const fichaRaw = id => { try { return (window.ivFicha && window.ivFicha(id)) || {}; } catch(e){ return {}; } };
 function fichaSet(pid, obj){ if(!catPor(pid)) return false; db.collection('inventario_fichas').doc(pid).set(Object.assign({}, obj, {actualizado:SV(), actualizado_por:mail()}), {merge:true}).catch(er => { console.error(er); toast(errTxt(er)); }); return true; }
 const CONS = [['ambiente', 'Ambiente'], ['refrigerado', '🧊 Refrigerado'], ['congelado', '❄️ Congelado']];
@@ -9000,7 +9011,7 @@ function editarProd(pid, sec){
     '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div><button class="rx-b" data-fx="audit" data-id="' + esc(pid) + '" data-sec="' + sec + '">🔍 Revisar movimientos</button>' + cfgHtml(r, pid, sec) +
     '<div class="fx-g">' + (sec === 'terminado' ? '<div class="fx-er" style="cursor:default"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + '</b></div>' : '<button class="fx-er" data-fx="area-ed" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + ' ›</b></button>') +
     '<button class="fx-er" data-fx="cat-prod" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Categoría</span><b>' + esc(cid ? catNom(cid) : 'Elegir ›') + '</b></button>' +
-    '<button class="fx-er" data-fx="ed-ff" data-v="proveedor" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Proveedor</span><b>' + esc(fichaRaw(pid).proveedor ? fichaRaw(pid).proveedor + ' ›' : 'Agregar ›') + '</b></button>' +
+    '<button class="fx-er" data-fx="ed-ff" data-v="proveedor" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Proveedor</span><b>' + esc(provDeProd(pid) ? provDeProd(pid) + ' ›' : 'Agregar ›') + '</b></button>' +
     b('costo', 'Costo unitario', r.costo != null ? '$' + fmt(r.costo) + ' por ' + (r.uniS || r.uni) : '') + b('min', 'Stock mínimo', r.min ? fmt(r.min) : '') + b('ini', 'Inventario inicial', r.ini != null ? fmt(r.ini) : '') + '</div>' +
     '<details class="fx-mas"><summary>Más datos (conservación, ubicación, compras, visibilidad, movimientos)</summary>' +
     (sec === 'terminado' ? (() => { const rc = (window.PR && window.PR.receta) ? window.PR.receta(pid) : []; if(!rc.length) return '<div class="fx-subh">Para producir más</div><div class="rx-mu">Este producto todavía no tiene receta.</div>';
@@ -9087,8 +9098,14 @@ async function auditar(pid, sec){
       '<button class="rx-b" data-fx="ed-back" data-id="' + esc(pid) + '" data-sec="' + sec + '">‹ Volver a la ficha</button>');
   } catch(e){ console.error(e); modal(null); toast(errTxt(e)); }
 }
+function pedProv(pid){
+  const l = window.PROV_LISTA || [];
+  modal('<h3>Proveedor</h3><div class="rx-mu">¿A quién se le compra? Queda guardado en la ficha.</div><div class="fx-cg">' + l.map(p => '<button class="rx-b" data-fx="ped-prov-ok" data-id="' + esc(pid) + '" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + '</button>').join('') + '</div>' +
+    '<div class="fx-cg fx-ca"><button class="rx-b" data-fx="ped-prov-nuevo" data-id="' + esc(pid) + '">＋ Nuevo proveedor</button><button class="rx-b" data-fx="ped-vol">‹ Volver al pedido</button></div>');
+}
+function pedProvOk(pid, nom){ const i = F.ped && F.ped.items.filter(x => x.id === pid)[0]; if(!i) return; provSet(pid, nom); i.prov = nom; pedidoModal(); }
 function provPick(pid, sec){
-  const cur = fichaRaw(pid).proveedor || '', l = window.PROV_LISTA || [];
+  const cur = provDeProd(pid), l = window.PROV_LISTA || [];
   modal('<h3>Proveedor</h3><div class="rx-mu">¿A quién se le compra?</div>' +
     '<div class="fx-cg">' + l.map(p => '<button class="rx-b ' + (cur === p.nombre ? 'ac' : '') + '" data-fx="prov-set" data-id="' + esc(pid) + '" data-sec="' + sec + '" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + '</button>').join('') + '</div>' +
     '<div class="fx-cg fx-ca"><button class="rx-b" data-fx="prov-nuevo" data-id="' + esc(pid) + '" data-sec="' + sec + '">＋ Nuevo proveedor</button>' + (cur ? '<button class="rx-b" data-fx="prov-set" data-id="' + esc(pid) + '" data-sec="' + sec + '" data-v="">Quitar proveedor</button>' : '') + '</div>');
@@ -9099,7 +9116,7 @@ function provNuevo(pid, sec){
     const id = 'prov_' + nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
     db.collection('proveedores').doc(id).set({nombre:nom, telefono:'', productos:'', creado:SV()}, {merge:true}).catch(e => console.error(e));
   }
-  fichaSet(pid, {proveedor:nom}); setTimeout(() => editarProd(pid, sec), 250);
+  provSet(pid, nom); setTimeout(() => editarProd(pid, sec), 250);
 }
 function fichaBloque(pid, sec){
   const f = fichaRaw(pid), cons = f.conservacion || 'ambiente';
@@ -9186,8 +9203,14 @@ document.addEventListener('click', e => {
     case 'area-t': { const k = F.loc.indexOf(v); if(k >= 0) F.loc.splice(k, 1); else F.loc.push(v); render(); break; }
     case 'cat-nueva': catNueva(null); break;
     case 'cat-nueva-p': catNueva(id); break;
-    case 'prov-set': fichaSet(id, {proveedor:v}); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
+    case 'prov-set': provSet(id, v); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
     case 'prov-nuevo': provNuevo(id, t.getAttribute('data-sec')); break;
+    case 'ped-prov': pedProv(id); break;
+    case 'ped-prov-ok': pedProvOk(id, v); break;
+    case 'ped-prov-nuevo': { const n = prompt('Nombre del proveedor'); if(!n || !n.trim()) break; const nom = n.trim();
+      if(!(window.PROV_LISTA || []).some(p => String(p.nombre).toLowerCase() === nom.toLowerCase())) db.collection('proveedores').doc('prov_' + nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')).set({nombre:nom, telefono:'', productos:'', creado:SV()}, {merge:true}).catch(e => console.error(e));
+      pedProvOk(id, nom); break; }
+    case 'ped-vol': pedidoModal(); break;
     case 'audit': auditar(id, t.getAttribute('data-sec')); break;
     case 'ed-back': editarProd(id, t.getAttribute('data-sec')); break;
     case 'area-ed': areaPick(id, t.getAttribute('data-sec')); break;
