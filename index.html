@@ -6996,7 +6996,7 @@ function refrescar(){
    recepciones_n cuenta las entregas y recepciones_bodega/rec_{compraId}_{n} guarda cada una (id único = no se duplica).
    La foto del recibo vive en recepcion_fotos/{recId}. SIN PRECIOS: Contabilidad los consulta en la compra. */
 const MOTIVOS_REC = ['Dañado', 'Mal estado', 'Vencido', 'Faltó cantidad', 'Peso distinto', 'Otro'];
-const UNI_ENTERA = u => /unid|uds|und|funda|paquete|caja|cubeta|saco|botella|lata|porci|orden|pieza|gaveta|bandeja|atado|docena|rollo|quintal/i.test(String(u || ''));
+const UNI_ENTERA = u => /unid|uds|und|funda|paquete|caja|cubeta|balde|saco|botella|lata|porci|orden|pieza|gaveta|bandeja|atado|docena|rollo|quintal/i.test(String(u || ''));
 const libreObj = () => ({id:'libre', libre:true, local:'', items:(B.libre && B.libre.items) || []});
 const lAct = () => B.abierta === 'libre' ? (B.libre ? libreObj() : null) : (compras().filter(x => x.id === B.abierta)[0] || null);
 const acumDe = (l, pid) => ((l.recibido_acum || {})[pid]) || 0;
@@ -7897,7 +7897,7 @@ const LSs = (k, v) => { try { localStorage.setItem('rx_' + k, JSON.stringify(v))
 const ms = ts => ts && ts.toMillis ? ts.toMillis() : (ts && ts.seconds ? ts.seconds * 1000 : (typeof ts === 'number' ? ts : 0));
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const slug = s => norm(s).replace(/ /g, '_').slice(0, 40) || 'x';
-const UNI_ENTERA = u => /unid|uds|und|funda|paquete|caja|cubeta|saco|botella|lata|porci|orden|pieza|gaveta|bandeja|atado|docena|rollo|quintal/i.test(String(u || ''));
+const UNI_ENTERA = u => /unid|uds|und|funda|paquete|caja|cubeta|balde|saco|botella|lata|porci|orden|pieza|gaveta|bandeja|atado|docena|rollo|quintal/i.test(String(u || ''));
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fechaDia = t => { const m = ms(t); if(!m) return 'Guardando…'; const d = new Date(m); const w = DIAS[d.getDay()]; return w.charAt(0).toUpperCase() + w.slice(1) + ' ' + d.getDate() + ' ' + MESES[d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -8977,7 +8977,7 @@ const pillDe = id => { const k = F.cats.findIndex(c => c.id === id); return PILL
 const conDatosS = sec => r => conDatos(Object.assign(r, {sec:sec}));
 const fichaU = id => { try { return (window.PR && PR.ficha(id)) || {}; } catch(e){ return {}; } };
 /* Presentación estructurada: tipo + cantidad + unidad del contenido. El texto se arma solo, nadie lo escribe. */
-const PRES_T = [['unidad','unidades'],['paquete','paquetes'],['caja','cajas'],['botella','botellas'],['saco','sacos'],['funda','fundas'],['cubeta','cubetas'],['porción','porciones'],['bandeja','bandejas'],['rollo','rollos'],['bidón','bidones']];
+const PRES_T = [['unidad','unidades'],['paquete','paquetes'],['caja','cajas'],['botella','botellas'],['saco','sacos'],['funda','fundas'],['cubeta','cubetas'],['balde','baldes'],['porción','porciones'],['bandeja','bandejas'],['rollo','rollos'],['bidón','bidones']];
 const CONT_U = ['unidades','g','kg','lb','ml','L','galón'], DEC_U = ['g','kg','lb','ml','L','galón'];
 const presPl = t => (PRES_T.filter(x => x[0] === t)[0] || [0, ''])[1];
 const conDatos = r => { const d = F.dat[r.id] || {}, fu = fichaU(r.id), fp = fu.presentacion != null && String(fu.presentacion).trim() !== '';
