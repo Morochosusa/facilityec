@@ -9310,6 +9310,20 @@ function catNueva(pid){
   const asig = Object.assign({}, F.asig); if(pid) asig[pid] = id;
   guardarCats(F.cats.concat([{id:id, nombre:n.trim()}]), asig); if(pid) modal(null); else F.cat = id;
 }
+function provPick(pid, sec){
+  const cur = fichaRaw(pid).proveedor || '', l = window.PROV_LISTA || [];
+  modal('<h3>Proveedor</h3><div class="rx-mu">¿A quién se le compra?</div>' +
+    '<div class="fx-cg">' + l.map(p => '<button class="rx-b ' + (cur === p.nombre ? 'ac' : '') + '" data-fx="prov-set" data-id="' + esc(pid) + '" data-sec="' + sec + '" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + '</button>').join('') + '</div>' +
+    '<div class="fx-cg fx-ca"><button class="rx-b" data-fx="prov-nuevo" data-id="' + esc(pid) + '" data-sec="' + sec + '">＋ Nuevo proveedor</button>' + (cur ? '<button class="rx-b" data-fx="prov-set" data-id="' + esc(pid) + '" data-sec="' + sec + '" data-v="">Quitar proveedor</button>' : '') + '</div>');
+}
+function provNuevo(pid, sec){
+  const n = prompt('Nombre del proveedor'); if(!n || !n.trim()) return; const nom = n.trim();
+  if(!(window.PROV_LISTA || []).some(p => String(p.nombre).toLowerCase() === nom.toLowerCase())){
+    const id = 'prov_' + nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    db.collection('proveedores').doc(id).set({nombre:nom, telefono:'', productos:'', creado:SV()}, {merge:true}).catch(e => console.error(e));
+  }
+  fichaSet(pid, {proveedor:nom}); setTimeout(() => editarProd(pid, sec), 250);
+}
 function fichaBloque(pid, sec){
   const f = fichaRaw(pid), cons = f.conservacion || 'ambiente';
   const b = (k, t, v) => '<button class="fx-er" data-fx="ed-ff" data-v="' + k + '" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>' + t + '</span><b>' + esc(v === '' || v == null || v === 0 ? 'Agregar ›' : v + ' ›') + '</b></button>';
@@ -9364,8 +9378,9 @@ document.addEventListener('click', e => {
   switch(a){
     case 'ed-cons': fichaSet(id, {conservacion:v}); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
     case 'ed-ff': { const sec = t.getAttribute('data-sec'), f = fichaRaw(id);
-      if(v === 'maximo'){ modal(null); num('Stock máximo', (filaPorId(id) || {}).uni || '', f.maximo || '', x => { if(x == null) return; fichaSet(id, {maximo:r3(x)}); setTimeout(() => editarProd(id, sec), 250); }); }
-      else { const n = prompt({zona:'Zona (ej: Bodega, Cuarto frío)', estante:'Estante (ej: Estante B)', nivel:'Nivel (ej: Nivel 2)', proveedor:'Proveedor principal'}[v], f[v] || ''); if(n != null){ const o = {}; o[v] = n.trim(); fichaSet(id, o); setTimeout(() => editarProd(id, sec), 250); } }
+      if(v === 'proveedor'){ provPick(id, sec); }
+      else if(v === 'maximo'){ modal(null); num('Stock máximo', (filaPorId(id) || {}).uni || '', f.maximo || '', x => { if(x == null) return; fichaSet(id, {maximo:r3(x)}); setTimeout(() => editarProd(id, sec), 250); }); }
+      else { const n = prompt({zona:'Zona (ej: Bodega, Cuarto frío)', estante:'Estante (ej: Estante B)', nivel:'Nivel (ej: Nivel 2)'}[v], f[v] || ''); if(n != null){ const o = {}; o[v] = n.trim(); fichaSet(id, o); setTimeout(() => editarProd(id, sec), 250); } }
       break; }
     case 'kp': if(v === 'total'){ F.rap = ''; F.loc = []; F.cat = 'todas'; F.q = ''; render(); } else if(v === 'pedir' || v === 'producir'){ F.rap = F.rap === v ? '' : v; render(); } else detalleTile(v); break;
     case 'rap-x': F.rap = ''; render(); break;
@@ -9392,6 +9407,8 @@ document.addEventListener('click', e => {
     case 'area-t': { const k = F.loc.indexOf(v); if(k >= 0) F.loc.splice(k, 1); else F.loc.push(v); render(); break; }
     case 'cat-nueva': catNueva(null); break;
     case 'cat-nueva-p': catNueva(id); break;
+    case 'prov-set': fichaSet(id, {proveedor:v}); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
+    case 'prov-nuevo': provNuevo(id, t.getAttribute('data-sec')); break;
     case 'cat-prod': F.catEd = false; catProducto(id, t.getAttribute('data-sec')); break;
     case 'ed': editarProd(id, t.getAttribute('data-sec')); break;
     case 'ed-f': { const sec = t.getAttribute('data-sec'), r = conDatos(Object.assign(filasInvTodo(sec).filter(x => x.id === id)[0] || {id:id}, {sec:sec}));
