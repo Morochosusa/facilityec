@@ -6736,7 +6736,7 @@ const saldoItems = l => (l.items || []).filter(it => it.comprado !== false && es
 
 const slugProv = n => 'prov_' + String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const PL_U = ['kg', 'libras', 'litros', 'galones', 'unidades', 'fundas', 'sacos', 'cajas'];
-function plSync(){ const E = B.pm && B.pm.ed; if(!E) return; const g = id => { const e = $(id); return e ? e.value : null; }; const n = g('#bg-pn'), t = g('#bg-pt'); if(n != null) E.nombre = n; if(t != null) E.telefono = t; const dd = g('#bg-pd'); if(dd != null) E.destino = dd; const pn = g('#bg-pln'); if(pn != null && E.add) E.add.nombre = pn; const pp = g('#bg-plp'); if(pp != null && E.add) E.add.pres = pp; }
+function plSync(){ const E = B.pm && B.pm.ed; if(!E) return; const g = id => { const e = $(id); return e ? e.value : null; }; const n = g('#bg-pn'), t = g('#bg-pt'); if(n != null) E.nombre = n; if(t != null) E.telefono = t; const pn = g('#bg-pln'); if(pn != null && E.add) E.add.nombre = pn; const pp = g('#bg-plp'); if(pp != null && E.add) E.add.pres = pp; }
 /* Lo que vende un proveedor es materia prima o compra directa: lo que sale de Producción (procesado, empacado, cocina) no entra */
 const provItems = () => { const prod = {}; ((window.PR && window.PR.PROD_ALL) || []).forEach(x => { prod[x.id] = 1; }); (typeof PRODUCTOS !== 'undefined' ? PRODUCTOS : []).forEach(x => { if(x.categoria === 'procesado' || x.categoria === 'empacado') prod[x.id] = 1; });
   return (window.ivItems ? window.ivItems() : []).filter(it => !prod[it.id]); };
@@ -6765,12 +6765,11 @@ function vProvs(){
     return '<div class="iv-subbar"><button class="ivb" data-bg="prov-lista">← Volver</button><div class="iv-st">' + (E.id ? 'Editar proveedor' : 'Nuevo proveedor') + '</div><span></span></div>' +
       '<div class="iv-card"><div class="iv-f"><label>Nombre del proveedor</label><input class="bg-obs" id="bg-pn" placeholder="Ej: Avícola Don Pepe" autocomplete="off" value="' + esc(E.nombre) + '"></div>' +
       '<div class="iv-f"><label>Teléfono / WhatsApp (opcional)</label><input class="bg-obs" id="bg-pt" inputmode="tel" autocomplete="off" value="' + esc(E.telefono) + '"></div>' +
-      '<div class="iv-f"><label>¿Para quién es este proveedor?</label><select class="bg-obs" id="bg-pd"><option value="">Elegir…</option><option value="facility"' + (E.destino === 'facility' ? ' selected' : '') + '>Facility</option><option value="local"' + (E.destino === 'local' ? ' selected' : '') + '>Local</option></select></div>' +
       '</div>' + vProvLista(E) +
       '<div class="iv-pie"><button class="ivb okb big" data-bg="prov-guardar">Guardar proveedor</button></div>';
   }
   return '<div class="iv-card"><h3>Proveedores</h3><div class="mu">Cada proveedor con los productos que nos vende. Al recibir se eligen con un toque.</div><div class="bg-acts"><button class="ivb on big" data-bg="prov-nuevo">＋ Agregar proveedor</button></div></div>' +
-    (B.provs.length ? '<div class="iv-card"><div class="iv-f"><input class="bg-obs" id="bg-pq" placeholder="🔍 Buscar proveedor o producto…" autocomplete="off" value="' + esc(B.pq || '') + '"></div>' + B.provs.map((p, i) => ({p:p, i:i})).filter(x => { const q = String(B.pq || '').toLowerCase().trim(); return !q || (String(x.p.nombre || '') + ' ' + String(x.p.productos || '') + ' ' + (x.p.lista || []).map(l => l.nombre).join(' ')).toLowerCase().indexOf(q) >= 0; }).map(x => { const p = x.p, i = x.i; return '<div class="bg-line"><div><b>' + (i + 1) + '. ' + esc(p.nombre) + '</b><div class="mu">' + esc([p.destino === 'facility' ? 'Facility' : p.destino === 'local' ? 'Local' : 'Sin definir', p.telefono, (p.lista || []).length ? (p.lista.length + ' producto' + (p.lista.length === 1 ? '' : 's')) : p.productos].filter(Boolean).join(' · ') || 'Sin teléfono ni productos') + '</div></div><div><button class="ivb" data-bg="prov-ed" data-id="' + esc(p.id) + '">✎ Editar</button> <button class="ivb" data-bg="prov-del" data-id="' + esc(p.id) + '">🗑</button></div></div>'; }).join('') + '</div>' : '<div class="iv-vacio">Todavía no hay proveedores.</div>');
+    (B.provs.length ? '<div class="iv-card"><div class="iv-f"><input class="bg-obs" id="bg-pq" placeholder="🔍 Buscar proveedor o producto…" autocomplete="off" value="' + esc(B.pq || '') + '"></div>' + B.provs.map((p, i) => ({p:p, i:i})).filter(x => { const q = String(B.pq || '').toLowerCase().trim(); return !q || (String(x.p.nombre || '') + ' ' + String(x.p.productos || '') + ' ' + (x.p.lista || []).map(l => l.nombre).join(' ')).toLowerCase().indexOf(q) >= 0; }).map(x => { const p = x.p, i = x.i; return '<div class="bg-line"><div><b>' + (i + 1) + '. ' + esc(p.nombre) + '</b><div class="mu">' + esc([p.telefono, (p.lista || []).length ? (p.lista.length + ' producto' + (p.lista.length === 1 ? '' : 's')) : p.productos].filter(Boolean).join(' · ') || 'Sin teléfono ni productos') + '</div></div><div><button class="ivb" data-bg="prov-ed" data-id="' + esc(p.id) + '">✎ Editar</button> <button class="ivb" data-bg="prov-del" data-id="' + esc(p.id) + '">🗑</button></div></div>'; }).join('') + '</div>' : '<div class="iv-vacio">Todavía no hay proveedores.</div>');
 }
 function vRecepcion(){
   if(B.abierta) return vRecDetalle();
@@ -6993,7 +6992,7 @@ async function confirmarRecepcion(){
     toast(String(e && e.message) === 'DUP' ? 'Esta entrega ya fue registrada. No se ingresó de nuevo.' : errTxt(e));
     return;
   }
-  if(prov && !B.provs.some(p => String(p.nombre).toLowerCase() === prov.toLowerCase())){ db.collection('proveedores').doc(slugProv(prov)).set({nombre:prov, telefono:'', productos:'', creado:SV()}, {merge:true}).catch(e => console.error(e)); }
+  if(window.provAprender) window.provAprender(prov, B.provs, items, 'entra');
   const copia = JSON.parse(JSON.stringify(d)), key = l.id, libre = l.libre ? JSON.parse(JSON.stringify(B.libre)) : null;
   delete B.draft[key]; LSs('draft', B.draft); delete B.foto[key]; if(l.libre){ B.libre = null; LSs('libre', null); }
   B.abierta = null; B.busy = false;
@@ -7412,7 +7411,7 @@ document.addEventListener('click', e => {
     case 'prov-ed': { const p = B.provs.filter(x => x.id === id)[0]; if(p){ B.pm = {ed:{id:p.id, nombre:p.nombre || '', telefono:p.telefono || '', productos:p.productos || '', destino:p.destino || '', lista:(p.lista || []).map(x => Object.assign({}, x))}}; render(); window.scrollTo(0, 0); } break; }
     case 'prov-del': { const p = B.provs.filter(x => x.id === id)[0]; if(!p) break; db.collection('proveedores').doc(id).delete().then(() => snack('<b>Proveedor borrado</b><br>' + esc(p.nombre), () => db.collection('proveedores').doc(id).set({nombre:p.nombre, destino:p.destino || '', telefono:p.telefono || '', productos:p.productos || '', lista:p.lista || []}))).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
     case 'prov-guardar': { const n = ($('#bg-pn') || {}).value, t0 = ($('#bg-pt') || {}).value, pp = ($('#bg-pp') || {}).value; const nombre = String(n || '').trim(); if(!nombre){ toast('Escribe el nombre del proveedor'); break; }
-      const ed = B.pm && B.pm.ed, did = (ed && ed.id) || slugProv(nombre); plSync(); const lst = (ed && ed.lista) || []; const dest = ((ed && ed.destino) || ($('#bg-pd') || {}).value || ''); if(!dest){ toast('Elige si es para Facility o Local'); break; } db.collection('proveedores').doc(did).set(Object.assign(B.provs.some(x => x.id === did && x.creado) ? {} : {creado:SV()}, {nombre:nombre, destino:dest, telefono:String(t0 || '').trim(), productos:lst.map(x => x.nombre).join(', '), lista:lst, actualizado:SV()}), {merge:true}).then(() => { B.pm = null; render(); toast('Proveedor guardado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
+      const ed = B.pm && B.pm.ed, did = (ed && ed.id) || slugProv(nombre); plSync(); const lst = (ed && ed.lista) || []; const dest = 'facility'; db.collection('proveedores').doc(did).set(Object.assign(B.provs.some(x => x.id === did && x.creado) ? {} : {creado:SV()}, {nombre:nombre, destino:dest, telefono:String(t0 || '').trim(), productos:lst.map(x => x.nombre).join(', '), lista:lst, actualizado:SV()}), {merge:true}).then(() => { B.pm = null; render(); toast('Proveedor guardado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
     case 'prov-pick': { const l = lAct(); if(l){ draftDe(l).prov = v; LSs('draft', B.draft); render(); } break; }
     case 'mp-del-lista': { if(!window.MODO_PRUEBA) break; if(t.getAttribute('data-ok') !== '1'){ t.setAttribute('data-ok', '1'); t.textContent = 'Toca otra vez para borrar'; setTimeout(() => { if(t.isConnected){ t.removeAttribute('data-ok'); t.textContent = '🗑 Borrar este pedido (prueba)'; } }, 4000); break; }
       db.collection('listas_compra').doc(id).delete().then(() => { delete B.draft[id]; LSs('draft', B.draft); toast('Pedido de prueba borrado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
@@ -7997,6 +7996,17 @@ function aInv(t, recId, it, d, ts, dest){
     inventario:it.inventario === 'inventario_materia_prima' ? 'materia_prima' : 'terminado', cantidad:it.aceptado, recepcion_id:recId, proveedor:d.proveedor, documento:d.documento || '', lote_proveedor:it.lote_proveedor, vence:it.vence, peso_kg:it.peso_kg, temperatura_c:it.temperatura_c, nota_item:it.nota_item || '',
     empresa:EMPRESA, bodega:BODEGA, fecha:ts, nota:'Recepción de ' + d.proveedor + (it.lote_proveedor ? ' · Lote ' + it.lote_proveedor : '') + (it.vence ? ' · Vence ' + it.vence : '')});
 }
+/* Lo que se recibe de un proveedor queda en su lista de productos (módulo Proveedores) */
+window.provAprender = function(nombre, provs, items, qk){
+  const n = String(nombre || '').trim(); if(!n) return;
+  const pv = provs.filter(p => norm(p.nombre) === norm(n))[0], did = pv ? pv.id : 'prov_' + slug(n), l = ((pv && pv.lista) || []).slice();
+  let nuevo = false;
+  items.forEach(i => { const id = i.producto_id, nm = i.nombre || i.producto_nombre; if(!id || !nm || !(i[qk] > 0) || l.some(x => x.id === id)) return;
+    l.push({id:id, nombre:nm, unidad:i.unidad_original || i.unidad || '', tipo:(i.destino === 'procesamiento' ? 'mp' : 'bodega')}); nuevo = true; });
+  if(!nuevo) return;
+  const o = {lista:l, productos:l.map(x => x.nombre).join(', '), destino:'facility'}; if(!pv) { o.nombre = n; o.telefono = ''; o.creado = SV(); }
+  db.collection('proveedores').doc(did).set(o, {merge:true}).catch(e => console.error(e));
+};
 async function confirmar(){
   if(R.busy || !R.d) return; if(!validar()) return;
   clearTimeout(gt);
@@ -8020,8 +8030,7 @@ async function confirmar(){
     R.busy = false; if(String(e && e.message) !== 'DUP') console.error(e);
     toast(String(e && e.message) === 'DUP' ? 'Esta recepción ya fue confirmada. No se ingresó de nuevo.' : errTxt(e)); return;
   }
-  const prov = String(d.proveedor).trim();
-  if(prov && !R.provs.some(p => norm(p.nombre) === norm(prov))) db.collection('proveedores').doc('prov_' + slug(prov)).set({nombre:prov, telefono:'', productos:'', creado:SV()}, {merge:true}).catch(e => console.error(e));
+  window.provAprender(d.proveedor, R.provs, items, 'aceptado');
   R.busy = false; R.d = null; R.id = null; R.tab = 'hist'; LSs('resp', R.resp);
   render(); window.scrollTo(0, 0);
   toast('✓ Recepción confirmada' + (hayDif ? ' · con diferencias' : '') + (sinVinc ? ' · hay productos por vincular' : ''));
@@ -10186,4 +10195,3 @@ setInterval(() => { const n = document.getElementById('nav-pedidos'); if(n && n.
 </script>
 </body>
 </html>
-  
