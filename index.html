@@ -5937,6 +5937,7 @@ function cfgLeer(){
   const n = g('#cfg-nombre'), u = g('#cfg-unidad'), o = g('#cfg-nota');
   if(n != null) L.cfg.ed.nombre = n; if(u != null) L.cfg.ed.unidad = u; if(o != null) L.cfg.ed.nota = o; const pv = g('#cfg-prov'); if(pv != null) L.cfg.ed.prov = pv;
 }
+const provOrden = (a, b) => { const t = x => x.creado ? (x.creado.toMillis ? x.creado.toMillis() : Date.now()) : 0; return t(a) - t(b) || String(a.nombre || '').localeCompare(String(b.nombre || '')); };
 const provOpts = sel => { const l = (window.PROV_LISTA || []).filter(x => x.destino !== 'local'); if(sel && !l.some(x => x.nombre === sel)) l.push({nombre:sel}); return l.map(x => '<option value="' + esc(x.nombre) + '"' + (x.nombre === sel ? ' selected' : '') + '>' + esc(x.nombre) + '</option>').join(''); };
 function cfgRender(){
   let s = $('#lc-review'); if(!s){ s = document.createElement('div'); s.id = 'lc-review'; document.body.appendChild(s); }
@@ -6766,7 +6767,7 @@ function vProvs(){
       '<div class="iv-pie"><button class="ivb okb big" data-bg="prov-guardar">Guardar proveedor</button></div>';
   }
   return '<div class="iv-card"><h3>Proveedores</h3><div class="mu">Cada proveedor con los productos que nos vende. Al recibir se eligen con un toque.</div><div class="bg-acts"><button class="ivb on big" data-bg="prov-nuevo">＋ Agregar proveedor</button></div></div>' +
-    (B.provs.length ? '<div class="iv-card">' + B.provs.map(p => '<div class="bg-line"><div><b>' + esc(p.nombre) + '</b><div class="mu">' + esc([p.destino === 'facility' ? 'Facility' : p.destino === 'local' ? 'Local' : 'Sin definir', p.telefono, (p.lista || []).length ? (p.lista.length + ' producto' + (p.lista.length === 1 ? '' : 's')) : p.productos].filter(Boolean).join(' · ') || 'Sin teléfono ni productos') + '</div></div><div><button class="ivb" data-bg="prov-ed" data-id="' + esc(p.id) + '">✎ Editar</button> <button class="ivb" data-bg="prov-del" data-id="' + esc(p.id) + '">🗑</button></div></div>').join('') + '</div>' : '<div class="iv-vacio">Todavía no hay proveedores.</div>');
+    (B.provs.length ? '<div class="iv-card">' + B.provs.map((p, i) => '<div class="bg-line"><div><b>' + (i + 1) + '. ' + esc(p.nombre) + '</b><div class="mu">' + esc([p.destino === 'facility' ? 'Facility' : p.destino === 'local' ? 'Local' : 'Sin definir', p.telefono, (p.lista || []).length ? (p.lista.length + ' producto' + (p.lista.length === 1 ? '' : 's')) : p.productos].filter(Boolean).join(' · ') || 'Sin teléfono ni productos') + '</div></div><div><button class="ivb" data-bg="prov-ed" data-id="' + esc(p.id) + '">✎ Editar</button> <button class="ivb" data-bg="prov-del" data-id="' + esc(p.id) + '">🗑</button></div></div>').join('') + '</div>' : '<div class="iv-vacio">Todavía no hay proveedores.</div>');
 }
 function vRecepcion(){
   if(B.abierta) return vRecDetalle();
@@ -6820,7 +6821,7 @@ function vRecDetalle(){
   const nRev = pend.filter(it => d.items[it.producto_id].st).length, foto = B.foto[key];
   const saldo = (!l.libre && pend.length && nRev === pend.length) ? saldoTras(l, buildItems(l, d)) : [];
   let h = '<div class="iv-subbar"><button class="ivb" data-bg="cerrar">← Volver</button><div class="iv-st">' + (l.libre ? 'Entrega sin compra previa' : (l.requerimiento ? 'Requerimiento' : (l.pedido_numero ? 'Pedido #' + l.pedido_numero : 'Compra'))) + '</div><span></span></div>';
-  const hProv = '<div class="iv-card">' + (B.provs.length ? '<div class="bg-dmot bg-col" style="margin-bottom:8px">' + B.provs.map(p => '<button class="ivb ' + (String(d.prov || '').toLowerCase() === String(p.nombre).toLowerCase() ? 'on' : '') + '" data-bg="prov-pick" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + '</button>').join('') + '</div>' : '') + '<div class="bg-tr"><input class="bg-obs" id="bg-prov" list="bg-provs" placeholder="Proveedor" autocomplete="off" value="' + esc(d.prov || '') + '"><datalist id="bg-provs">' + B.provs.map(p => '<option value="' + esc(p.nombre) + '">').join('') + '</datalist><input class="bg-obs" id="bg-doc" placeholder="Factura / guía del proveedor (opcional)" autocomplete="off" value="' + esc(d.doc || '') + '"></div></div>';
+  const hProv = '<div class="iv-card">' + (B.provs.length ? '<div class="bg-dmot bg-col" style="margin-bottom:8px">' + B.provs.map((p, i) => '<button class="ivb ' + (String(d.prov || '').toLowerCase() === String(p.nombre).toLowerCase() ? 'on' : '') + '" data-bg="prov-pick" data-v="' + esc(p.nombre) + '">' + (i + 1) + '. ' + esc(p.nombre) + '</button>').join('') + '</div>' : '') + '<div class="bg-tr"><input class="bg-obs" id="bg-prov" list="bg-provs" placeholder="Proveedor" autocomplete="off" value="' + esc(d.prov || '') + '"><datalist id="bg-provs">' + B.provs.map(p => '<option value="' + esc(p.nombre) + '">').join('') + '</datalist><input class="bg-obs" id="bg-doc" placeholder="Factura / guía del proveedor (opcional)" autocomplete="off" value="' + esc(d.doc || '') + '"></div></div>';
   h += '<div class="cf-sh"><b>Productos recibidos</b><span>' + pend.length + ' producto' + (pend.length === 1 ? '' : 's') + '</span></div>';
   h += pend.map(it => cardItem(l, it, d)).join('');
   if(l.libre) h += '<div class="bg-acts"><button class="ivb on bg-addp" data-bg="pick-abrir">＋ Agregar producto</button></div>' + (pend.length ? '' : '<div class="iv-vacio">Agrega los productos que llegaron.</div>');
@@ -7408,7 +7409,7 @@ document.addEventListener('click', e => {
     case 'prov-ed': { const p = B.provs.filter(x => x.id === id)[0]; if(p){ B.pm = {ed:{id:p.id, nombre:p.nombre || '', telefono:p.telefono || '', productos:p.productos || '', destino:p.destino || '', lista:(p.lista || []).map(x => Object.assign({}, x))}}; render(); window.scrollTo(0, 0); } break; }
     case 'prov-del': { const p = B.provs.filter(x => x.id === id)[0]; if(!p) break; db.collection('proveedores').doc(id).delete().then(() => snack('<b>Proveedor borrado</b><br>' + esc(p.nombre), () => db.collection('proveedores').doc(id).set({nombre:p.nombre, destino:p.destino || '', telefono:p.telefono || '', productos:p.productos || '', lista:p.lista || []}))).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
     case 'prov-guardar': { const n = ($('#bg-pn') || {}).value, t0 = ($('#bg-pt') || {}).value, pp = ($('#bg-pp') || {}).value; const nombre = String(n || '').trim(); if(!nombre){ toast('Escribe el nombre del proveedor'); break; }
-      const ed = B.pm && B.pm.ed, did = (ed && ed.id) || slugProv(nombre); plSync(); const lst = (ed && ed.lista) || []; const dest = ((ed && ed.destino) || ($('#bg-pd') || {}).value || ''); if(!dest){ toast('Elige si es para Facility o Local'); break; } db.collection('proveedores').doc(did).set({nombre:nombre, destino:dest, telefono:String(t0 || '').trim(), productos:lst.map(x => x.nombre).join(', '), lista:lst, actualizado:SV()}, {merge:true}).then(() => { B.pm = null; render(); toast('Proveedor guardado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
+      const ed = B.pm && B.pm.ed, did = (ed && ed.id) || slugProv(nombre); plSync(); const lst = (ed && ed.lista) || []; const dest = ((ed && ed.destino) || ($('#bg-pd') || {}).value || ''); if(!dest){ toast('Elige si es para Facility o Local'); break; } db.collection('proveedores').doc(did).set(Object.assign(B.provs.some(x => x.id === did && x.creado) ? {} : {creado:SV()}, {nombre:nombre, destino:dest, telefono:String(t0 || '').trim(), productos:lst.map(x => x.nombre).join(', '), lista:lst, actualizado:SV()}), {merge:true}).then(() => { B.pm = null; render(); toast('Proveedor guardado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
     case 'prov-pick': { const l = lAct(); if(l){ draftDe(l).prov = v; LSs('draft', B.draft); render(); } break; }
     case 'mp-del-lista': { if(!window.MODO_PRUEBA) break; if(t.getAttribute('data-ok') !== '1'){ t.setAttribute('data-ok', '1'); t.textContent = 'Toca otra vez para borrar'; setTimeout(() => { if(t.isConnected){ t.removeAttribute('data-ok'); t.textContent = '🗑 Borrar este pedido (prueba)'; } }, 4000); break; }
       db.collection('listas_compra').doc(id).delete().then(() => { delete B.draft[id]; LSs('draft', B.draft); toast('Pedido de prueba borrado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
@@ -7476,7 +7477,7 @@ document.addEventListener('input', e => {
 function escuchar(){
   db.collection('inventario_materia_prima').onSnapshot(snap => { B.mp = []; snap.forEach(d => B.mp.push(Object.assign({id:d.id}, d.data()))); B.mp.sort((a, b) => (a.producto_nombre || '').localeCompare(b.producto_nombre || '')); refrescar(); }, e => console.error(e));
   db.collection('recepciones_bodega').orderBy('fecha', 'desc').limit(60).onSnapshot(snap => { B.recs = []; snap.forEach(d => B.recs.push(Object.assign({id:d.id}, d.data({serverTimestamps:'estimate'})))); refrescar(); }, e => console.error(e));
-  db.collection('proveedores').onSnapshot(snap => { B.provs = []; snap.forEach(d => B.provs.push(Object.assign({id:d.id}, d.data()))); B.provs.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '')); refrescar(); }, e => console.error(e));
+  db.collection('proveedores').onSnapshot(snap => { B.provs = []; snap.forEach(d => B.provs.push(Object.assign({id:d.id}, d.data()))); B.provs.sort(provOrden); refrescar(); }, e => console.error(e));
   db.collection('rendimientos_mp').onSnapshot(snap => { B.rend = {}; snap.forEach(d => { B.rend[d.id] = d.data(); }); refrescar(); }, e => console.error(e));
   db.collection('bajas_bodega').orderBy('fecha', 'desc').limit(20).onSnapshot(snap => { B.bajas = []; snap.forEach(d => B.bajas.push(Object.assign({id:d.id}, d.data({serverTimestamps:'estimate'})))); refrescar(); }, e => console.error(e));
 }
@@ -7657,7 +7658,7 @@ function escuchar(){
     R.nw = {}; snap.forEach(d => { const x = d.data({serverTimestamps:'estimate'}); if(x.modulo && x.empresa === EMPRESA && x.bodega === BODEGA && x.establecimiento === BODEGA) R.nw[d.id] = Object.assign({}, x, {id:d.id}); }); refrescar();
   }, e => console.error(e));
   db.collection('catalogo_materia_prima').onSnapshot(snap => { R.mpCat = {}; snap.forEach(d => { R.mpCat[d.id] = d.data(); }); refrescar(); }, e => console.error(e));
-  db.collection('proveedores').onSnapshot(snap => { R.provs = []; snap.forEach(d => R.provs.push(Object.assign({id:d.id}, d.data()))); R.provs.sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''))); refrescar(); }, e => console.error(e));
+  db.collection('proveedores').onSnapshot(snap => { R.provs = []; snap.forEach(d => R.provs.push(Object.assign({id:d.id}, d.data()))); R.provs.sort(provOrden); refrescar(); }, e => console.error(e));
 }
 const nPorRecibir = () => (window.bgPorRecibirN ? window.bgPorRecibirN() : 0);
 function badge(){ try { if(window.navBadge) navBadge('recepcion', nPorRecibir()); } catch(e){} }
@@ -7758,14 +7759,14 @@ function provsFrecuentes(){
   const c = {}; todas().forEach(r => { const n = String(r.proveedor || '').trim(); if(n && estadoDe(r) !== 'anulada') c[n] = (c[n] || 0) + 1; });
   const nombres = R.provs.map(p => p.nombre);
   Object.keys(c).forEach(n => { if(nombres.indexOf(n) < 0) nombres.push(n); });
-  return nombres.sort((a, b) => (c[b] || 0) - (c[a] || 0) || String(a).localeCompare(String(b)));
+  return nombres;
 }
 function vProveedor(){
   const todos = provsFrecuentes(), q = norm(R.q), lista = q ? todos.filter(n => norm(n).indexOf(q) >= 0) : todos;
   const exacto = todos.some(n => norm(n) === q);
   const sel = R.d ? R.d.proveedor : '';
   return '<div class="rx-card"><h3>¿Quién entrega?</h3><input class="rx-in" id="rx-q" data-focus placeholder="Buscar o escribir proveedor…" autocomplete="off" value="' + esc(R.q) + '">' +
-    '<div class="rx-chips col">' + lista.slice(0, q ? 40 : 30).map(n => '<button class="rx-chip ' + (sel === n ? 'on' : '') + '" data-rx="prov-pick" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' +
+    '<div class="rx-chips col">' + lista.slice(0, 60).map(n => '<button class="rx-chip ' + (sel === n ? 'on' : '') + '" data-rx="prov-pick" data-v="' + esc(n) + '">' + (todos.indexOf(n) + 1) + '. ' + esc(n) + '</button>').join('') + '</div>' +
     (q && !exacto ? '<button class="rx-b ac" data-rx="prov-add">＋ Agregar «' + esc(R.q.trim()) + '» como proveedor nuevo</button>' : '') +
     (!todos.length && !q ? '<div class="rx-mu">Todavía no hay proveedores. Escribe el nombre y agrégalo.</div>' : '') + '</div>';
 }
