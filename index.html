@@ -2899,7 +2899,7 @@ function verGuia(id) {
   let arPrev2 = null;
   const filasItems = guia.items.map((it, idx) => (((it.area_nombre && it.area_nombre !== arPrev2) ? `<div class="gd-ar">${(arPrev2 = it.area_nombre)}</div>` : "") + `
     <div class="detalle-fila guia-fila-check">
-      <span class="guia-fila-nombre"><span style="color:#888780;">${idx + 1}.</span> ${nomFicha(it.producto_id, it.producto_nombre)} <span style="color:#888780;">${gdPidEnv(it)}</span>${frioLinea(guia, it)}</span>
+      <span class="guia-fila-nombre"><span style="color:#888780;">${idx + 1}.</span> ${nomFicha(it.producto_id, it.producto_nombre)} <span style="color:#888780;">${gdPidEnv(it)}</span>${frioLinea(guia, it)}${gdPrecio(guia, it) ? `<br><small>${gdPrecio(guia, it)}</small>` : ""}</span>
       <span class="check-box-vacio" title="Envia"></span>
       <span class="check-box-vacio" title="Recibe"></span>
       <span class="guia-obs-columna">${it.cantidad_recibida != null ? `<b style="color:${(it.diferencia || 0) !== 0 ? '#c0392b' : '#1d7a4d'};">Recibido: ${it.cantidad_recibida}${(it.diferencia || 0) !== 0 ? ` (${it.diferencia > 0 ? '+' : ''}${it.diferencia})` : ' ✓'}</b>${it.nota_diferencia ? `<br><small>${it.nota_diferencia}</small>` : ''}` : ''}</span>
@@ -2928,6 +2928,7 @@ function verGuia(id) {
         <span>Observacion</span>
       </div>
       ${filasItems}
+      ${gdTotalPrecio(guia) > 0 ? `<div class="guia-fecha">Total: <b>${dmMon(gdTotalPrecio(guia))}</b></div>` : ""}
       </div>
       ${gdImpresion(guia, guia.items.map((it, i) => i).sort((a, b) => (esFrio(consItem(guia.items[a])) ? 1 : 0) - (esFrio(consItem(guia.items[b])) ? 1 : 0) || a - b))}
     </div>
@@ -3019,6 +3020,9 @@ async function gdDespachar(id) {
 /* ---------- Despacho manual: una guía sin pedido (a un local o a un cliente externo). Baja el inventario al despachar, igual que las demás. ---------- */
 const DM_LOCALES = ["la_victoria", "el_salado", "facility_feria_libre", "cocina_produccion", "cuarto_frio"];
 let DM = null;
+const dmMon = n => "$" + (Math.round(n * 100) / 100).toFixed(2);
+const gdPrecio = (g, it) => g && g.externo && it.precio_unitario > 0 && it.cantidad_despachada > 0 ? dmMon(it.precio_unitario) + " c/u · <b>" + dmMon(it.precio_unitario * it.cantidad_despachada) + "</b>" : "";
+const gdTotalPrecio = g => g && g.externo ? (g.items || []).reduce((a, it) => a + (it.precio_unitario > 0 && it.cantidad_despachada > 0 ? it.precio_unitario * it.cantidad_despachada : 0), 0) : 0;
 function dmAbrir() { DM = { dest: "", otro: "", q: "", items: [], busy: false }; dmRender(); }
 function dmCerrar() { DM = null; const r = document.getElementById("dm-root"); if (r) r.remove(); }
 function dmDestino() { return DM.dest === "__otro" ? DM.otro.trim() : DM.dest; }
@@ -3032,7 +3036,8 @@ function dmListaHtml() {
   return l.length ? l.map(x => `<button class="dm-pr" onclick="dmAdd('${x.id.replace(/'/g, "\\'")}')"><b>${nomFicha(x.id, x.nombre)}</b><small>Hay ${gdFmt(x.stock)} ${x.uniS || x.uni || ""}</small></button>`).join("") : `<div class="dm-vacio">No hay productos con ese nombre</div>`;
 }
 function dmItemsHtml() {
-  return DM.items.length ? DM.items.map((i, k) => `<div class="dm-it"><div class="dm-itn"><b>${nomFicha(i.pid, i.nombre)}</b><small>Hay ${gdFmt(i.stock)} ${i.uni || ""}</small></div><input type="number" inputmode="decimal" min="0" step="any" value="${i.cant}" oninput="dmCant(${k},this.value)" aria-label="Cantidad"><span class="dm-u">${i.uni || ""}</span><button class="dm-x" onclick="dmQuitar(${k})" aria-label="Quitar">✕</button></div>`).join("") : `<div class="dm-vacio">Busca y toca un producto para agregarlo</div>`;
+  const tot = DM.dest === "__otro" ? DM.items.reduce((a, i) => a + (i.precio > 0 && i.cant > 0 ? i.precio * i.cant : 0), 0) : 0;
+  return DM.items.length ? DM.items.map((i, k) => `<div class="dm-it"><div class="dm-itn"><b>${nomFicha(i.pid, i.nombre)}</b><small>Hay ${gdFmt(i.stock)} ${i.uni || ""}</small>${DM.dest === "__otro" ? `<small>${i.precio > 0 ? dmMon(i.precio) + " c/u · <b>" + dmMon(i.precio * i.cant) + "</b>" : "Sin precio en la ficha"}</small>` : ""}</div><input type="number" inputmode="decimal" min="0" step="any" value="${i.cant}" oninput="dmCant(${k},this.value)" onchange="dmRe()" aria-label="Cantidad"><span class="dm-u">${i.uni || ""}</span><button class="dm-x" onclick="dmQuitar(${k})" aria-label="Quitar">✕</button></div>`).join("") + (tot > 0 ? `<div class="dm-it"><b>Total</b><b>${dmMon(tot)}</b></div>` : "") : `<div class="dm-vacio">Busca y toca un producto para agregarlo</div>`;
 }
 function dmRender() {
   let r = document.getElementById("dm-root"); if (!r) { r = document.createElement("div"); r.id = "dm-root"; document.body.appendChild(r); }
@@ -3054,10 +3059,11 @@ function dmBtn() {
 function dmDest(k) { DM.dest = k; dmRender(); const o = document.getElementById("dm-otro"); if (o) o.focus(); }
 function dmAdd(id) {
   const x = ((window.FXI && window.FXI.items()) || []).filter(i => i.id === id)[0]; if (!x) return;
-  DM.items.push({ pid: x.id, nombre: x.nombre, uni: x.uniS || x.uni || "", sec: x.sec, stock: x.stock, cant: 1 });
+  DM.items.push({ pid: x.id, nombre: x.nombre, uni: x.uniS || x.uni || "", sec: x.sec, stock: x.stock, cant: 1, precio: x.costo > 0 ? x.costo : 0 });
   DM.q = ""; dmRender();
 }
 function dmCant(k, v) { const n = parseFloat(String(v).replace(",", ".")); DM.items[k].cant = n > 0 ? Math.round(n * 100) / 100 : 0; dmBtn(); }
+function dmRe() { if (DM && DM.dest === "__otro") { const e = document.getElementById("dm-its"); if (e) e.innerHTML = dmItemsHtml(); } }
 function dmQuitar(k) { DM.items.splice(k, 1); dmRender(); }
 async function dmCrear() {
   if (!DM || DM.busy) return;
@@ -3067,7 +3073,7 @@ async function dmCrear() {
   try {
     const externo = DM_LOCALES.indexOf(dest) < 0;
     await db.collection("pedidos").add({ local: dest, externo: externo, manual: true, area: null, origen_area: null, estado: "por_despachar", pedido_local_id: null, pedido_local_numero: null, fecha_despacho: firebase.firestore.FieldValue.serverTimestamp(), fecha_recepcion: null, despachado_por: null, recibido_por: null,
-      items: its.map(i => ({ producto_id: i.pid, producto_nombre: i.nombre, categoria: null, subcategoria: null, area_item: i.sec === "terminado" ? "facility" : "bodega", area_nombre: i.sec === "terminado" ? "Facility" : "Bodega", unidad_medida: i.uni, cantidad_pedida: null, cantidad_despachada: i.cant, cantidad_recibida: null, diferencia: null, nota_diferencia: "" })) });
+      items: its.map(i => ({ producto_id: i.pid, producto_nombre: i.nombre, categoria: null, subcategoria: null, area_item: i.sec === "terminado" ? "facility" : "bodega", area_nombre: i.sec === "terminado" ? "Facility" : "Bodega", unidad_medida: i.uni, cantidad_pedida: null, cantidad_despachada: i.cant, precio_unitario: externo && i.precio > 0 ? i.precio : null, cantidad_recibida: null, diferencia: null, nota_diferencia: "" })) });
     dmCerrar(); gdToast("Guía creada. Revísala y despáchala.");
   } catch (e) { console.error(e); DM.busy = false; gdToast("No se pudo crear la guía. Revisa la conexión."); }
 }
@@ -3089,11 +3095,12 @@ function gdImpresion(guia, orden) {
   let secPrev = -1;
   const filas = vis.map((i, k) => { const it = guia.items[i], sc = secDe(it);
     const hd = sc !== secPrev ? `<div class="gd-sec">${SECN[sc]}</div>` : ""; secPrev = sc;
-    return hd + `<div class="gd-pr"><div class="gd-pn"><b>${k + 1}.</b> ${nomFicha(it.producto_id, it.producto_nombre)}${esFrio(consItem(it)) ? " <small>(" + (consItem(it) === "congelado" ? "congelado" : "refrigerado") + ")</small>" : ""}</div><div class="gd-pq gd-pqp"><span class="gd-qn">${it.cantidad_pedida != null ? gdFmt(it.cantidad_pedida) : ""}</span><small class="gd-qu">${it.cantidad_pedida != null ? (it.unidad_medida || "") : ""}</small></div><div class="gd-pq"><span class="gd-qn">${gdFmt(it.cantidad_despachada)}</span><small class="gd-qu">${it.unidad_medida || ""}</small></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div></div>`; }).join("");
+    return hd + `<div class="gd-pr"><div class="gd-pn"><b>${k + 1}.</b> ${nomFicha(it.producto_id, it.producto_nombre)}${esFrio(consItem(it)) ? " <small>(" + (consItem(it) === "congelado" ? "congelado" : "refrigerado") + ")</small>" : ""}${gdPrecio(guia, it) ? " <small>" + gdPrecio(guia, it) + "</small>" : ""}</div><div class="gd-pq gd-pqp"><span class="gd-qn">${it.cantidad_pedida != null ? gdFmt(it.cantidad_pedida) : ""}</span><small class="gd-qu">${it.cantidad_pedida != null ? (it.unidad_medida || "") : ""}</small></div><div class="gd-pq"><span class="gd-qn">${gdFmt(it.cantidad_despachada)}</span><small class="gd-qu">${it.unidad_medida || ""}</small></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div><div class="gd-pc"><span class="gd-cb"></span><span class="gd-ln"></span></div></div>`; }).join("");
   return `<div class="gd-print">
     <div class="gd-ptit">${guiaNumero(guia) ? "Pedido #" + guiaNumero(guia) + " · " : ""}${NOMBRES_LOCAL[guia.local] || guia.local}</div>
     <div class="gd-pr gd-ph"><div class="gd-pn">Producto</div><div class="gd-pq gd-pqp gd-pqh">Pidió</div><div class="gd-pq gd-pqh">Envía</div><div class="gd-pc">ENVÍA</div><div class="gd-pc">RECIBE</div></div>
     ${filas}
+    ${gdTotalPrecio(guia) > 0 ? `<div class="gd-ptit">Total: ${dmMon(gdTotalPrecio(guia))}</div>` : ""}
     ${gdGavetas()}
     <div class="gd-quien"><div><small>Envía</small>&nbsp;</div><div><small>Recibe</small>&nbsp;</div></div>
   </div>`;
@@ -3118,7 +3125,7 @@ function verGuiaPorDespachar(guia) {
     const q = it.cantidad_despachada, off = !(q > 0), hay = gdStock(it), falta = !off && gdSaca(it) && q > hay, cs = consItem(it), frio = esFrio(cs);
     return arHd + `<div class="gd-row ${off ? "off" : ""} ${falta ? "falta" : ""} ${it.verificado_salida && !off ? "rev" : ""}">
       <div class="gd-nm">${off ? "" : `<button class="gd-chk ${it.verificado_salida ? "on" : ""}" onclick="gdRev('${id}', ${idx})" aria-label="Revisado">${it.verificado_salida ? "✓" : ""}</button>`}<div class="gd-nt"><span class="gd-n">${pos}.</span> ${nomFicha(it.producto_id, it.producto_nombre)}${frio ? ` <span class="frio-tag ${cs}">${CONS_TXT[cs]}</span>` : ""}
-        <div class="gd-sub">${gdSaca(it) ? "En bodega hay " + gdFmt(hay) : "Mercado: no baja del inventario"}${falta ? ` · <b class="gd-falta">faltan ${gdFmt(q - hay)}</b>` : ""}${it.cantidad_pedida != null && !off ? " · pidieron " + (it.cantidad_pedida !== q ? "<b class=\"gd-dif\">" + gdFmt(it.cantidad_pedida) + "</b>" : gdFmt(it.cantidad_pedida)) : ""}</div></div></div>
+        <div class="gd-sub">${gdSaca(it) ? "En bodega hay " + gdFmt(hay) : "Mercado: no baja del inventario"}${falta ? ` · <b class="gd-falta">faltan ${gdFmt(q - hay)}</b>` : ""}${it.cantidad_pedida != null && !off ? " · pidieron " + (it.cantidad_pedida !== q ? "<b class=\"gd-dif\">" + gdFmt(it.cantidad_pedida) + "</b>" : gdFmt(it.cantidad_pedida)) : ""}</div>${gdPrecio(guia, it) ? `<div class="gd-sub">${gdPrecio(guia, it)}</div>` : ""}</div></div>
       <button class="lcb gd-q" onclick="gdCant('${id}', ${idx})">${off ? "Quitado" : gdFmt(q) + " " + gdUni(it, q)}</button>
       <button class="lcb gd-x ${off ? "" : "er"}" onclick="gdQuitar('${id}', ${idx})">${off ? "Restaurar" : "✕ Quitar"}</button>
     </div>`;
@@ -3136,6 +3143,7 @@ function verGuiaPorDespachar(guia) {
       </div>
       <div class="gd-prog">Revisados <b>${totN - sinRev.length}</b> de <b>${totN}</b></div>
       ${filas}
+      ${gdTotalPrecio(guia) > 0 ? `<div class="gd-prog">Total <b>${dmMon(gdTotalPrecio(guia))}</b></div>` : ""}
       <div class="gd-desp"><b>¿Quién despacha?</b>${(window.fxEncargados ? window.fxEncargados() : []).map((n, i) => `<button class="lcb ${gdQuienOk() === n ? "okb" : ""}" onclick="gdElegir('${id}', ${i})">${n}</button>`).join("")}</div>
       <div class="gd-acts">
         <button class="lcb ${aviso ? "gd-warn" : "okb"} big" onclick="gdDespachar('${id}')">${aviso ? (falt.length ? "Falta stock en " + falt.length : "Sin revisar: " + sinRev.length + " producto" + (sinRev.length === 1 ? "" : "s")) + " · toca otra vez para despachar igual" : "Despachar (" + n + ")"}</button>
