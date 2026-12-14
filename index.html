@@ -9193,7 +9193,7 @@ function sugeridaF(r, it){ const max = it && it.max > 0 ? it.max : 0; if(max) re
 const ESTP = [['cocina_produccion', '🍳 Cocina Producción'], ['cuarto_frio', '🧊 Cuarto frío']];   // quién pide el mercado
 function abrirPedido(ids){
   const items = ids.map(id => { const r = filaPorId(id); if(!r) return null; const it = catPor(id);
-    return {id:id, nombre:r.nombre, unidad:(it && it.uCompra) || r.uni || '', cant:sugeridaF(r, it), stock:r.stock, min:r.min, prov:(it && it.prov) || null, merc:catDe(id) === 'mercado'}; }).filter(Boolean);
+    return {id:id, nombre:r.nombre, unidad:r.est ? r.uni : ((it && it.uCompra) || r.uni || ''), cant:sugeridaF(r, it), stock:r.stock, min:r.min, prov:(it && it.prov) || null, merc:catDe(id) === 'mercado'}; }).filter(Boolean);
   if(!items.length){ toast('No hay nada que pedir'); return; }
   let est = ''; try { est = localStorage.getItem('fx_ped_est') || ''; } catch(e){}
   F.ped = {items:items, fecha:hoyMasF(2), dup:false, est:ESTP.some(x => x[0] === est) ? est : ''}; pedidoModal();
