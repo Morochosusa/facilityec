@@ -9268,6 +9268,7 @@ function editarProd(pid, sec){
     '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div>' + cfgHtml(r, pid, sec) +
     '<div class="fx-g"><div class="fx-er" style="cursor:default"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + '</b></div>' +
     '<button class="fx-er" data-fx="cat-prod" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Categoría</span><b>' + esc(cid ? catNom(cid) : 'Elegir ›') + '</b></button>' +
+    '<button class="fx-er" data-fx="ed-ff" data-v="proveedor" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Proveedor</span><b>' + esc(fichaRaw(pid).proveedor ? fichaRaw(pid).proveedor + ' ›' : 'Agregar ›') + '</b></button>' +
     b('costo', 'Costo unitario', r.costo != null ? '$' + fmt(r.costo) + ' por ' + (r.uniS || r.uni) : '') + b('min', 'Stock mínimo', r.min ? fmt(r.min) : '') + b('ini', 'Inventario inicial', r.ini != null ? fmt(r.ini) : '') + '</div>' +
     '<details class="fx-mas"><summary>Más datos (conservación, ubicación, compras, visibilidad, movimientos)</summary>' +
     (sec === 'terminado' ? (() => { const rc = (window.PR && window.PR.receta) ? window.PR.receta(pid) : []; if(!rc.length) return '<div class="fx-subh">Para producir más</div><div class="rx-mu">Este producto todavía no tiene receta.</div>';
@@ -9315,7 +9316,7 @@ function fichaBloque(pid, sec){
   return '<div class="fx-subh">Ficha del producto</div><div class="rx-mu">Cómo se conserva (los refrigerados y congelados salen al final de la guía y se revisan antes de despachar)</div>' +
     '<div class="fx-cg">' + CONS.map(c => '<button class="rx-b ' + (cons === c[0] ? 'ac' : '') + '" data-fx="ed-cons" data-id="' + esc(pid) + '" data-sec="' + sec + '" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
     '<div class="rx-mu">Ubicación en bodega</div>' + b('zona', 'Zona', f.zona || '') + b('estante', 'Estante', f.estante || '') + b('nivel', 'Nivel', f.nivel || '') +
-    '<div class="rx-mu">Compras</div>' + b('proveedor', 'Proveedor principal', f.proveedor || '') + b('maximo', 'Stock máximo', f.maximo > 0 ? fmt(f.maximo) : '');
+    '<div class="rx-mu">Compras</div>' + b('maximo', 'Stock máximo', f.maximo > 0 ? fmt(f.maximo) : '');
 }
 function catProducto(pid, sec){
   const r = filasInv(sec || F.sec).filter(x => x.id === pid)[0]; if(!r) return;
