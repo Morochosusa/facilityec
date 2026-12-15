@@ -9521,7 +9521,7 @@ const usados = R => { const s = {}; activos(R).forEach(p => { if(p.tipo === 'ing
 function validar(R){
   const e = [];
   if(!esT(R)){ if(!R.mp || !R.mp.pid) e.push('Elige la materia prima'); else if(factor(R.mp) == null) e.push('Falta la equivalencia de la materia prima'); }
-  const us = usados(R); R.ingredientes.forEach(i => { if(!us[i.id] || i.sin) return; if(!i.pid) e.push('Elige el producto de ' + i.n); else if(factor(i) == null) e.push('Falta la equivalencia de ' + i.n); });
+  const us = usados(R); R.ingredientes.forEach(i => { if(!us[i.id]) { e.push('El ingrediente «' + i.n + '» no está en ningún paso. Ábrelo en el paso Ingredientes y márcalo'); return; } if(i.sin) return; if(!i.pid) e.push('Elige el producto de ' + i.n); else if(factor(i) == null) e.push('Falta la equivalencia de ' + i.n); });
   activos(R).forEach(p => {
     if(p.tipo === 'porcionado' && !(R.salida && R.salida.pid)) e.push('Elige qué producto sale en "' + p.t + '"');
     if(p.tipo === 'despiece') { if(!p.salidas.length) e.push('Agrega los cortes de "' + p.t + '"'); p.salidas.forEach(s => { if(!s.pid) e.push('Elige el producto del corte ' + (s.n || '')); }); }
@@ -10038,7 +10038,7 @@ const ACT = {
   ingSin:v => { leerIng(); const i = G.ed.ings[+v]; i.sin = !i.sin; i.pid = null; i.sec = null; i.n = ''; i.f = null; formIng(); },
   ingPick:v => { leerIng(); elegir('Producto del inventario', ['mp', 'directo', 'terminado'], x => { const i = G.ed.ings[+v]; i.pid = x.id; i.sec = x.sec; i.n = x.nombre; i.f = null; formIng(); }); },
   saveIng:() => { leerIng(); const R = rsel(); for(const i of G.ed.ings){ if(i.sin){ if(!i.n) return aviso('Escribe el nombre del ingrediente'); if(!(i.q > 0)) return aviso('Revisa la cantidad de ' + i.n); continue; } if(!i.pid) return aviso('Elige el producto de cada ingrediente'); if(!(i.q > 0)) return aviso('Revisa la cantidad de ' + i.n); if(factor(i) == null) return aviso('Falta la equivalencia de ' + i.n); }
-    nuevaVersion(R.id, r => { r.ingredientes = G.ed.ings; const ids = G.ed.ings.map(x => x.id); r.pasos.forEach(p => { if(p.ings) p.ings = ids.filter(x => p.ings.indexOf(x) >= 0); }); }); cerrarHoja(); render(); aviso('✅ Guardado como versión ' + rsel().version); },
+    nuevaVersion(R.id, r => { r.ingredientes = G.ed.ings; const ids = G.ed.ings.map(x => x.id); r.pasos.forEach(p => { if(p.ings) p.ings = ids.filter(x => p.ings.indexOf(x) >= 0); }); const pi = r.pasos.filter(p => p.tipo === 'ingredientes' && p.activo !== false)[0]; if(pi){ const sueltos = ids.filter(x => !r.pasos.some(p => p.tipo === 'ingredientes' && p.activo !== false && (p.ings || []).indexOf(x) >= 0)); pi.ings = (pi.ings || []).concat(sueltos); } }); cerrarHoja(); render(); aviso('✅ Guardado como versión ' + rsel().version); },
   tgPaso:v => { const R = rsel(), p = R.pasos[+v], on = p.activo !== false; if(on && activos(R).length < 2) return aviso('El proceso necesita al menos un paso activo'); if(!on && p.tipo === 'ingredientes' && !(p.ings || []).length) return aviso('Edita el paso y elige sus ingredientes antes de activarlo'); nuevaVersion(R.id, r => { r.pasos[+v].activo = !on; }); render(); aviso(p.t + ': ' + (on ? 'desactivado' : 'activado') + '. Versión ' + rsel().version); },
   sube:v => { nuevaVersion(rsel().id, r => { const i = +v, t = r.pasos[i - 1]; r.pasos[i - 1] = r.pasos[i]; r.pasos[i] = t; }); render(); },
   baja:v => { nuevaVersion(rsel().id, r => { const i = +v, t = r.pasos[i + 1]; r.pasos[i + 1] = r.pasos[i]; r.pasos[i] = t; }); render(); },
