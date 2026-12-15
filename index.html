@@ -9836,6 +9836,7 @@ function leerPaso(){
 function formReceta(){
   const R = rsel(), E = G.ed, tienePor = activos(R).some(p => p.tipo === 'porcionado');
   abrirHoja(hojaCab('Datos de la receta', R.nombre) + '<div class="campo"><label for="en">Nombre del producto</label><input class="entrada" id="en" value="' + h(E.r.nombre) + '"></div>' +
+    '<div class="campo"><label>Cómo se mide la receta</label><div class="chips"><button class="chip' + (esT(E.r) ? '' : ' sel') + '" data-pg="rtipo" data-v="0">Por materia prima</button><button class="chip' + (esT(E.r) ? ' sel' : '') + '" data-pg="rtipo" data-v="1">Por tanda</button></div><p class="sub" style="margin-top:6px">Al cambiarlo, las cantidades de los ingredientes se quedan igual: pasan a ser «por 1 tanda» o «por los kilos base». Revísalas después de guardar.</p></div>' +
     (esT(E.r) ? '' : '<div class="campo"><label>Materia prima principal</label><button class="bt" data-pg="mpPick" style="min-height:54px">' + (E.r.mp.pid ? h(E.r.mp.n) : 'Elegir del inventario') + '</button>' + equivHTML(E.r.mp, 'mp') + '</div>') +
     '<div class="duo">' + (esT(E.r) ? '<div class="campo"><label>Cantidades por</label><p class="sub" style="padding:14px 0">1 tanda</p></div>' : '<div class="campo"><label for="eb">Cantidades por (kg)</label><input class="entrada" id="eb" inputmode="decimal" value="' + h(NFi.format(E.r.base)) + '"></div>') + '<div class="campo"><label for="ep">Código de lote</label><input class="entrada" id="ep" maxlength="3" value="' + h(E.r.prefijo) + '" style="text-transform:uppercase"></div></div>' +
     '<div class="campo"><label for="eu">Contar unidades (opcional)</label><input class="entrada" id="eu" value="' + h(E.r.unidades || '') + '" placeholder="Ej.: pollos. Vacío si no se cuentan"></div>' +
@@ -10017,6 +10018,7 @@ const ACT = {
   edRec:() => { const R = rsel(); G.ed = {r:cp(R)}; formReceta(); },
   mpPick:() => { leerReceta(); elegir('Materia prima principal', ['mp', 'directo', 'terminado'], x => { G.ed.r.mp = {pid:x.id, sec:x.sec, n:x.nombre, u:'kg', f:null}; formReceta(); }); },
   salRecPick:() => { leerReceta(); elegir('Producto que sale', ['terminado', 'directo', 'mp'], x => { G.ed.r.salida = {pid:x.id, sec:x.sec, n:x.nombre}; formReceta(); }); },
+  rtipo:v => { leerReceta(); const E = G.ed.r, t = v === '1'; if(t === esT(E)) return; E.tanda = t; if(t){ E.base = 1; E.mp = {pid:null, sec:null, n:'', u:'kg', f:null}; } else E.base = 10; formReceta(); },
   tgRecAct:() => { leerReceta(); G.ed.r.activa = !(G.ed.r.activa !== false); formReceta(); },
   saveRec:() => {
     if(G.sube) return aviso('Espera a que termine de subir el video');
@@ -10027,7 +10029,7 @@ const ACT = {
     if(E.mp.f == null && factor(E.mp) == null && $('[data-ef=mp]')) return aviso('Escribe la equivalencia de la materia prima');
     if(E.activa !== false){ const t = Object.assign(cp(R), E); const e = validar(t); if(e.length) return aviso('Para dejarla disponible: ' + e[0]); }
     if(E.activa === false && !G.recetas.some(r => r.id !== R.id && r.activa !== false) && R.activa !== false) return aviso('Debe quedar al menos una receta disponible');
-    nuevaVersion(R.id, r => Object.assign(r, {nombre:E.nombre, mp:E.mp, base:E.base, prefijo:E.prefijo, unidades:E.unidades, activa:E.activa !== false, video:E.video || null, salida:E.salida || null})); cerrarHoja(); render(); aviso('✅ Guardado como versión ' + rsel().version); },
+    nuevaVersion(R.id, r => Object.assign(r, {nombre:E.nombre, tanda:!!E.tanda, mp:E.mp, base:E.base, prefijo:E.prefijo, unidades:E.unidades, activa:E.activa !== false, video:E.video || null, salida:E.salida || null})); cerrarHoja(); render(); aviso('✅ Guardado como versión ' + rsel().version); },
   edIng:() => { const R = rsel(); G.ed = {ings:cp(R.ingredientes)}; formIng(); },
   addIng:() => { leerIng(); G.ed.ings.push({id:'i' + uid(), pid:null, sec:null, n:'', q:null, u:'g', f:null}); formIng(); },
   ingSube:v => { moverIng(+v, -1); },
