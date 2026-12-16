@@ -7613,7 +7613,7 @@ document.addEventListener('DOMContentLoaded', pintar); if(document.readyState !=
      comprobante:{foto:bool, excepcion:{motivo, por}|null},
      items:[{producto_id, nombre, unidad, facturado, recibido, rechazado, aceptado, faltante, sobrante, diferencia,
              motivos:[faltante|sobrante|mal_estado|rechazado|otro], motivo_texto, estado_item, destino:'directo'|'procesamiento',
-             inventario, vinculado, provisional, entrada_generada, temperatura_c, peso_valor, peso_unidad, peso_kg,
+             inventario, vinculado, provisional, entrada_generada, temperatura_c, peso_valor, peso_unidad, peso_kg, precio_unitario, precio_total,
              lote_proveedor, vence, nota_item, conservacion}],
      observaciones, responsable, creado_por_email, fecha_creacion, fecha_actividad, fecha (al confirmar),
      entradas_generadas:bool, pendiente_vinculacion:bool, historial:[{ts, accion, por, detalle}],
@@ -7816,7 +7816,7 @@ function itemCard(it, i){
   const frio = cold && it.temperatura_c != null && it.temperatura_c > cold.max;
   const tag = c.estado === 'pend' ? '' : '<span class="rx-tag ' + c.estado + '">' + ETQ_EST[c.estado] + '</span>';
   const difs = c.estado === 'pend' ? '' : '<div class="rx-dif">' + (c.falt > 0 ? '− Faltan ' + fmt(c.falt) + ' ' + esc(u) + ' ' : '') + (c.sob > 0 ? '+ Sobran ' + fmt(c.sob) + ' ' + esc(u) + ' ' : '') + (c.rech > 0 ? '✖ Rechazado ' + fmt(c.rech) + ' ' + esc(u) : '') + '</div>';
-  const extra = [it.peso_valor > 0 ? '⚖ ' + fmt(it.peso_valor) + ' ' + (it.peso_unidad || 'kg') : '', it.temperatura_c != null ? '🌡 ' + fmt(it.temperatura_c) + ' °C' : '', it.lote_proveedor ? '🏷 ' + esc(it.lote_proveedor) : '', it.vence ? 'Vence ' + esc(it.vence) : ''].filter(Boolean).join(' · ');
+  const extra = [it.peso_valor > 0 ? '⚖ ' + fmt(it.peso_valor) + ' ' + (it.peso_unidad || 'kg') : '', it.temperatura_c != null ? '🌡 ' + fmt(it.temperatura_c) + ' °C' : '', it.precio_unitario > 0 ? '💲 $' + fmt(it.precio_unitario) : '', it.lote_proveedor ? '🏷 ' + esc(it.lote_proveedor) : '', it.vence ? 'Vence ' + esc(it.vence) : ''].filter(Boolean).join(' · ');
   return '<div class="rx-it st-' + c.estado + '" id="rxit-' + i + '"><div class="rx-ih"><div class="rx-in1"><span class="rx-no">' + (i + 1) + '</span><b>' + esc(it.nombre) + '</b>' + (it.presentacion ? '<span class="rx-mu"> · ' + esc(it.presentacion) + '</span>' : '') + (it.provisional ? '<span class="rx-tag prov">nuevo</span>' : '') + '</div><button class="rx-del" data-rx="it-del" data-i="' + i + '" aria-label="Quitar">🗑</button></div>' +
     '<div class="rx-qs"><button class="rx-q" data-rx="it-fac" data-i="' + i + '"><small>' + (R.d && R.d.orden_compra_id ? 'Pedido' : 'Facturado') + '</small><b>' + (it.facturado != null ? fmt(it.facturado) : '—') + '</b><em>' + esc(u) + '</em></button>' +
     '<button class="rx-q big" data-rx="it-rec" data-i="' + i + '"><small>Recibido</small><b>' + (it.revisado ? fmt(c.rec) : '—') + '</b><em>' + esc(u) + '</em></button></div>' +
@@ -7859,7 +7859,7 @@ function abrirPedido(id){
   R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:ped.prov || '', proveedor_id:ped.prov ? 'prov_' + slug(ped.prov) : null, documento:'', destino:'bodega', comprobante:{foto:false, excepcion:null},
     items:ped.items.map(i => { const mp = i.dest === 'procesamiento', vinc = !!(catPor(i.producto_id) || R.mpCat[i.producto_id] || (window.bgEsMp && bgEsMp(i.producto_id)));
       return {producto_id:i.producto_id, nombre:i.nombre, presentacion:'', unidad:i.unidad || 'unidades', facturado:i.esperado, recibido:null, rechazado:0, motivos:[], motivo_texto:'', destino:mp ? 'procesamiento' : 'directo', provisional:false, vinculado:vinc, revisado:false,
-        conservacion:vinc ? consDe(i.producto_id) : 'ambiente', temperatura_c:null, peso_valor:0, peso_unidad:'kg', lote_proveedor:'', vence:'', nota_item:''}; }),
+        conservacion:vinc ? consDe(i.producto_id) : 'ambiente', temperatura_c:null, peso_valor:0, peso_unidad:'kg', precio_unitario:0, lote_proveedor:'', vence:'', nota_item:''}; }),
     observaciones:'', responsable:R.resp || '', creado_por_email:mail(), orden_compra_id:id, historial:[hist('borrador creado', 'desde pedido por recibir')]};
   R.step = 1; guardar(true); render(); window.scrollTo(0, 0);
 }
@@ -7890,7 +7890,7 @@ function vDetalle(){
     '<div class="rx-card"><h3>Productos</h3>' + its.map((it, i) => { const nm = it.nombre || it.producto_nombre, ac = it.aceptado != null ? it.aceptado : it.entra, fa = it.facturado != null ? it.facturado : it.solicitado;
       return '<div class="rx-sr"><span class="rx-no">' + (i + 1) + '</span><div class="rx-sn"><b>' + esc(nm) + '</b><div class="rx-mu">' + (fa ? 'Facturado ' + fmt(fa) + ' · ' : '') + 'Recibido ' + fmt(it.recibido || 0) + (it.rechazado > 0 ? ' · Rechazado ' + fmt(it.rechazado) : '') + (it.faltante > 0 ? ' · Faltan ' + fmt(it.faltante) : '') + (it.sobrante > 0 ? ' · Sobran ' + fmt(it.sobrante) : '') + '</div>' +
         ((it.motivos || []).length ? '<div class="rx-mu">' + it.motivos.map(m => MOT_NOM[m] || m).join(', ') + (it.motivo_texto ? ' · ' + esc(it.motivo_texto) : '') + '</div>' : '') +
-        (it.peso_valor > 0 || it.temperatura_c != null || it.lote_proveedor || it.vence ? '<div class="rx-mu">' + [it.peso_valor > 0 ? '⚖ ' + fmt(it.peso_valor) + ' ' + (it.peso_unidad || 'kg') : '', it.temperatura_c != null ? '🌡 ' + fmt(it.temperatura_c) + ' °C' : '', it.lote_proveedor ? '🏷 ' + esc(it.lote_proveedor) : '', it.vence ? 'Vence ' + esc(it.vence) : ''].filter(Boolean).join(' · ') + '</div>' : '') +
+        (it.peso_valor > 0 || it.temperatura_c != null || it.lote_proveedor || it.vence || it.precio_unitario > 0 ? '<div class="rx-mu">' + [it.peso_valor > 0 ? '⚖ ' + fmt(it.peso_valor) + ' ' + (it.peso_unidad || 'kg') : '', it.temperatura_c != null ? '🌡 ' + fmt(it.temperatura_c) + ' °C' : '', it.precio_unitario > 0 ? '💲 $' + fmt(it.precio_unitario) : '', it.lote_proveedor ? '🏷 ' + esc(it.lote_proveedor) : '', it.vence ? 'Vence ' + esc(it.vence) : ''].filter(Boolean).join(' · ') + '</div>' : '') +
         (it.vinculado === false && !anu ? '<button class="rx-b sm ac" data-rx="vincular" data-i="' + i + '">⏳ Vincular a un producto</button>' : '') + (it.vinculado === false && anu ? '<div class="rx-mu">Nunca sumó a inventario</div>' : '') + '</div><div class="rx-sa"><b>' + fmt(ac || 0) + '</b><small>' + esc(it.unidad || it.unidad_medida || '') + '</small></div></div>'; }).join('') + '</div>' +
     ((r.historial || []).length ? '<div class="rx-card"><h3>Historial de cambios</h3>' + r.historial.map(h => '<div class="rx-mu">' + esc(fechaDia(Date.parse(h.ts))) + ' · <b>' + esc(h.accion) + '</b> · ' + esc(h.por) + (h.detalle ? ' · ' + esc(h.detalle) : '') + '</div>').join('') + '</div>' : '') +
     (est === 'confirmada' ? '<div class="rx-two"><button class="rx-b er" data-rx="anular" data-id="' + esc(r.id) + '">Anular (requiere código)</button></div>' : '');
@@ -7907,7 +7907,7 @@ function agregarItem(o){
   if(ya >= 0) return ya;
   const vinc = !o.provisional, mp = !!o.mp;
   d.items.push({producto_id:o.id, nombre:o.nombre, presentacion:o.pres || '', unidad:o.unidad || 'unidades', facturado:null, recibido:null, rechazado:0, motivos:[], motivo_texto:'', destino:mp ? 'procesamiento' : 'directo', provisional:!!o.provisional, vinculado:vinc, revisado:false,
-    conservacion:mp ? (o.cons || 'ambiente') : (vinc ? consDe(o.id) : 'ambiente'), temperatura_c:null, peso_valor:0, peso_unidad:'kg', lote_proveedor:'', vence:'', nota_item:''});
+    conservacion:mp ? (o.cons || 'ambiente') : (vinc ? consDe(o.id) : 'ambiente'), temperatura_c:null, peso_valor:0, peso_unidad:'kg', precio_unitario:0, lote_proveedor:'', vence:'', nota_item:''});
   guardar(); return d.items.length - 1;
 }
 const CONS_NOM = {ambiente:'Ambiente', refrigerado:'Refrigerado', congelado:'Congelado'};
@@ -7964,6 +7964,7 @@ function renderDet(){
     ((it.motivos || []).indexOf('otro') >= 0 ? '<input class="rx-in" id="rx-mt" placeholder="¿Cuál?" autocomplete="off" value="' + esc(it.motivo_texto) + '">' : '') + '</div>' +
     '<div class="rx-dq"><span>🌡 Temperatura al recibir' + (cold ? ' <small>(' + cold.txt + ')</small>' : '') + '</span><div class="rx-two"><button class="rx-q" data-rx="det-temp"><b>' + (it.temperatura_c != null ? fmt(it.temperatura_c) : '—') + '</b><em>°C</em></button><button class="rx-b" data-rx="det-neg">❄ ±</button><button class="rx-b" data-rx="det-temp-x">Quitar</button></div></div>' +
     '<div class="rx-dq"><span>⚖ Peso total recibido</span><div class="rx-two"><button class="rx-q" data-rx="det-peso"><b>' + (it.peso_valor > 0 ? fmt(it.peso_valor) : '—') + '</b><em>' + esc(it.peso_unidad || 'kg') + '</em></button><button class="rx-b ' + (it.peso_unidad !== 'lb' ? 'okon' : '') + '" data-rx="det-pu" data-v="kg">kg</button><button class="rx-b ' + (it.peso_unidad === 'lb' ? 'okon' : '') + '" data-rx="det-pu" data-v="lb">lb</button></div></div>' +
+    '<div class="rx-dq"><span>💲 Precio por ' + esc(u) + '</span><div class="rx-two"><button class="rx-q" data-rx="det-precio"><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b><em>' + (it.precio_unitario > 0 && c.acept > 0 ? 'Total $' + fmt(Math.round(it.precio_unitario * c.acept * 100) / 100) : 'por ' + esc(u)) + '</em></button><button class="rx-b" data-rx="det-precio-x">Quitar</button></div></div>' +
     '<div class="rx-dq"><span>🏷 Lote y vencimiento</span><div class="rx-two"><input class="rx-in" id="rx-lote" placeholder="Lote" autocomplete="off" value="' + esc(it.lote_proveedor) + '"><input type="date" class="rx-in" id="rx-vence" value="' + esc(it.vence) + '"></div></div>' +
     '<div class="rx-dq"><span>📝 Nota</span><input class="rx-in" id="rx-nota" placeholder="Ej. empaque roto, olor…" autocomplete="off" value="' + esc(it.nota_item) + '"></div>' +
     '<div class="rx-two"><button class="rx-b ok" data-rx="det-ok">Guardar</button></div>');
@@ -7994,6 +7995,7 @@ function itemsFinales(d){
     return {producto_id:it.producto_id, nombre:it.nombre, unidad:it.unidad, facturado:it.facturado != null ? it.facturado : null, recibido:c.rec, rechazado:c.rech, aceptado:c.acept, entra:c.acept, faltante:c.falt, sobrante:c.sob, diferencia:c.dif,
       motivos:c.mots, motivo_texto:it.motivo_texto || '', estado_item:c.estado === 'no_llego' ? 'no_llego' : c.estado, destino:it.destino, estacion:estDeItem(it), inventario:invDe(it), vinculado:!!it.vinculado, provisional:!!it.provisional, entrada_generada:!!vinc,
       conservacion:it.conservacion || 'ambiente', temperatura_c:it.temperatura_c != null ? it.temperatura_c : null, peso_valor:it.peso_valor > 0 ? it.peso_valor : null, peso_unidad:it.peso_valor > 0 ? it.peso_unidad : null, peso_kg:it.peso_valor > 0 ? kg(it.peso_valor, it.peso_unidad) : null,
+      precio_unitario:it.precio_unitario > 0 ? it.precio_unitario : null, precio_total:it.precio_unitario > 0 ? Math.round(it.precio_unitario * c.acept * 100) / 100 : null,
       lote_proveedor:it.lote_proveedor || null, vence:it.vence || null, nota_item:it.nota_item || ''}; });
 }
 function aInv(t, recId, it, d, ts, dest){
@@ -8001,7 +8003,7 @@ function aInv(t, recId, it, d, ts, dest){
     {ultima_recepcion:recId, ultimo_proveedor:d.proveedor, ultimo_lote:it.lote_proveedor, ultimo_vence:it.vence, ultimo_peso_kg:it.peso_kg, ultima_temperatura_c:it.temperatura_c}), {merge:true});
   if(window.fxEco) fxEco(t, {inv:it.inventario === 'inventario_materia_prima' ? 'mp' : 'bodega', pid:it.producto_id, nombre:it.nombre, unidad:it.unidad, delta:it.aceptado, tipo:'recepcion', lote:it.lote_proveedor, vence:it.vence, estacion:it.estacion, ref:recId, resp:quien(), nota:'Recepción de ' + d.proveedor});
   t.set(db.collection('movimientos_inventario_bodega').doc(recId + '_' + it.producto_id), {producto_id:it.producto_id, producto_nombre:it.nombre, tipo:'recepcion_compra', destino:it.destino, destino_ubicacion:dest || d.destino || 'bodega',
-    inventario:it.inventario === 'inventario_materia_prima' ? 'materia_prima' : 'terminado', cantidad:it.aceptado, recepcion_id:recId, proveedor:d.proveedor, documento:d.documento || '', lote_proveedor:it.lote_proveedor, vence:it.vence, peso_kg:it.peso_kg, temperatura_c:it.temperatura_c, nota_item:it.nota_item || '',
+    inventario:it.inventario === 'inventario_materia_prima' ? 'materia_prima' : 'terminado', cantidad:it.aceptado, recepcion_id:recId, proveedor:d.proveedor, documento:d.documento || '', lote_proveedor:it.lote_proveedor, vence:it.vence, peso_kg:it.peso_kg, precio_unitario:it.precio_unitario, temperatura_c:it.temperatura_c, nota_item:it.nota_item || '',
     empresa:EMPRESA, bodega:BODEGA, fecha:ts, nota:'Recepción de ' + d.proveedor + (it.lote_proveedor ? ' · Lote ' + it.lote_proveedor : '') + (it.vence ? ' · Vence ' + it.vence : '')});
 }
 /* Lo que se recibe de un proveedor queda en su lista de productos (módulo Proveedores) */
@@ -8156,6 +8158,8 @@ function onClick(e){
     case 'det-mot': { leerDet(); const it = d.items[R.m.i], k = it.motivos.indexOf(v); if(k >= 0) it.motivos.splice(k, 1); else { it.motivos.push(v); if(it.rechazado <= 0 && (v === 'mal_estado' || v === 'rechazado') && it.recibido > 0) it.rechazado = it.recibido; } guardar(); renderDet(); break; }
     case 'det-temp': { leerDet(); const it = d.items[R.m.i]; num('Temperatura (°C)', '°C', it.temperatura_c != null ? Math.abs(it.temperatura_c) : '', x => { if(x != null) it.temperatura_c = (it.temperatura_c != null && it.temperatura_c < 0 ? -1 : 1) * x; guardar(); renderDet(); }); break; }
     case 'det-neg': { leerDet(); const it = d.items[R.m.i]; if(it.temperatura_c != null) it.temperatura_c = -it.temperatura_c; guardar(); renderDet(); break; }
+    case 'det-precio': { leerDet(); const it = d.items[R.m.i]; num('Precio por ' + it.unidad, '$', it.precio_unitario || '', x => { it.precio_unitario = x > 0 ? x : 0; guardar(); renderDet(); }); break; }
+    case 'det-precio-x': leerDet(); d.items[R.m.i].precio_unitario = 0; guardar(); renderDet(); break;
     case 'det-temp-x': leerDet(); d.items[R.m.i].temperatura_c = null; guardar(); renderDet(); break;
     case 'det-peso': { leerDet(); const it = d.items[R.m.i]; num('Peso total', it.peso_unidad || 'kg', it.peso_valor || '', x => { it.peso_valor = x || 0; guardar(); renderDet(); }); break; }
     case 'det-pu': leerDet(); d.items[R.m.i].peso_unidad = v; guardar(); renderDet(); break;
