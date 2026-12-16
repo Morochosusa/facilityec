@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 16 dic 15:06</title>
+<title>Morochos Facility OS EC · 16 dic 15:20</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -1584,12 +1584,12 @@
   .rx-in1{display:flex;align-items:center;gap:8px;min-width:0} .rx-in1 b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
   .rx-no{min-width:26px;height:26px;border-radius:50%;background:#eceae2;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:0 0 auto}
   .rx-del{min-width:36px;min-height:36px;border:none;background:none;font-size:18px;cursor:pointer;color:#c0392b}
-  .rx-qs{display:flex;gap:6px;margin:6px 0}
+  .rx-qs{display:flex;gap:6px;margin:6px 0} .rx-qc{flex:1;min-width:0;display:flex;flex-direction:column} .rx-ql{font-size:12px;font-weight:600;color:#6b6a64;margin:0 0 2px 3px} .rx-qc .rx-q{min-height:46px}
   .rx-q{flex:1;min-height:50px;border:1px solid #d6d4cb;border-radius:12px;background:#fafaf7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px}
   .rx-q small{font-size:10.5px;color:#6b6a64} .rx-q b{font-size:19px;line-height:1.1} .rx-q em{font-style:normal;font-size:11px;color:#6b6a64}
   .rx-q.big{background:#eaf1fe;border-color:#4285f4}
   .rx-v{display:flex;align-items:baseline;justify-content:center;gap:4px;max-width:100%}
-  .rx-tin{width:130px;text-align:right;font-weight:700;margin:0}
+  .rx-ro{display:flex;align-items:center;font-weight:700;background:#f4f3ee}
   .rx-ac{display:flex;gap:6px;flex-wrap:wrap} .rx-ac .rx-b{flex:1;min-width:52px;min-height:40px;font-size:13.5px;padding:0 8px;white-space:nowrap}
   .rx-ie{margin-top:8px} .rx-dif{font-size:13.5px;font-weight:600;color:#8a5200;margin:4px 0}
   .rx-warn{background:#fde8e6;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px;margin-top:6px}
@@ -7759,6 +7759,7 @@ function tabs(){
 function render(){
   const r = $('#rx-root'); if(!r) return;
   let h;
+  if(!R.d || kPaso() !== 'prov') R.escribiendo = false;
   if(R.d) h = vFlujo();
   else if(R.det) h = vDetalle();
   else h = tabs() + (R.tab === 'porrec' ? vPorRecibir() : R.tab === 'hist' ? vHist() : vNueva());
@@ -7778,7 +7779,7 @@ function vProveedor(){
   const todos = provsFrecuentes(), q = norm(R.q), lista = q ? todos.filter(n => norm(n).indexOf(q) >= 0) : todos;
   const exacto = todos.some(n => norm(n) === q);
   const sel = R.d ? R.d.proveedor : '';
-  return '<div class="rx-card"><h3>¿Quién entrega?</h3><input class="rx-in" id="rx-q" data-focus placeholder="Buscar o escribir proveedor…" autocomplete="off" value="' + esc(R.q) + '">' +
+  return '<div class="rx-card"><h3>¿Quién entrega?</h3><input class="rx-in" id="rx-q"' + (R.escribiendo ? ' data-focus' : '') + ' placeholder="Buscar o escribir proveedor…" autocomplete="off" value="' + esc(R.q) + '">' +
     '<div class="rx-chips col">' + lista.slice(0, 60).map(n => '<button class="rx-chip ' + (sel === n ? 'on' : '') + '" data-rx="prov-pick" data-v="' + esc(n) + '">' + (todos.indexOf(n) + 1) + '. ' + esc(n) + '</button>').join('') + '</div>' +
     (q && !exacto ? '<button class="rx-b ac" data-rx="prov-add">＋ Agregar «' + esc(R.q.trim()) + '» como proveedor nuevo</button>' : '') +
     (!todos.length && !q ? '<div class="rx-mu">Todavía no hay proveedores. Escribe el nombre y agrégalo.</div>' : '') + '</div>';
@@ -7821,9 +7822,9 @@ function itemCard(it, i){
   const difs = c.estado === 'pend' ? '' : '<div class="rx-dif">' + (c.falt > 0 ? '− Faltan ' + fmt(c.falt) + ' ' + esc(u) + ' ' : '') + (c.sob > 0 ? '+ Sobran ' + fmt(c.sob) + ' ' + esc(u) + ' ' : '') + (c.rech > 0 ? '✖ Rechazado ' + fmt(c.rech) + ' ' + esc(u) : '') + '</div>';
   const extra = [it.peso_valor > 0 ? '⚖ ' + fmt(it.peso_valor) + ' ' + (it.peso_unidad || 'kg') : '', it.temperatura_c != null ? '🌡 ' + fmt(it.temperatura_c) + ' °C' : '', it.lote_proveedor ? '🏷 ' + esc(it.lote_proveedor) : '', it.vence ? 'Vence ' + esc(it.vence) : ''].filter(Boolean).join(' · ');
   return '<div class="rx-it st-' + c.estado + '" id="rxit-' + i + '"><div class="rx-ih"><div class="rx-in1"><span class="rx-no">' + (i + 1) + '</span><b>' + esc(it.nombre) + '</b>' + (it.presentacion ? '<span class="rx-mu"> · ' + esc(it.presentacion) + '</span>' : '') + (it.provisional ? '<span class="rx-tag prov">nuevo</span>' : '') + '</div><button class="rx-del" data-rx="it-del" data-i="' + i + '" aria-label="Quitar">🗑</button></div>' +
-    '<div class="rx-qs"><button class="rx-q" data-rx="it-fac" data-i="' + i + '"><small>' + (R.d && R.d.orden_compra_id ? 'Pedido' : 'Facturado') + '</small><span class="rx-v"><b>' + (it.facturado != null ? fmt(it.facturado) : '—') + '</b> <em>' + esc(u) + '</em></span></button>' +
-    '<button class="rx-q big" data-rx="it-rec" data-i="' + i + '"><small>Recibido</small><span class="rx-v"><b>' + (it.revisado ? fmt(c.rec) : '—') + '</b> <em>' + esc(u) + '</em></span></button>' +
-    '<button class="rx-q" data-rx="it-precio" data-i="' + i + '"><small>Precio</small><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b></button></div>' +
+    '<div class="rx-qs"><div class="rx-qc"><div class="rx-ql">' + (R.d && R.d.orden_compra_id ? 'Pedido' : 'Facturado') + '</div><button class="rx-q" data-rx="it-fac" data-i="' + i + '"><span class="rx-v"><b>' + (it.facturado != null ? fmt(it.facturado) : '—') + '</b> <em>' + esc(u) + '</em></span></button></div>' +
+    '<div class="rx-qc"><div class="rx-ql">Recibido</div><button class="rx-q big" data-rx="it-rec" data-i="' + i + '"><span class="rx-v"><b>' + (it.revisado ? fmt(c.rec) : '—') + '</b> <em>' + esc(u) + '</em></span></button></div>' +
+    '<div class="rx-qc"><div class="rx-ql">Precio</div><button class="rx-q" data-rx="it-precio" data-i="' + i + '"><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b></button></div></div>' +
     '<div class="rx-ac">' +
     '<button class="rx-b ' + (c.estado === 'ok' ? 'okon' : '') + '" data-rx="it-ok" data-i="' + i + '"' + (it.facturado > 0 ? '' : ' disabled') + '>Todo correcto</button><button class="rx-b" data-rx="it-det" data-i="' + i + '">✎ Detalle</button></div>' +
     (tag || difs || extra ? '<div class="rx-ie">' + tag + difs + (extra ? '<div class="rx-mu">' + extra + '</div>' : '') + (frio ? '<div class="rx-warn">⚠ Temperatura alta · ' + cold.txt + '</div>' : '') + '</div>' : '') +
@@ -7835,9 +7836,9 @@ function vProductos(){
   return '<div class="rx-card"><div class="rx-ph"><b>' + esc(d.proveedor) + '</b><span class="rx-mu">' + d.items.length + ' producto' + (d.items.length === 1 ? '' : 's') + '</span></div></div>' +
     d.items.map(itemCard).join('') +
     '<button class="rx-b ac big" data-rx="add-abrir">＋ Agregar producto</button>' +
-    '<div class="rx-card"><div class="rx-sr"><span class="rx-sn"><b>Subtotal</b></span><b>$' + fmt(subFac(d)) + '</b></div>' +
-    '<div class="rx-sr"><span class="rx-sn"><b>IVA $</b></span><input class="rx-in rx-tin" id="rx-iva" inputmode="decimal" placeholder="0,00" autocomplete="off" value="' + (d.iva_factura > 0 ? esc(String(d.iva_factura).replace('.', ',')) : '') + '"></div>' +
-    '<div class="rx-sr"><span class="rx-sn"><b>Total $</b></span><input class="rx-in rx-tin" id="rx-tot" inputmode="decimal" placeholder="' + (subFac(d) > 0 ? esc(String(Math.round((subFac(d) + (d.iva_factura || 0)) * 100) / 100).replace('.', ',')) : '0,00') + '" autocomplete="off" value="' + (d.total_factura > 0 ? esc(String(d.total_factura).replace('.', ',')) : '') + '"></div></div>' +
+    '<div class="rx-card"><div class="rx-two"><div class="rx-dq"><span>Subtotal</span><div class="rx-in rx-ro">$' + fmt(subFac(d)) + '</div></div>' +
+    '<label class="rx-dq"><span>IVA $</span><input class="rx-in" id="rx-iva" inputmode="decimal" placeholder="0,00" autocomplete="off" value="' + (d.iva_factura > 0 ? esc(String(d.iva_factura).replace('.', ',')) : '') + '"></label></div>' +
+    '<label class="rx-dq"><span>Total $</span><input class="rx-in" id="rx-tot" inputmode="decimal" placeholder="' + (subFac(d) > 0 ? esc(String(Math.round((subFac(d) + (d.iva_factura || 0)) * 100) / 100).replace('.', ',')) : '0,00') + '" autocomplete="off" value="' + (d.total_factura > 0 ? esc(String(d.total_factura).replace('.', ',')) : '') + '"></label></div>' +
     (d.items.length ? '' : '<div class="rx-mu c">Agrega lo que llegó. Si coincide con la factura, toca ✔ Todo correcto.</div>');
 }
 function vConfirmar(){
@@ -8195,7 +8196,7 @@ function siguiente(){
 document.addEventListener('click', onClick);
 document.addEventListener('input', e => {
   const t = e.target; if(!t || !t.id) return;
-  if(t.id === 'rx-q'){ R.q = t.value; if(R.d && kPaso() === 'prov'){ const ps = $('#rx-root .rx-card'); R.noFocus = false; render(); } }
+  if(t.id === 'rx-q'){ R.q = t.value; R.escribiendo = true; if(R.d && kPaso() === 'prov'){ const ps = $('#rx-root .rx-card'); R.noFocus = false; render(); } }
   else if(t.id === 'rx-hq'){ R.fq = t.value; render(); }
   else if(t.id === 'rx-doc' && R.d){ R.d.documento = t.value.trim(); guardar(); }
   else if(t.id === 'rx-ffac' && R.d){ R.d.fecha_factura = t.value; guardar(); }
