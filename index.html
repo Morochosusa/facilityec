@@ -7609,7 +7609,7 @@ document.addEventListener('DOMContentLoaded', pintar); if(document.readyState !=
      inventario_bodega / inventario_materia_prima  existencias que suben al confirmar
      proveedores               proveedores guardados
    recepciones_bodega/{id} = { empresa, bodega, establecimiento, estado:'borrador'|'confirmada'|'anulada',
-     proveedor, proveedor_id, documento, destino:'bodega'|'cocina'|'facility',
+     proveedor, proveedor_id, documento, fecha_factura, total_factura, destino:'bodega'|'cocina'|'facility',
      comprobante:{foto:bool, excepcion:{motivo, por}|null},
      items:[{producto_id, nombre, unidad, facturado, recibido, rechazado, aceptado, faltante, sobrante, diferencia,
              motivos:[faltante|sobrante|mal_estado|rechazado|otro], motivo_texto, estado_item, destino:'directo'|'procesamiento',
@@ -7720,7 +7720,7 @@ const hist = (accion, detalle) => ({ts:hoyIso(), accion:accion, por:quien(), det
 function nuevoBorrador(){
   const id = 'rec_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   R.id = id; R.step = 1; R.q = '';
-  R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:'', proveedor_id:null, documento:'', destino:'bodega', comprobante:{foto:false, excepcion:null},
+  R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:'', proveedor_id:null, documento:'', fecha_factura:'', total_factura:0, destino:'bodega', comprobante:{foto:false, excepcion:null},
     items:[], observaciones:'', responsable:R.resp || '', creado_por_email:mail(), orden_compra_id:null, historial:[hist('borrador creado')]};
   guardar(true);
 }
@@ -7807,7 +7807,8 @@ function vComprobante(){
     '<div class="rx-two"><label class="rx-b ac big" for="rx-foto-cam">📷 ' + (f || d.comprobante.foto ? 'Tomar otra' : 'Tomar foto') + '</label><label class="rx-b" for="rx-foto-img">🖼 Elegir imagen</label></div>' +
     '<input id="rx-foto-cam" class="rx-fin" type="file" accept="image/*" capture="environment"><input id="rx-foto-img" class="rx-fin" type="file" accept="image/*">' +
     (f || d.comprobante.foto ? '<button class="rx-lnk er" data-rx="foto-quitar">Quitar foto</button>' : '') +
-    '<input class="rx-in" id="rx-doc" placeholder="N.º de factura (opcional)" autocomplete="off" value="' + esc(d.documento) + '"></div>' +
+    '<input class="rx-in" id="rx-doc" placeholder="N.º de factura (opcional)" autocomplete="off" value="' + esc(d.documento) + '">' +
+    '<div class="rx-two"><label class="rx-dq"><span>Fecha de la factura</span><input type="date" class="rx-in" id="rx-ffac" value="' + esc(d.fecha_factura || '') + '"></label><label class="rx-dq"><span>Total de la factura $</span><input class="rx-in" id="rx-tot" inputmode="decimal" placeholder="0,00" autocomplete="off" value="' + (d.total_factura > 0 ? esc(String(d.total_factura).replace('.', ',')) : '') + '"></label></div></div>' +
     (exc ? '<div class="rx-card rx-aviso">⚠ Sin comprobante · <b>' + esc(exc.motivo) + '</b><button class="rx-lnk" data-rx="exc-quitar">Quitar excepción</button></div>' :
       (!(f || d.comprobante.foto) ? '<button class="rx-b" data-rx="sin-comp">No hay comprobante (excepción)</button>' : ''));
 }
@@ -7816,10 +7817,11 @@ function itemCard(it, i){
   const frio = cold && it.temperatura_c != null && it.temperatura_c > cold.max;
   const tag = c.estado === 'pend' ? '' : '<span class="rx-tag ' + c.estado + '">' + ETQ_EST[c.estado] + '</span>';
   const difs = c.estado === 'pend' ? '' : '<div class="rx-dif">' + (c.falt > 0 ? '− Faltan ' + fmt(c.falt) + ' ' + esc(u) + ' ' : '') + (c.sob > 0 ? '+ Sobran ' + fmt(c.sob) + ' ' + esc(u) + ' ' : '') + (c.rech > 0 ? '✖ Rechazado ' + fmt(c.rech) + ' ' + esc(u) : '') + '</div>';
-  const extra = [it.peso_valor > 0 ? '⚖ ' + fmt(it.peso_valor) + ' ' + (it.peso_unidad || 'kg') : '', it.temperatura_c != null ? '🌡 ' + fmt(it.temperatura_c) + ' °C' : '', it.precio_unitario > 0 ? '💲 $' + fmt(it.precio_unitario) : '', it.lote_proveedor ? '🏷 ' + esc(it.lote_proveedor) : '', it.vence ? 'Vence ' + esc(it.vence) : ''].filter(Boolean).join(' · ');
+  const extra = [it.peso_valor > 0 ? '⚖ ' + fmt(it.peso_valor) + ' ' + (it.peso_unidad || 'kg') : '', it.temperatura_c != null ? '🌡 ' + fmt(it.temperatura_c) + ' °C' : '', it.lote_proveedor ? '🏷 ' + esc(it.lote_proveedor) : '', it.vence ? 'Vence ' + esc(it.vence) : ''].filter(Boolean).join(' · ');
   return '<div class="rx-it st-' + c.estado + '" id="rxit-' + i + '"><div class="rx-ih"><div class="rx-in1"><span class="rx-no">' + (i + 1) + '</span><b>' + esc(it.nombre) + '</b>' + (it.presentacion ? '<span class="rx-mu"> · ' + esc(it.presentacion) + '</span>' : '') + (it.provisional ? '<span class="rx-tag prov">nuevo</span>' : '') + '</div><button class="rx-del" data-rx="it-del" data-i="' + i + '" aria-label="Quitar">🗑</button></div>' +
     '<div class="rx-qs"><button class="rx-q" data-rx="it-fac" data-i="' + i + '"><small>' + (R.d && R.d.orden_compra_id ? 'Pedido' : 'Facturado') + '</small><b>' + (it.facturado != null ? fmt(it.facturado) : '—') + '</b><em>' + esc(u) + '</em></button>' +
-    '<button class="rx-q big" data-rx="it-rec" data-i="' + i + '"><small>Recibido</small><b>' + (it.revisado ? fmt(c.rec) : '—') + '</b><em>' + esc(u) + '</em></button></div>' +
+    '<button class="rx-q big" data-rx="it-rec" data-i="' + i + '"><small>Recibido</small><b>' + (it.revisado ? fmt(c.rec) : '—') + '</b><em>' + esc(u) + '</em></button>' +
+    '<button class="rx-q" data-rx="it-precio" data-i="' + i + '"><small>Precio</small><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b><em>por ' + esc(u) + '</em></button></div>' +
     '<div class="rx-ac">' + (ent ? '<button class="rx-b" data-rx="it-menos" data-i="' + i + '">−</button><button class="rx-b" data-rx="it-mas" data-i="' + i + '">＋</button>' : '') +
     '<button class="rx-b ' + (c.estado === 'ok' ? 'okon' : '') + '" data-rx="it-ok" data-i="' + i + '"' + (it.facturado > 0 ? '' : ' disabled') + '>✔ Todo correcto</button><button class="rx-b" data-rx="it-det" data-i="' + i + '">✎ Detalle</button></div>' +
     (tag || difs || extra ? '<div class="rx-ie">' + tag + difs + (extra ? '<div class="rx-mu">' + extra + '</div>' : '') + (frio ? '<div class="rx-warn">⚠ Temperatura alta · ' + cold.txt + '</div>' : '') + '</div>' : '') +
@@ -7836,7 +7838,7 @@ function vConfirmar(){
   const d = R.d, its = d.items.map(it => ({it:it, c:calc(it)}));
   const nDif = its.filter(x => x.c.estado === 'diferencia' || x.c.estado === 'no_llego' || x.c.estado === 'rechazado').length, sinVinc = its.filter(x => !x.it.vinculado && x.c.acept > 0).length;
   const nom = empleados(), otro = R.respOtro || (R.resp && nom.indexOf(R.resp) < 0);
-  return '<div class="rx-card"><div class="rx-ph"><b>' + esc(d.proveedor) + '</b><span class="rx-mu">' + (d.comprobante.foto ? '📷 con comprobante' : (d.comprobante.excepcion ? '⚠ sin comprobante' : '')) + '</span></div>' + (d.documento ? '<div class="rx-mu">Factura ' + esc(d.documento) + '</div>' : '') + '</div>' +
+  return '<div class="rx-card"><div class="rx-ph"><b>' + esc(d.proveedor) + '</b><span class="rx-mu">' + (d.comprobante.foto ? '📷 con comprobante' : (d.comprobante.excepcion ? '⚠ sin comprobante' : '')) + '</span></div>' + (d.documento || d.total_factura > 0 ? '<div class="rx-mu">' + [d.documento ? 'Factura ' + esc(d.documento) : '', d.total_factura > 0 ? 'Total $' + fmt(d.total_factura) : ''].filter(Boolean).join(' · ') + '</div>' : '') + '</div>' +
     '<div class="rx-card"><h3>Productos</h3>' + its.map((x, i) => '<div class="rx-sr"><span class="rx-no">' + (i + 1) + '</span><div class="rx-sn"><b>' + esc(x.it.nombre) + '</b><div class="rx-mu">' + (x.c.falt > 0 ? 'Faltan ' + fmt(x.c.falt) + ' · ' : '') + (x.c.sob > 0 ? 'Sobran ' + fmt(x.c.sob) + ' · ' : '') + (x.c.rech > 0 ? 'Rechazado ' + fmt(x.c.rech) + ' · ' : '') + (x.it.destino === 'procesamiento' ? '⚙ a procesar' : '📦 a bodega') + (window.fxEstaciones ? ' · ' + esc(((fxEstaciones().filter(e => e.id === estDeItem(x.it))[0]) || {nombre:''}).nombre) : '') + (!x.it.vinculado ? ' · ⏳ por vincular' : '') + '</div></div><div class="rx-sa"><b>' + fmt(x.c.acept) + '</b><small>' + esc(x.it.unidad) + '</small></div></div>').join('') +
     '<div class="rx-mu">' + (nDif ? '⚠ ' + nDif + ' con diferencias. ' : '✔ Todo coincide con la factura. ') + (sinVinc ? sinVinc + ' sin inventario configurado: se guardan pero no suman existencias hasta vincularlos.' : '') + '</div></div>' +
     '<div class="rx-card"><h3>Destino</h3><div class="rx-chips">' + DESTINOS.map(x => '<button class="rx-chip ' + (d.destino === x[0] ? 'on' : '') + '" data-rx="dest" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div>' +
@@ -7856,7 +7858,7 @@ function abrirPedido(id){
   const ped = (window.bgPedidos ? bgPedidos() : []).filter(x => x.id === id)[0]; if(!ped){ toast('Ese pedido ya no está por recibir'); return; }
   const rid = 'rec_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   R.id = rid; R.q = ''; R.tab = 'porrec';
-  R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:ped.prov || '', proveedor_id:ped.prov ? 'prov_' + slug(ped.prov) : null, documento:'', destino:'bodega', comprobante:{foto:false, excepcion:null},
+  R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:ped.prov || '', proveedor_id:ped.prov ? 'prov_' + slug(ped.prov) : null, documento:'', fecha_factura:'', total_factura:0, destino:'bodega', comprobante:{foto:false, excepcion:null},
     items:ped.items.map(i => { const mp = i.dest === 'procesamiento', vinc = !!(catPor(i.producto_id) || R.mpCat[i.producto_id] || (window.bgEsMp && bgEsMp(i.producto_id)));
       return {producto_id:i.producto_id, nombre:i.nombre, presentacion:'', unidad:i.unidad || 'unidades', facturado:i.esperado, recibido:null, rechazado:0, motivos:[], motivo_texto:'', destino:mp ? 'procesamiento' : 'directo', provisional:false, vinculado:vinc, revisado:false,
         conservacion:vinc ? consDe(i.producto_id) : 'ambiente', temperatura_c:null, peso_valor:0, peso_unidad:'kg', precio_unitario:0, lote_proveedor:'', vence:'', nota_item:''}; }),
@@ -7964,7 +7966,6 @@ function renderDet(){
     ((it.motivos || []).indexOf('otro') >= 0 ? '<input class="rx-in" id="rx-mt" placeholder="¿Cuál?" autocomplete="off" value="' + esc(it.motivo_texto) + '">' : '') + '</div>' +
     '<div class="rx-dq"><span>🌡 Temperatura al recibir' + (cold ? ' <small>(' + cold.txt + ')</small>' : '') + '</span><div class="rx-two"><button class="rx-q" data-rx="det-temp"><b>' + (it.temperatura_c != null ? fmt(it.temperatura_c) : '—') + '</b><em>°C</em></button><button class="rx-b" data-rx="det-neg">❄ ±</button><button class="rx-b" data-rx="det-temp-x">Quitar</button></div></div>' +
     '<div class="rx-dq"><span>⚖ Peso total recibido</span><div class="rx-two"><button class="rx-q" data-rx="det-peso"><b>' + (it.peso_valor > 0 ? fmt(it.peso_valor) : '—') + '</b><em>' + esc(it.peso_unidad || 'kg') + '</em></button><button class="rx-b ' + (it.peso_unidad !== 'lb' ? 'okon' : '') + '" data-rx="det-pu" data-v="kg">kg</button><button class="rx-b ' + (it.peso_unidad === 'lb' ? 'okon' : '') + '" data-rx="det-pu" data-v="lb">lb</button></div></div>' +
-    '<div class="rx-dq"><span>💲 Precio por ' + esc(u) + '</span><div class="rx-two"><button class="rx-q" data-rx="det-precio"><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b><em>' + (it.precio_unitario > 0 && c.acept > 0 ? 'Total $' + fmt(Math.round(it.precio_unitario * c.acept * 100) / 100) : 'por ' + esc(u)) + '</em></button><button class="rx-b" data-rx="det-precio-x">Quitar</button></div></div>' +
     '<div class="rx-dq"><span>🏷 Lote y vencimiento</span><div class="rx-two"><input class="rx-in" id="rx-lote" placeholder="Lote" autocomplete="off" value="' + esc(it.lote_proveedor) + '"><input type="date" class="rx-in" id="rx-vence" value="' + esc(it.vence) + '"></div></div>' +
     '<div class="rx-dq"><span>📝 Nota</span><input class="rx-in" id="rx-nota" placeholder="Ej. empaque roto, olor…" autocomplete="off" value="' + esc(it.nota_item) + '"></div>' +
     '<div class="rx-two"><button class="rx-b ok" data-rx="det-ok">Guardar</button></div>');
@@ -8152,14 +8153,13 @@ function onClick(e){
     case 'it-menos': { const it = d.items[i]; setRec(i, (it.revisado ? it.recibido : (it.facturado || 0)) - 1); render(); break; }
     case 'it-mas': { const it = d.items[i]; setRec(i, (it.revisado ? it.recibido : (it.facturado || 0)) + 1); render(); break; }
     case 'it-det': abrirDet(i); break;
+    case 'it-precio': { const it = d.items[i]; num('Precio por ' + it.unidad, '$', it.precio_unitario || '', x => { it.precio_unitario = x > 0 ? x : 0; guardar(); render(); }); break; }
     case 'det-dest': leerDet(); d.items[R.m.i].destino = v; renderDet(); break;
     case 'det-est': leerDet(); d.items[R.m.i].estacion = v; guardar(); renderDet(); break;
     case 'det-rech': { leerDet(); const it = d.items[R.m.i]; num('Rechazado: ' + it.nombre, it.unidad, it.rechazado, x => { it.rechazado = r3(Math.min(x || 0, it.recibido || 0)); if(!it.revisado && it.recibido == null){ it.recibido = 0; } guardar(); renderDet(); }); break; }
     case 'det-mot': { leerDet(); const it = d.items[R.m.i], k = it.motivos.indexOf(v); if(k >= 0) it.motivos.splice(k, 1); else { it.motivos.push(v); if(it.rechazado <= 0 && (v === 'mal_estado' || v === 'rechazado') && it.recibido > 0) it.rechazado = it.recibido; } guardar(); renderDet(); break; }
     case 'det-temp': { leerDet(); const it = d.items[R.m.i]; num('Temperatura (°C)', '°C', it.temperatura_c != null ? Math.abs(it.temperatura_c) : '', x => { if(x != null) it.temperatura_c = (it.temperatura_c != null && it.temperatura_c < 0 ? -1 : 1) * x; guardar(); renderDet(); }); break; }
     case 'det-neg': { leerDet(); const it = d.items[R.m.i]; if(it.temperatura_c != null) it.temperatura_c = -it.temperatura_c; guardar(); renderDet(); break; }
-    case 'det-precio': { leerDet(); const it = d.items[R.m.i]; num('Precio por ' + it.unidad, '$', it.precio_unitario || '', x => { it.precio_unitario = x > 0 ? x : 0; guardar(); renderDet(); }); break; }
-    case 'det-precio-x': leerDet(); d.items[R.m.i].precio_unitario = 0; guardar(); renderDet(); break;
     case 'det-temp-x': leerDet(); d.items[R.m.i].temperatura_c = null; guardar(); renderDet(); break;
     case 'det-peso': { leerDet(); const it = d.items[R.m.i]; num('Peso total', it.peso_unidad || 'kg', it.peso_valor || '', x => { it.peso_valor = x || 0; guardar(); renderDet(); }); break; }
     case 'det-pu': leerDet(); d.items[R.m.i].peso_unidad = v; guardar(); renderDet(); break;
@@ -8184,7 +8184,7 @@ const paso1ok = n => { const d = R.d, ord = ordenPasos(d), antes = ord.slice(0, 
   return true; };
 function siguiente(){
   const d = R.d; if(!paso1ok(R.step + 1)) return false;
-  if(kPaso() === 'comp'){ const e = $('#rx-doc'); if(e) d.documento = e.value.trim(); }
+  if(kPaso() === 'comp'){ const e = $('#rx-doc'); if(e) d.documento = e.value.trim(); const f = $('#rx-ffac'), tt = $('#rx-tot'); if(f) d.fecha_factura = f.value; if(tt){ const n = parseFloat(String(tt.value).replace(',', '.')); d.total_factura = n > 0 ? Math.round(n * 100) / 100 : 0; } }
   R.step = Math.min(4, R.step + 1); guardar(); return true;
 }
 document.addEventListener('click', onClick);
@@ -8193,6 +8193,8 @@ document.addEventListener('input', e => {
   if(t.id === 'rx-q'){ R.q = t.value; if(R.d && kPaso() === 'prov'){ const ps = $('#rx-root .rx-card'); R.noFocus = false; render(); } }
   else if(t.id === 'rx-hq'){ R.fq = t.value; render(); }
   else if(t.id === 'rx-doc' && R.d){ R.d.documento = t.value.trim(); guardar(); }
+  else if(t.id === 'rx-ffac' && R.d){ R.d.fecha_factura = t.value; guardar(); }
+  else if(t.id === 'rx-tot' && R.d){ const n = parseFloat(String(t.value).replace(',', '.')); R.d.total_factura = n > 0 ? Math.round(n * 100) / 100 : 0; guardar(); }
   else if(t.id === 'rx-obs' && R.d){ R.d.observaciones = t.value.trim(); guardar(); }
   else if(t.id === 'rx-resp' && R.d){ R.resp = t.value.trim(); R.d.responsable = R.resp; }
   else if(t.id === 'rx-pq' && R.m && R.m.k === 'pick'){ R.m.q = t.value; R.m.keep = false; renderPick(); }
