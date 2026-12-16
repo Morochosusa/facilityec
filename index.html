@@ -1576,19 +1576,19 @@
   .rx-th{width:100%;max-height:260px;object-fit:contain;border-radius:12px;border:1px solid #e0ded6;background:#f6f5f1;margin-bottom:6px}
   .rx-big{width:100%;border-radius:10px}
   .rx-aviso{background:#fff7e0;border-color:#f0d58a}
-  .rx-it{background:#fff;border:1px solid #e0ded6;border-left:5px solid #c9c7be;border-radius:14px;padding:10px;margin-bottom:10px}
+  .rx-it{background:#fff;border:1px solid #e0ded6;border-left:5px solid #c9c7be;border-radius:14px;padding:8px 10px;margin-bottom:8px}
   .rx-it.st-ok{border-left-color:#1d9e75} .rx-it.st-diferencia{border-left-color:#e08a00} .rx-it.st-no_llego,.rx-it.st-rechazado{border-left-color:#e24b4a}
   .rx-it.flash{animation:rxf 1.2s}
   @keyframes rxf{0%,60%{background:#fff3cd}100%{background:#fff}}
   .rx-ih{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .rx-in1{display:flex;align-items:center;gap:8px;min-width:0} .rx-in1 b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+  .rx-in1{display:flex;align-items:center;gap:8px;min-width:0} .rx-in1 b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
   .rx-no{min-width:26px;height:26px;border-radius:50%;background:#eceae2;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:0 0 auto}
-  .rx-del{min-width:44px;min-height:44px;border:none;background:none;font-size:18px;cursor:pointer;color:#c0392b}
-  .rx-qs{display:flex;gap:8px;margin:8px 0}
-  .rx-q{flex:1;min-height:64px;border:1px solid #d6d4cb;border-radius:12px;background:#fafaf7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px}
-  .rx-q small{font-size:11px;color:#6b6a64} .rx-q b{font-size:24px;line-height:1.1} .rx-q em{font-style:normal;font-size:12px;color:#6b6a64}
+  .rx-del{min-width:36px;min-height:36px;border:none;background:none;font-size:18px;cursor:pointer;color:#c0392b}
+  .rx-qs{display:flex;gap:6px;margin:6px 0}
+  .rx-q{flex:1;min-height:50px;border:1px solid #d6d4cb;border-radius:12px;background:#fafaf7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px}
+  .rx-q small{font-size:10.5px;color:#6b6a64} .rx-q b{font-size:19px;line-height:1.1} .rx-q em{font-style:normal;font-size:11px;color:#6b6a64}
   .rx-q.big{background:#eaf1fe;border-color:#4285f4}
-  .rx-ac{display:flex;gap:8px;flex-wrap:wrap} .rx-ac .rx-b{flex:1;min-width:58px}
+  .rx-ac{display:flex;gap:6px;flex-wrap:wrap} .rx-ac .rx-b{flex:1;min-width:52px;min-height:40px;font-size:13.5px;padding:0 8px;white-space:nowrap}
   .rx-ie{margin-top:8px} .rx-dif{font-size:13.5px;font-weight:600;color:#8a5200;margin:4px 0}
   .rx-warn{background:#fde8e6;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px;margin-top:6px}
   .rx-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;background:#eceae2;color:#4a4a46;margin:2px 4px 2px 0}
@@ -7609,7 +7609,7 @@ document.addEventListener('DOMContentLoaded', pintar); if(document.readyState !=
      inventario_bodega / inventario_materia_prima  existencias que suben al confirmar
      proveedores               proveedores guardados
    recepciones_bodega/{id} = { empresa, bodega, establecimiento, estado:'borrador'|'confirmada'|'anulada',
-     proveedor, proveedor_id, documento, fecha_factura, total_factura, destino:'bodega'|'cocina'|'facility',
+     proveedor, proveedor_id, documento, fecha_factura, subtotal_factura, iva_factura, total_factura, destino:'bodega'|'cocina'|'facility',
      comprobante:{foto:bool, excepcion:{motivo, por}|null},
      items:[{producto_id, nombre, unidad, facturado, recibido, rechazado, aceptado, faltante, sobrante, diferencia,
              motivos:[faltante|sobrante|mal_estado|rechazado|otro], motivo_texto, estado_item, destino:'directo'|'procesamiento',
@@ -7646,7 +7646,7 @@ const DESTINOS = [['bodega', '📦 Bodega'], ['cocina', '🍳 Cocina'], ['facili
 const MOT_SIN_COMP = ['Proveedor sin factura', 'Factura llega después', 'Factura en otro papel', 'Otro'];
 const MOT_ANUL = ['Error de captura', 'Duplicada', 'Mercadería devuelta', 'Otro'];
 const PASO_NOM = {prov:'Proveedor', comp:'Comprobante', prod:'Productos', conf:'Confirmar'};
-const ordenPasos = d => (d && d.orden_compra_id) ? ['prod', 'prov', 'comp', 'conf'] : ['prov', 'comp', 'prod', 'conf'];   // un pedido por recibir empieza por los productos
+const ordenPasos = () => ['prov', 'prod', 'comp', 'conf'];   // igual en Nueva y en Por recibir
 const kPaso = () => ordenPasos(R.d)[R.step - 1];
 const nPaso = k => ordenPasos(R.d).indexOf(k) + 1;
 const COLD = {refrigerado:{max:5, txt:'Refrigerado: hasta 5 °C'}, congelado:{max:-12, txt:'Congelado: −12 °C o menos'}};
@@ -7720,7 +7720,7 @@ const hist = (accion, detalle) => ({ts:hoyIso(), accion:accion, por:quien(), det
 function nuevoBorrador(){
   const id = 'rec_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   R.id = id; R.step = 1; R.q = '';
-  R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:'', proveedor_id:null, documento:'', fecha_factura:'', total_factura:0, destino:'bodega', comprobante:{foto:false, excepcion:null},
+  R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:'', proveedor_id:null, documento:'', fecha_factura:'', total_factura:0, iva_factura:0, destino:'bodega', comprobante:{foto:false, excepcion:null},
     items:[], observaciones:'', responsable:R.resp || '', creado_por_email:mail(), orden_compra_id:null, historial:[hist('borrador creado')]};
   guardar(true);
 }
@@ -7808,7 +7808,7 @@ function vComprobante(){
     '<input id="rx-foto-cam" class="rx-fin" type="file" accept="image/*" capture="environment"><input id="rx-foto-img" class="rx-fin" type="file" accept="image/*">' +
     (f || d.comprobante.foto ? '<button class="rx-lnk er" data-rx="foto-quitar">Quitar foto</button>' : '') +
     '<input class="rx-in" id="rx-doc" placeholder="N.º de factura (opcional)" autocomplete="off" value="' + esc(d.documento) + '">' +
-    '<div class="rx-two"><label class="rx-dq"><span>Fecha de la factura</span><input type="date" class="rx-in" id="rx-ffac" value="' + esc(d.fecha_factura || '') + '"></label><label class="rx-dq"><span>Total de la factura $</span><input class="rx-in" id="rx-tot" inputmode="decimal" placeholder="0,00" autocomplete="off" value="' + (d.total_factura > 0 ? esc(String(d.total_factura).replace('.', ',')) : '') + '"></label></div></div>' +
+    '<label class="rx-dq"><span>Fecha de la factura</span><input type="date" class="rx-in" id="rx-ffac" value="' + esc(d.fecha_factura || '') + '"></label></div>' +
     (exc ? '<div class="rx-card rx-aviso">⚠ Sin comprobante · <b>' + esc(exc.motivo) + '</b><button class="rx-lnk" data-rx="exc-quitar">Quitar excepción</button></div>' :
       (!(f || d.comprobante.foto) ? '<button class="rx-b" data-rx="sin-comp">No hay comprobante (excepción)</button>' : ''));
 }
@@ -7821,17 +7821,21 @@ function itemCard(it, i){
   return '<div class="rx-it st-' + c.estado + '" id="rxit-' + i + '"><div class="rx-ih"><div class="rx-in1"><span class="rx-no">' + (i + 1) + '</span><b>' + esc(it.nombre) + '</b>' + (it.presentacion ? '<span class="rx-mu"> · ' + esc(it.presentacion) + '</span>' : '') + (it.provisional ? '<span class="rx-tag prov">nuevo</span>' : '') + '</div><button class="rx-del" data-rx="it-del" data-i="' + i + '" aria-label="Quitar">🗑</button></div>' +
     '<div class="rx-qs"><button class="rx-q" data-rx="it-fac" data-i="' + i + '"><small>' + (R.d && R.d.orden_compra_id ? 'Pedido' : 'Facturado') + '</small><b>' + (it.facturado != null ? fmt(it.facturado) : '—') + '</b><em>' + esc(u) + '</em></button>' +
     '<button class="rx-q big" data-rx="it-rec" data-i="' + i + '"><small>Recibido</small><b>' + (it.revisado ? fmt(c.rec) : '—') + '</b><em>' + esc(u) + '</em></button>' +
-    '<button class="rx-q" data-rx="it-precio" data-i="' + i + '"><small>Precio</small><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b><em>por ' + esc(u) + '</em></button></div>' +
+    '<button class="rx-q" data-rx="it-precio" data-i="' + i + '"><small>Precio</small><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b><em>' + (it.precio_unitario > 0 && c.acept > 0 ? 'Total $' + fmt(Math.round(it.precio_unitario * c.acept * 100) / 100) : 'por ' + esc(u)) + '</em></button></div>' +
     '<div class="rx-ac">' + (ent ? '<button class="rx-b" data-rx="it-menos" data-i="' + i + '">−</button><button class="rx-b" data-rx="it-mas" data-i="' + i + '">＋</button>' : '') +
     '<button class="rx-b ' + (c.estado === 'ok' ? 'okon' : '') + '" data-rx="it-ok" data-i="' + i + '"' + (it.facturado > 0 ? '' : ' disabled') + '>✔ Todo correcto</button><button class="rx-b" data-rx="it-det" data-i="' + i + '">✎ Detalle</button></div>' +
     (tag || difs || extra ? '<div class="rx-ie">' + tag + difs + (extra ? '<div class="rx-mu">' + extra + '</div>' : '') + (frio ? '<div class="rx-warn">⚠ Temperatura alta · ' + cold.txt + '</div>' : '') + '</div>' : '') +
     (!it.revisado && cold ? '<div class="rx-mu">🧊 Producto frío: anota la temperatura en Detalle.</div>' : '') + '</div>';
 }
+const subFac = d => Math.round(d.items.reduce((a, it) => a + (it.precio_unitario > 0 ? it.precio_unitario * calc(it).acept : 0), 0) * 100) / 100;
 function vProductos(){
   const d = R.d;
   return '<div class="rx-card"><div class="rx-ph"><b>' + esc(d.proveedor) + '</b><span class="rx-mu">' + d.items.length + ' producto' + (d.items.length === 1 ? '' : 's') + '</span></div></div>' +
     d.items.map(itemCard).join('') +
     '<button class="rx-b ac big" data-rx="add-abrir">＋ Agregar producto</button>' +
+    '<div class="rx-card"><h3>Totales</h3><div class="rx-sr"><span class="rx-sn"><b>Subtotal</b></span><b>$' + fmt(subFac(d)) + '</b></div>' +
+    '<div class="rx-two"><label class="rx-dq"><span>IVA $</span><input class="rx-in" id="rx-iva" inputmode="decimal" placeholder="0,00" autocomplete="off" value="' + (d.iva_factura > 0 ? esc(String(d.iva_factura).replace('.', ',')) : '') + '"></label>' +
+    '<label class="rx-dq"><span>Total factura $</span><input class="rx-in" id="rx-tot" inputmode="decimal" placeholder="' + (subFac(d) > 0 ? esc(String(Math.round((subFac(d) + (d.iva_factura || 0)) * 100) / 100).replace('.', ',')) : '0,00') + '" autocomplete="off" value="' + (d.total_factura > 0 ? esc(String(d.total_factura).replace('.', ',')) : '') + '"></label></div></div>' +
     (d.items.length ? '' : '<div class="rx-mu c">Agrega lo que llegó. Si coincide con la factura, toca ✔ Todo correcto.</div>');
 }
 function vConfirmar(){
@@ -7858,7 +7862,7 @@ function abrirPedido(id){
   const ped = (window.bgPedidos ? bgPedidos() : []).filter(x => x.id === id)[0]; if(!ped){ toast('Ese pedido ya no está por recibir'); return; }
   const rid = 'rec_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   R.id = rid; R.q = ''; R.tab = 'porrec';
-  R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:ped.prov || '', proveedor_id:ped.prov ? 'prov_' + slug(ped.prov) : null, documento:'', fecha_factura:'', total_factura:0, destino:'bodega', comprobante:{foto:false, excepcion:null},
+  R.d = {empresa:EMPRESA, bodega:BODEGA, establecimiento:BODEGA, modulo:'rx1', estado:'borrador', proveedor:ped.prov || '', proveedor_id:ped.prov ? 'prov_' + slug(ped.prov) : null, documento:'', fecha_factura:'', total_factura:0, iva_factura:0, destino:'bodega', comprobante:{foto:false, excepcion:null},
     items:ped.items.map(i => { const mp = i.dest === 'procesamiento', vinc = !!(catPor(i.producto_id) || R.mpCat[i.producto_id] || (window.bgEsMp && bgEsMp(i.producto_id)));
       return {producto_id:i.producto_id, nombre:i.nombre, presentacion:'', unidad:i.unidad || 'unidades', facturado:i.esperado, recibido:null, rechazado:0, motivos:[], motivo_texto:'', destino:mp ? 'procesamiento' : 'directo', provisional:false, vinculado:vinc, revisado:false,
         conservacion:vinc ? consDe(i.producto_id) : 'ambiente', temperatura_c:null, peso_valor:0, peso_unidad:'kg', precio_unitario:0, lote_proveedor:'', vence:'', nota_item:''}; }),
@@ -8033,7 +8037,7 @@ async function confirmar(){
       if(lr && (!sl.exists || (sl.data() || {}).recepcion_id)) throw new Error('DUP');
       const ts = SV();
       items.forEach(i => { if(i.entrada_generada) aInv(t, id, i, d, ts); });
-      t.set(rr, Object.assign({}, d, {estado:'confirmada', items:items, responsable:R.resp, entradas_generadas:true, pendiente_vinculacion:sinVinc, resultado:hayDif ? 'con_diferencias' : 'completa', proveedor_id:d.proveedor_id || null,
+      t.set(rr, Object.assign({}, d, {subtotal_factura:Math.round(items.reduce((a, i) => a + (i.precio_total || 0), 0) * 100) / 100, estado:'confirmada', items:items, responsable:R.resp, entradas_generadas:true, pendiente_vinculacion:sinVinc, resultado:hayDif ? 'con_diferencias' : 'completa', proveedor_id:d.proveedor_id || null,
         fecha:ts, fecha_iso:hoyIso(), fecha_actividad:ts, fecha_creacion:ts, paso:4, sin_compra:!lr, compra_id:lr ? d.orden_compra_id : null, requerimiento:lr ? true : false, secuencia:1, parcial:false, foto:!!(d.comprobante && d.comprobante.foto), historial:(d.historial || []).concat([hist('confirmada', hayDif ? 'con diferencias' : 'completa')])}));
       if(lr){ const acum = {}; items.forEach(i => { acum[i.producto_id] = i.recibido; }); t.update(lr, {recepciones_n:1, recibido_acum:acum, recepcion_ids:[id], recepcion_id:id, recepcion_parcial:false, recepcion_estado:hayDif ? 'con_diferencias' : 'completa', fecha_recepcion:ts, recibido_por:R.resp}); }
     });
@@ -8130,7 +8134,7 @@ function onClick(e){
     case 'step': if(d){ if(n > R.step && !paso1ok(n)) break; R.step = n; guardar(); render(); window.scrollTo(0, 0); } break;
     case 'atras': R.step = Math.max(1, R.step - 1); guardar(); render(); window.scrollTo(0, 0); break;
     case 'sig': if(!siguiente()) break; render(); window.scrollTo(0, 0); break;
-    case 'prov-pick': d.proveedor = v; d.proveedor_id = 'prov_' + slug(v); R.q = ''; R.step = nPaso('comp'); guardar(); render(); window.scrollTo(0, 0); break;
+    case 'prov-pick': d.proveedor = v; d.proveedor_id = 'prov_' + slug(v); R.q = ''; R.step = nPaso('prod'); guardar(); render(); window.scrollTo(0, 0); break;
     case 'prov-add': { const nom = R.q.trim(); if(!nom) break; if(!R.provs.some(p => norm(p.nombre) === norm(nom))) db.collection('proveedores').doc('prov_' + slug(nom)).set({nombre:nom, telefono:'', productos:'', creado:SV()}, {merge:true}).catch(er => console.error(er)); d.proveedor = nom; d.proveedor_id = 'prov_' + slug(nom); R.q = ''; R.step = 2; guardar(); render(); window.scrollTo(0, 0); break; }
     case 'foto-ver': verFoto(id); break;
     case 'foto-quitar': d.comprobante.foto = false; delete R.foto[R.id]; db.collection('recepcion_fotos').doc(R.id).delete().catch(() => {}); guardar(); render(); break;
@@ -8184,7 +8188,8 @@ const paso1ok = n => { const d = R.d, ord = ordenPasos(d), antes = ord.slice(0, 
   return true; };
 function siguiente(){
   const d = R.d; if(!paso1ok(R.step + 1)) return false;
-  if(kPaso() === 'comp'){ const e = $('#rx-doc'); if(e) d.documento = e.value.trim(); const f = $('#rx-ffac'), tt = $('#rx-tot'); if(f) d.fecha_factura = f.value; if(tt){ const n = parseFloat(String(tt.value).replace(',', '.')); d.total_factura = n > 0 ? Math.round(n * 100) / 100 : 0; } }
+  if(kPaso() === 'comp'){ const e = $('#rx-doc'); if(e) d.documento = e.value.trim(); const f = $('#rx-ffac'), tt = $('#rx-tot'); if(f) d.fecha_factura = f.value; }
+  if(kPaso() === 'prod'){ const iv = $('#rx-iva'); if(iv){ const m = parseFloat(String(iv.value).replace(',', '.')); d.iva_factura = m > 0 ? Math.round(m * 100) / 100 : 0; } const tt = $('#rx-tot'); if(tt){ const n = parseFloat(String(tt.value).replace(',', '.')); d.total_factura = n > 0 ? Math.round(n * 100) / 100 : 0; } }
   R.step = Math.min(4, R.step + 1); guardar(); return true;
 }
 document.addEventListener('click', onClick);
@@ -8194,6 +8199,7 @@ document.addEventListener('input', e => {
   else if(t.id === 'rx-hq'){ R.fq = t.value; render(); }
   else if(t.id === 'rx-doc' && R.d){ R.d.documento = t.value.trim(); guardar(); }
   else if(t.id === 'rx-ffac' && R.d){ R.d.fecha_factura = t.value; guardar(); }
+  else if(t.id === 'rx-iva' && R.d){ const n = parseFloat(String(t.value).replace(',', '.')); R.d.iva_factura = n > 0 ? Math.round(n * 100) / 100 : 0; guardar(); }
   else if(t.id === 'rx-tot' && R.d){ const n = parseFloat(String(t.value).replace(',', '.')); R.d.total_factura = n > 0 ? Math.round(n * 100) / 100 : 0; guardar(); }
   else if(t.id === 'rx-obs' && R.d){ R.d.observaciones = t.value.trim(); guardar(); }
   else if(t.id === 'rx-resp' && R.d){ R.resp = t.value.trim(); R.d.responsable = R.resp; }
