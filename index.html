@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 16 dic 15:50</title>
+<title>Morochos Facility OS EC · 16 dic 16:20</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -6762,7 +6762,7 @@ function vProvLista(E){
       [['ambiente', 'Ambiente'], ['refrigerado', 'Refrigerado'], ['congelado', 'Congelado']].map(c => '<button class="ivb ' + (A.cons === c[0] ? 'on' : '') + '" data-bg="pl-c" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
       '<div class="bg-acts"><button class="ivb" data-bg="pl-x">Cancelar</button><button class="ivb okb" data-bg="pl-ok">' + (A.idx != null ? 'Guardar cambios' : 'Agregar') + '</button></div>';
   } else {
-    const q = String(A.q || '').toLowerCase(), ids = l.map(x => x.id), ocupados = {}, lista = (B.provs.forEach(pv => { if(pv.id !== E.id) (pv.lista || []).forEach(x => { if(x.id) ocupados[x.id] = 1; }); }), provItems()).filter(it => !ocupados[it.id] && (!q || String(it.nombre).toLowerCase().indexOf(q) >= 0));
+    const q = String(A.q || '').toLowerCase(), ids = l.map(x => x.id), ocupados = {}, lista = (B.provs.forEach(pv => { if(pv.id !== E.id) (pv.lista || []).forEach(x => { if(x.id) ocupados[x.id] = 1; }); }), provItems().concat((window.ivItems ? window.ivItems() : []).filter(it => window.fxProv && window.fxProv.de(it.id) && window.fxProv.de(it.id) === E.orig && !provItems().some(x => x.id === it.id)))).filter(it => !ocupados[it.id] && !(window.fxProv && window.fxProv.de(it.id) && window.fxProv.de(it.id) !== (E.orig || E.nombre)) && (!q || String(it.nombre).toLowerCase().indexOf(q) >= 0));
     h += '<div class="iv-f"><label>Elige los productos que vende (toca para marcar)</label><input class="bg-obs" id="bg-plq" placeholder="Buscar…" autocomplete="off" value="' + esc(A.q || '') + '"></div>' +
       lista.map(it => '<button class="ivb' + (ids.indexOf(it.id) >= 0 ? ' on' : '') + '" style="display:block;width:100%;text-align:left;margin:4px 0" data-bg="pl-b" data-id="' + esc(it.id) + '">' + (ids.indexOf(it.id) >= 0 ? '☑ ' : '☐ ') + esc(it.nombre) + ' <span class="mu">' + esc(it.uCompra || it.uAlmacen || it.unidad || '') + '</span></button>').join('') +
       '<div class="bg-acts"><button class="ivb okb" data-bg="pl-x">Listo · ' + ids.length + ' marcados</button></div>';
@@ -7403,7 +7403,7 @@ document.addEventListener('click', e => {
     case 'foto-x': { const o = $('#bg-fotov'); if(o) o.className = ''; break; }
     case 'prov-abrir': cambiarVista('provs'); break;
     case 'prov-lista': B.pm = null; render(); break;
-    case 'prov-nuevo': B.pm = {ed:{id:null, nombre:'', razon:'', telefono:'', productos:'', destino:'', lista:[]}}; render(); window.scrollTo(0, 0); break;
+    case 'prov-nuevo': B.pm = {ed:{id:null, orig:'', nombre:'', razon:'', telefono:'', productos:'', destino:'', lista:[]}}; render(); window.scrollTo(0, 0); break;
     case 'pl-add': plSync(); B.pm.ed.add = {tipo:'bodega', nombre:'', unidad:'kg', cons:'ambiente', q:''}; render(); break;
     case 'pl-edit': { plSync(); const i = parseInt(t.getAttribute('data-i'), 10), x = B.pm.ed.lista[i]; if(!x) break; B.pm.ed.add = {tipo:'mp', nombre:x.nombre, unidad:x.unidad || 'kg', cons:x.cons || 'ambiente', pres:x.pres || '', q:'', idx:i}; render(); break; }
     case 'pl-x': plSync(); B.pm.ed.add = null; render(); break;
@@ -7419,10 +7419,10 @@ document.addEventListener('click', e => {
       const mid = 'mp_' + (nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'x');
       db.collection('catalogo_materia_prima').doc(mid).set({nombre:nombre, unidad:A.unidad, conservacion:A.cons, empresa:EMPRESA, creado:SV()}, {merge:true}).catch(er => console.error(er));
       E.lista.push({id:mid, nombre:nombre, unidad:A.unidad, tipo:'mp', cons:A.cons, pres:String(A.pres || '').trim()}); E.add = null; render(); break; }
-    case 'prov-ed': { const p = B.provs.filter(x => x.id === id)[0]; if(p){ B.pm = {ed:{id:p.id, nombre:p.nombre || '', razon:p.razon_social || '', telefono:p.telefono || '', productos:p.productos || '', destino:p.destino || '', lista:(p.lista || []).map(x => Object.assign({}, x))}}; render(); window.scrollTo(0, 0); } break; }
+    case 'prov-ed': { const p = B.provs.filter(x => x.id === id)[0]; if(p){ const lst0 = (p.lista || []).map(x => Object.assign({}, x)); if(window.fxProv) (window.ivItems ? window.ivItems() : []).forEach(it => { if(window.fxProv.de(it.id) === p.nombre && !lst0.some(x => x.id === it.id)) lst0.push({id:it.id, nombre:it.nombre, unidad:it.uCompra || it.uAlmacen || it.unidad || '', tipo:'bodega'}); }); B.pm = {ed:{id:p.id, orig:p.nombre || '', nombre:p.nombre || '', razon:p.razon_social || '', telefono:p.telefono || '', productos:p.productos || '', destino:p.destino || '', lista:lst0}}; render(); window.scrollTo(0, 0); } break; }
     case 'prov-del': { const p = B.provs.filter(x => x.id === id)[0]; if(!p) break; db.collection('proveedores').doc(id).delete().then(() => snack('<b>Proveedor borrado</b><br>' + esc(p.nombre), () => db.collection('proveedores').doc(id).set({nombre:p.nombre, destino:p.destino || '', telefono:p.telefono || '', productos:p.productos || '', lista:p.lista || []}))).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
     case 'prov-guardar': { const n = ($('#bg-pn') || {}).value, t0 = ($('#bg-pt') || {}).value, pp = ($('#bg-pp') || {}).value; const nombre = String(n || '').trim(); if(!nombre){ toast('Escribe el nombre comercial'); break; }
-      const ed = B.pm && B.pm.ed, did = (ed && ed.id) || slugProv(nombre); plSync(); const rz = String((ed && ed.razon) || '').trim(); const lst = (ed && ed.lista) || []; const dest = 'facility'; db.collection('proveedores').doc(did).set(Object.assign(B.provs.some(x => x.id === did && x.creado) ? {} : {creado:SV()}, {nombre:nombre, razon_social:rz, destino:dest, telefono:String(t0 || '').trim(), productos:lst.map(x => x.nombre).join(', '), lista:lst, actualizado:SV()}), {merge:true}).then(() => { B.pm = null; render(); toast('Proveedor guardado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
+      const ed = B.pm && B.pm.ed, did = (ed && ed.id) || slugProv(nombre); plSync(); const rz = String((ed && ed.razon) || '').trim(); const lst = (ed && ed.lista) || []; const dest = 'facility'; db.collection('proveedores').doc(did).set(Object.assign(B.provs.some(x => x.id === did && x.creado) ? {} : {creado:SV()}, {nombre:nombre, razon_social:rz, destino:dest, telefono:String(t0 || '').trim(), productos:lst.map(x => x.nombre).join(', '), lista:lst, actualizado:SV()}), {merge:true}).then(() => { if(window.fxProv){ const ids = lst.map(x => x.id); lst.forEach(x => { if(window.fxProv.de(x.id) !== nombre) window.fxProv.set(x.id, nombre); }); if(ed && ed.orig) (window.ivItems ? window.ivItems() : []).forEach(it => { if(window.fxProv.de(it.id) === ed.orig && ids.indexOf(it.id) < 0) window.fxProv.set(it.id, ''); }); } B.pm = null; render(); toast('Proveedor guardado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
     case 'prov-pick': { const l = lAct(); if(l){ draftDe(l).prov = v; LSs('draft', B.draft); render(); } break; }
     case 'mp-del-lista': { if(!window.MODO_PRUEBA) break; if(t.getAttribute('data-ok') !== '1'){ t.setAttribute('data-ok', '1'); t.textContent = 'Toca otra vez para borrar'; setTimeout(() => { if(t.isConnected){ t.removeAttribute('data-ok'); t.textContent = '🗑 Borrar este pedido (prueba)'; } }, 4000); break; }
       db.collection('listas_compra').doc(id).delete().then(() => { delete B.draft[id]; LSs('draft', B.draft); toast('Pedido de prueba borrado'); }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
@@ -7775,7 +7775,7 @@ function vProveedor(){
   const sel = R.d ? R.d.proveedor : '';
   return '<div class="rx-card"><h3>¿Quién entrega?</h3><input class="rx-in" id="rx-q"' + (R.escribiendo ? ' data-focus' : '') + ' placeholder="Buscar proveedor…" autocomplete="off" value="' + esc(R.q) + '">' +
     '<div class="rx-chips col">' + lista.slice(0, 60).map(n => '<button class="rx-chip ' + (sel === n ? 'on' : '') + '" data-rx="prov-pick" data-v="' + esc(n) + '">' + (todos.indexOf(n) + 1) + '. ' + esc(n) + '</button>').join('') + '</div>' +
-    (!todos.length ? '<div class="rx-mu">Todavía no hay proveedores. Regístralos en Proveedores.</div>' : (q && !lista.length ? '<div class="rx-mu">No existe. Regístralo en Proveedores.</div>' : '')) + '</div>';
+    (!lista.length ? '<div class="rx-b" style="text-align:center;font-weight:700">Registre en Proveedores</div>' : '') + '</div>';
 }
 function vNueva(){
   return '<div class="rx-card rx-hero"><h3>Recibir mercadería</h3><div class="rx-mu">Sin orden de compra. Elige quién entrega, fotografía la factura y anota lo que llegó.</div><button class="rx-b ac big" data-rx="nuevo">＋ Nueva recepción</button></div>';
@@ -9026,6 +9026,7 @@ function guardarDato(pid, campo, val){
 }
 const provDeProd = pid => fichaRaw(pid).proveedor || ((F.dat[pid] || {}).proveedor) || '';
 function provSet(pid, nom){ if(!fichaSet(pid, {proveedor:nom || ''})) guardarDato(pid, 'proveedor', nom || ''); }
+window.fxProv = {de:provDeProd, set:provSet};
 const fichaRaw = id => { try { return (window.ivFicha && window.ivFicha(id)) || {}; } catch(e){ return {}; } };
 function fichaSet(pid, obj){ if(!catPor(pid)) return false; db.collection('inventario_fichas').doc(pid).set(Object.assign({}, obj, {actualizado:SV(), actualizado_por:mail()}), {merge:true}).catch(er => { console.error(er); toast(errTxt(er)); }); return true; }
 const CONS = [['ambiente', 'Ambiente'], ['refrigerado', '🧊 Refrigerado'], ['congelado', '❄️ Congelado']];
