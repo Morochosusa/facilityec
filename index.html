@@ -1588,6 +1588,8 @@
   .rx-q{flex:1;min-height:50px;border:1px solid #d6d4cb;border-radius:12px;background:#fafaf7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px}
   .rx-q small{font-size:10.5px;color:#6b6a64} .rx-q b{font-size:19px;line-height:1.1} .rx-q em{font-style:normal;font-size:11px;color:#6b6a64}
   .rx-q.big{background:#eaf1fe;border-color:#4285f4}
+  .rx-v{display:flex;align-items:baseline;justify-content:center;gap:4px;max-width:100%}
+  .rx-tin{width:130px;text-align:right;font-weight:700;margin:0}
   .rx-ac{display:flex;gap:6px;flex-wrap:wrap} .rx-ac .rx-b{flex:1;min-width:52px;min-height:40px;font-size:13.5px;padding:0 8px;white-space:nowrap}
   .rx-ie{margin-top:8px} .rx-dif{font-size:13.5px;font-weight:600;color:#8a5200;margin:4px 0}
   .rx-warn{background:#fde8e6;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px;margin-top:6px}
@@ -7813,17 +7815,17 @@ function vComprobante(){
       (!(f || d.comprobante.foto) ? '<button class="rx-b" data-rx="sin-comp">No hay comprobante (excepción)</button>' : ''));
 }
 function itemCard(it, i){
-  const c = calc(it), u = it.unidad || 'unid.', ent = UNI_ENTERA(u), cold = COLD[it.conservacion];
+  const c = calc(it), u = it.unidad || 'unid.', cold = COLD[it.conservacion];
   const frio = cold && it.temperatura_c != null && it.temperatura_c > cold.max;
   const tag = c.estado === 'pend' ? '' : '<span class="rx-tag ' + c.estado + '">' + ETQ_EST[c.estado] + '</span>';
   const difs = c.estado === 'pend' ? '' : '<div class="rx-dif">' + (c.falt > 0 ? '− Faltan ' + fmt(c.falt) + ' ' + esc(u) + ' ' : '') + (c.sob > 0 ? '+ Sobran ' + fmt(c.sob) + ' ' + esc(u) + ' ' : '') + (c.rech > 0 ? '✖ Rechazado ' + fmt(c.rech) + ' ' + esc(u) : '') + '</div>';
   const extra = [it.peso_valor > 0 ? '⚖ ' + fmt(it.peso_valor) + ' ' + (it.peso_unidad || 'kg') : '', it.temperatura_c != null ? '🌡 ' + fmt(it.temperatura_c) + ' °C' : '', it.lote_proveedor ? '🏷 ' + esc(it.lote_proveedor) : '', it.vence ? 'Vence ' + esc(it.vence) : ''].filter(Boolean).join(' · ');
   return '<div class="rx-it st-' + c.estado + '" id="rxit-' + i + '"><div class="rx-ih"><div class="rx-in1"><span class="rx-no">' + (i + 1) + '</span><b>' + esc(it.nombre) + '</b>' + (it.presentacion ? '<span class="rx-mu"> · ' + esc(it.presentacion) + '</span>' : '') + (it.provisional ? '<span class="rx-tag prov">nuevo</span>' : '') + '</div><button class="rx-del" data-rx="it-del" data-i="' + i + '" aria-label="Quitar">🗑</button></div>' +
-    '<div class="rx-qs"><button class="rx-q" data-rx="it-fac" data-i="' + i + '"><small>' + (R.d && R.d.orden_compra_id ? 'Pedido' : 'Facturado') + '</small><b>' + (it.facturado != null ? fmt(it.facturado) : '—') + '</b><em>' + esc(u) + '</em></button>' +
-    '<button class="rx-q big" data-rx="it-rec" data-i="' + i + '"><small>Recibido</small><b>' + (it.revisado ? fmt(c.rec) : '—') + '</b><em>' + esc(u) + '</em></button>' +
-    '<button class="rx-q" data-rx="it-precio" data-i="' + i + '"><small>Precio</small><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b><em>' + (it.precio_unitario > 0 && c.acept > 0 ? 'Total $' + fmt(Math.round(it.precio_unitario * c.acept * 100) / 100) : 'por ' + esc(u)) + '</em></button></div>' +
-    '<div class="rx-ac">' + (ent ? '<button class="rx-b" data-rx="it-menos" data-i="' + i + '">−</button><button class="rx-b" data-rx="it-mas" data-i="' + i + '">＋</button>' : '') +
-    '<button class="rx-b ' + (c.estado === 'ok' ? 'okon' : '') + '" data-rx="it-ok" data-i="' + i + '"' + (it.facturado > 0 ? '' : ' disabled') + '>✔ Todo correcto</button><button class="rx-b" data-rx="it-det" data-i="' + i + '">✎ Detalle</button></div>' +
+    '<div class="rx-qs"><button class="rx-q" data-rx="it-fac" data-i="' + i + '"><small>' + (R.d && R.d.orden_compra_id ? 'Pedido' : 'Facturado') + '</small><span class="rx-v"><b>' + (it.facturado != null ? fmt(it.facturado) : '—') + '</b> <em>' + esc(u) + '</em></span></button>' +
+    '<button class="rx-q big" data-rx="it-rec" data-i="' + i + '"><small>Recibido</small><span class="rx-v"><b>' + (it.revisado ? fmt(c.rec) : '—') + '</b> <em>' + esc(u) + '</em></span></button>' +
+    '<button class="rx-q" data-rx="it-precio" data-i="' + i + '"><small>Precio</small><b>' + (it.precio_unitario > 0 ? '$' + fmt(it.precio_unitario) : '—') + '</b></button></div>' +
+    '<div class="rx-ac">' +
+    '<button class="rx-b ' + (c.estado === 'ok' ? 'okon' : '') + '" data-rx="it-ok" data-i="' + i + '"' + (it.facturado > 0 ? '' : ' disabled') + '>Todo correcto</button><button class="rx-b" data-rx="it-det" data-i="' + i + '">✎ Detalle</button></div>' +
     (tag || difs || extra ? '<div class="rx-ie">' + tag + difs + (extra ? '<div class="rx-mu">' + extra + '</div>' : '') + (frio ? '<div class="rx-warn">⚠ Temperatura alta · ' + cold.txt + '</div>' : '') + '</div>' : '') +
     (!it.revisado && cold ? '<div class="rx-mu">🧊 Producto frío: anota la temperatura en Detalle.</div>' : '') + '</div>';
 }
@@ -7833,9 +7835,9 @@ function vProductos(){
   return '<div class="rx-card"><div class="rx-ph"><b>' + esc(d.proveedor) + '</b><span class="rx-mu">' + d.items.length + ' producto' + (d.items.length === 1 ? '' : 's') + '</span></div></div>' +
     d.items.map(itemCard).join('') +
     '<button class="rx-b ac big" data-rx="add-abrir">＋ Agregar producto</button>' +
-    '<div class="rx-card"><h3>Totales</h3><div class="rx-sr"><span class="rx-sn"><b>Subtotal</b></span><b>$' + fmt(subFac(d)) + '</b></div>' +
-    '<div class="rx-two"><label class="rx-dq"><span>IVA $</span><input class="rx-in" id="rx-iva" inputmode="decimal" placeholder="0,00" autocomplete="off" value="' + (d.iva_factura > 0 ? esc(String(d.iva_factura).replace('.', ',')) : '') + '"></label>' +
-    '<label class="rx-dq"><span>Total factura $</span><input class="rx-in" id="rx-tot" inputmode="decimal" placeholder="' + (subFac(d) > 0 ? esc(String(Math.round((subFac(d) + (d.iva_factura || 0)) * 100) / 100).replace('.', ',')) : '0,00') + '" autocomplete="off" value="' + (d.total_factura > 0 ? esc(String(d.total_factura).replace('.', ',')) : '') + '"></label></div></div>' +
+    '<div class="rx-card"><div class="rx-sr"><span class="rx-sn"><b>Subtotal</b></span><b>$' + fmt(subFac(d)) + '</b></div>' +
+    '<div class="rx-sr"><span class="rx-sn"><b>IVA $</b></span><input class="rx-in rx-tin" id="rx-iva" inputmode="decimal" placeholder="0,00" autocomplete="off" value="' + (d.iva_factura > 0 ? esc(String(d.iva_factura).replace('.', ',')) : '') + '"></div>' +
+    '<div class="rx-sr"><span class="rx-sn"><b>Total $</b></span><input class="rx-in rx-tin" id="rx-tot" inputmode="decimal" placeholder="' + (subFac(d) > 0 ? esc(String(Math.round((subFac(d) + (d.iva_factura || 0)) * 100) / 100).replace('.', ',')) : '0,00') + '" autocomplete="off" value="' + (d.total_factura > 0 ? esc(String(d.total_factura).replace('.', ',')) : '') + '"></div></div>' +
     (d.items.length ? '' : '<div class="rx-mu c">Agrega lo que llegó. Si coincide con la factura, toca ✔ Todo correcto.</div>');
 }
 function vConfirmar(){
@@ -8154,8 +8156,6 @@ function onClick(e){
     case 'it-fac': { const it = d.items[i]; num('Facturado: ' + it.nombre, it.unidad, it.facturado, x => { it.facturado = x != null && x > 0 ? x : null; if(it.facturado != null && !it.revisado){ /* sugerir lo mismo */ } guardar(); render(); }); break; }
     case 'it-rec': { const it = d.items[i]; num('Recibido: ' + it.nombre, it.unidad, it.revisado ? it.recibido : (it.facturado || ''), x => { if(x == null) return; setRec(i, x); render(); }); break; }
     case 'it-ok': { const it = d.items[i]; if(!(it.facturado > 0)) break; it.recibido = it.facturado; it.revisado = true; it.rechazado = 0; it.motivos = []; guardar(); render(); break; }
-    case 'it-menos': { const it = d.items[i]; setRec(i, (it.revisado ? it.recibido : (it.facturado || 0)) - 1); render(); break; }
-    case 'it-mas': { const it = d.items[i]; setRec(i, (it.revisado ? it.recibido : (it.facturado || 0)) + 1); render(); break; }
     case 'it-det': abrirDet(i); break;
     case 'it-precio': { const it = d.items[i]; num('Precio por ' + it.unidad, '$', it.precio_unitario || '', x => { it.precio_unitario = x > 0 ? x : 0; guardar(); render(); }); break; }
     case 'det-dest': leerDet(); d.items[R.m.i].destino = v; renderDet(); break;
