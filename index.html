@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 17 dic 18:20</title>
+<title>Morochos Facility OS EC · 17 dic 18:50</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -469,11 +469,7 @@
   #pr-root .qx{position:absolute;right:0;top:0;min-width:48px!important;border:0!important;background:transparent!important}
   #pr-root #pr-bar .cnt{color:var(--mu);font-size:14px;font-weight:700;margin-left:auto}
   #pr-root .num{position:absolute;top:8px;left:8px;z-index:1;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:#1f1f1d;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
-  #pr-root .npf{display:flex;flex-direction:column;gap:8px}
-  #pr-root .npf input[type=text]{width:100%;min-height:56px;font:inherit;font-size:20px;padding:0 14px;border:2px solid var(--bd);border-radius:14px;background:var(--s1);-webkit-user-select:text;user-select:text}
-  #pr-root .npf .lbl{font-weight:700;font-size:16px;color:var(--mu)}
   #pr-root .screen .lbl{font-weight:700;font-size:16px;color:var(--mu);margin:6px 0 4px}
-  #pr-root .npf .chips{display:flex;gap:8px;flex-wrap:wrap}
   #pr-root #pr-left .card{flex-direction:row;align-items:center;gap:12px;min-height:calc(var(--u)*58px);padding:6px 12px;border-width:2px;border-radius:12px}
   #pr-root #pr-left .num{position:static;flex-shrink:0}
   #pr-root #pr-left .nm{flex:1;font-size:19px}
@@ -4253,7 +4249,6 @@ function render(){
   else if(sc === 'ficha'){ m.innerHTML = renderFichaEdit(); }
   else if(sc === 'lista'){ m.innerHTML = renderLista(); }
   else if(sc === 'pruebas'){ m.innerHTML = renderPruebas(); }
-  else if(sc === 'nuevo'){ m.innerHTML = renderNuevo(); }
   layout();
 }
 function go(sc){ hideSnack(); S.screen = sc; if(sc !== 'ficha') S.fd = null; closeModal(); render(); renderTop(); }
@@ -4872,42 +4867,12 @@ function initDrag(){
   document.addEventListener('click', e => { if(DRAG.swallow > Date.now()){ e.stopPropagation(); e.preventDefault(); DRAG.swallow = 0; } }, true);
 }
 
-/* ---------- Producto nuevo ---------- */
-const UNIS_NUEVO = ['unidades', 'fundas', 'libras', 'galones', 'litros', 'porciones', 'cajas'];
-function renderNuevo(){
-  const n = S.np || (S.np = {nombre:'', pres:'', uni:'unidades', seccion:'EMPACADO', batch:10});
-  return '<div class="subbar"><button class="btn" data-act="np-cancel">Cancelar</button><div class="subt">Producto nuevo</div><button class="btn okb" data-act="np-save">Guardar y configurar</button></div><div class="screen"><div class="sec npf">' +
-    '<button class="btn" data-act="np-inv" style="width:100%;margin-bottom:10px">📦 Traer de Inventario (ya lo tengo creado)</button>' + (n.invId ? '<div class="mu small" style="margin-bottom:8px">✓ Viene de Inventario: se queda con su stock.</div>' : '') +
-    '<div class="lbl">Nombre del producto</div><input type="text" id="pr-np-nombre" value="' + esc(n.nombre) + '" placeholder="Ej. Salsa de mango" autocomplete="off">' +
-    '<div class="lbl">Presentación (opcional)</div><input type="text" id="pr-np-pres" value="' + esc(n.pres) + '" placeholder="Ej. Funda 250 g" autocomplete="off">' +
-    '<div class="lbl">Se cuenta en</div><div class="chips">' + UNIS_NUEVO.map(u => '<button class="btn ' + (n.uni === u ? 'on' : '') + '" data-act="np-uni" data-v="' + u + '">' + u + '</button>').join('') + '</div>' +
-    '<div class="lbl">Sección</div><div class="chips">' + [].concat.apply([], ESTACIONES.map(e => e.secciones.map(sc => [sc, e.secciones.length > 1 ? e.nombre + ' · ' + SECCION_NOMBRE[sc] : e.nombre]))).map(x => '<button class="btn ' + (n.seccion === x[0] ? 'on' : '') + '" data-act="np-sec" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
-    '<div class="lbl">Batch estándar</div><div><button class="btn val" data-act="np-batch">' + fmt(n.batch || 0) + ' ' + esc(n.uni) + '</button></div>' +
-    '<div class="mu small">Después de guardar se abre la ficha para poner la vida útil (sin eso no sale etiqueta).</div></div></div>';
-}
 function agregarProducto(r){
   const i = PROD_ALL.findIndex(p => p.id === r.id);
   const p = {id:r.id, nombre:r.nombre, unidad:r.unidad || '', uni:r.uni || 'unidades', batch:r.batch || 10, seccion:r.seccion || 'EMPACADO', inv:true, nuevo:true};
   if(i >= 0){ const sec0 = PROD_ALL[i].seccion, fs = S.fichas[r.id]; PROD_ALL[i] = Object.assign(PROD_ALL[i], p); PROD_ALL[i].seccion = (fs && SECCION_NOMBRE[fs.seccion]) ? fs.seccion : sec0; } else PROD_ALL.push(p);
   return p;
 }
-function guardarNuevo(){
-  const n = S.np; if(!n) return;
-  const nombre = String(n.nombre || '').trim();
-  if(!nombre){ toast('Escribe el nombre del producto'); snd('warn'); return; }
-  if(!n.invId && PROD_ALL.some(p => sinAcP(p.nombre) === sinAcP(nombre) && sinAcP(p.unidad) === sinAcP(n.pres))){ toast('Ese producto ya existe'); snd('warn'); return; }
-  const slug = sinAcP(nombre + ' ' + n.pres).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'producto';
-  let id = n.invId || ('x_' + slug), k = 2; if(!n.invId) while(PROD_ALL.some(p => p.id === id)) id = 'x_' + slug + '_' + (k++);
-  const r = {id:id, nombre:nombre, unidad:String(n.pres || '').trim(), uni:n.uni, batch:n.batch || 10, seccion:n.seccion};
-  const p = agregarProducto(r);
-  db.collection('productos_produccion').doc(id).set(Object.assign({}, r, {creado:SV(), creado_por:(typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser.email : null})).catch(e => { console.error(e); toast('No se pudo guardar el producto'); });
-  if(!S.listaIds.includes(id)) S.listaIds = S.listaIds.concat([id]);
-  db.collection('config_facility').doc('produccion_productos_v2').set({ids:S.listaIds, actualizado:SV(), actualizado_por:(typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser.email : null}).catch(e => console.error(e));
-  S.np = null; S.q = '';
-  const f = fichaDe(id); S.fd = {id:f.id, draft:JSON.parse(JSON.stringify(f))}; S.screen = 'ficha'; render(); renderTop();
-  toast('Producto agregado. Configura su vida útil.');
-}
-
 /* ---------- Elegir productos de la lista ---------- */
 function renderLista(){
   let html = '<div class="subbar"><button class="btn" data-act="go" data-v="main">Cancelar</button><div class="subt">Productos de la lista</div><button class="btn okb" data-act="lista-save">Guardar lista</button></div><div class="screen">' +
@@ -5075,7 +5040,6 @@ function closeModal(){ const m = $('#pr-modal-root'); if(m) m.innerHTML = ''; }
 function openMenu(){
   openModal('<div class="mt">Menú de producción</div>' +
     '<button class="btn pri" data-act="go" data-v="fichas">Fichas de producto</button>' +
-    '<button class="btn pri" data-act="np-abrir">＋ Producto nuevo</button>' +
     '<button class="btn pri" data-act="go" data-v="pruebas">Pruebas de uso (guantes, manos húmedas)</button>' +
     '<button class="btn" data-act="probar-impresora">' + ic('printer', 22) + ' Imprimir una etiqueta de prueba</button>' +
     '<button class="btn pri" data-act="usb-menu">' + ic('printer', 22) + ' Impresora por cable (USB)' + (U.directo ? ' · ' + (U.estado === 'listo' ? 'conectada' : 'sin conectar') : '') + '</button>' +
@@ -5145,19 +5109,6 @@ function onClick(e){
     case 'sel': selectProduct(d.pid); break;
     case 'mv-undo': { const u = S.mvUndo; if(u){ S.mvUndo = null; const p = prodDe(u.pid); if(p){ const dest = ESTACIONES.filter(e => e.secciones.indexOf(u.prev) >= 0)[0]; p.seccion = u.prev; db.collection('fichas_produccion').doc(u.pid).set({producto_id:u.pid, seccion:u.prev}, {merge:true}).catch(e => console.error(e)); S.fichas[u.pid] = Object.assign({}, S.fichas[u.pid] || {}, {seccion:u.prev}); hideSnack(); renderGrid(); renderPanel(); toast(p.nombre + ' volvió a ' + dest.nombre); } } break; }
     case 'qclear': { S.q = ''; const q = $('#pr-q'); if(q){ q.value = ''; } renderGrid(); break; }
-    case 'np-abrir': closeModal(); S.np = {nombre:S.q.trim(), pres:'', uni:'unidades', seccion:estacionDe(S.op).secciones[0], batch:10}; S.screen = 'nuevo'; render(); break;
-    case 'np-uni': S.np.uni = d.v; render(); break;
-    case 'np-sec': S.np.seccion = d.v; render(); break;
-    case 'np-batch': pedirNumero({titulo:'Batch estándar', unidad:S.np.uni, valor:S.np.batch || '', cero:false, dec:true, onOk:v => { S.np.batch = v; render(); }}); break;
-    case 'np-cancel': S.np = null; go('main'); break;
-    case 'np-save': guardarNuevo(); break;
-    case 'np-inv': {
-      const l = ((window.FXI && window.FXI.items()) || []).filter(x => x.sec === 'directo' && !prodDe(x.id)).sort((a, b) => a.nombre.localeCompare(b.nombre));
-      openModal('<div class="mt">Elige de Inventario (Bodega)</div>' + (l.length ? '<div class="tgrid">' + l.slice(0, 80).map(x => '<button class="btn" data-act="np-inv-ok" data-id="' + esc(x.id) + '">' + esc(x.nombre) + ' <span class="small">(' + esc(x.uni) + ')</span></button>').join('') + '</div>' : '<div class="mu">No hay productos de Bodega sin conectar. Si es materia prima, no va aquí: se usa en las recetas.</div>') + '<button class="btn" data-act="mclose">Cancelar</button>');
-      break; }
-    case 'np-inv-ok': {
-      const x = ((window.FXI && window.FXI.items()) || []).filter(i => i.id === d.id)[0]; if(!x || !S.np) break;
-      S.np.invId = x.id; S.np.nombre = x.nombre; S.np.pres = ''; S.np.uni = UNIS_NUEVO.indexOf(x.uni) >= 0 ? x.uni : S.np.uni; closeModal(); render(); break; }
     case 'key': panelKey(d.k); break;
     case 'quick': panelQuick(parseInt(d.i, 10)); break;
     case 'kbd': S.kbd = !S.kbd; layout(); renderPanel(); break;
@@ -5252,8 +5203,6 @@ function init(){
     if(t.id === 'pr-q'){ S.q = t.value; renderGrid(); }
     else if(t.id === 'pr-hq'){ S.hq = t.value; const l = $('#pr-hl'); if(l) l.innerHTML = histLista(); }
     else if(t.id === 'pr-hf'){ S.hf = t.value; S.hr = t.value ? 'fecha' : 'hoy'; render(); }
-    else if(t.id === 'pr-np-nombre' && S.np) S.np.nombre = t.value;
-    else if(t.id === 'pr-np-pres' && S.np) S.np.pres = t.value;
   });
   window.addEventListener('resize', layout);
   if(window.ResizeObserver) new ResizeObserver(() => layout()).observe(r);
