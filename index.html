@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 17 dic 13:50</title>
+<title>Morochos Facility OS EC · 17 dic 15:30</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -1403,6 +1403,8 @@
   .pd-row.off{opacity:.5} .pd-row.off .pd-nm{text-decoration:line-through}
   .pd-nm{flex:1;font-weight:700;font-size:18px;line-height:1.2} .pd-nota{font-size:13px;color:#6b6a63;font-weight:500}
   .pd-q{font-size:20px} .pd-qb{min-width:130px;font-size:20px}
+  .pd-stk{font-size:13px;font-weight:700;margin-top:2px} .pd-stk.ok{color:#1d7a4d} .pd-stk.wn{color:#b26a00} .pd-stk.no{color:#b42318} .pd-stk.ne{color:#6b6a63}
+  .pd-falta{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border:2px solid #b26a00;border-radius:12px;background:#fff7e6;color:#8a5200;font-weight:800;font-size:15px;cursor:pointer}
   .pd-bar{position:fixed;left:var(--navw);right:0;bottom:0;z-index:90;display:flex;gap:10px;padding:10px 12px;background:#fff;border-top:1px solid #e2e0d6} .pd-bar .lcb{flex:1}
   .lcb.pd-done{background:#e1f5ea;border-color:#1d8a4e;color:#1d8a4e}
   #pd-snack,#pd-toast{display:none}
@@ -6263,12 +6265,32 @@ function lista(){
   return h;
 }
 let NUMFILA = 0;   // numeración corrida de los productos de la lista (igual que la hoja impresa)
+/* Stock de Facility junto a cada producto: se compara con lo que piden TODOS los pedidos abiertos. */
+let STK = {inv:{}, dem:{}};
+function stkInit(){
+  const inv = {}, dem = {};
+  try { ((window.FXI && window.FXI.items()) || []).forEach(r => { inv[r.id] = r; }); } catch(e){}
+  P.lista.forEach(p => { if(p.estado === 'procesado') return; (p.items || []).forEach(it => { const q = qty(p, it); if(q > 0) dem[it.producto_id] = (dem[it.producto_id] || 0) + q; }); });
+  STK = {inv:inv, dem:dem};
+}
+function stkInfo(ped, it){
+  const r = STK.inv[it.producto_id]; if(!r) return null;
+  const st = r.stock || 0, d = STK.dem[it.producto_id] || qty(ped, it), u1 = String(it.unidad_medida || '').toLowerCase().trim(), u2 = String(r.uni || '').toLowerCase().trim();
+  const igual = !u1 || !u2 || /^\d/.test(u1) || u1 === u2 || u2.indexOf(u1) >= 0 || u1.indexOf(u2) >= 0;
+  return {st:st, d:d, u:r.uni || '', k:st <= 0.0001 ? 'no' : !igual ? 'ne' : st < d - 0.0001 ? 'wn' : 'ok'};
+}
+function stkChip(ped, it){
+  const i = stkInfo(ped, it); if(!i) return '<div class="pd-stk ne">Sin stock registrado en Inventario</div>';
+  return '<div class="pd-stk ' + i.k + '">' + (i.k === 'no' ? '❌ Agotado' : i.k === 'wn' ? '⚠ Hay ' + nf.format(i.st) + ' de ' + nf.format(i.d) : i.k === 'ok' ? '✅ Hay ' + nf.format(i.st) : 'Hay ' + nf.format(i.st) + ' ' + esc(i.u)) + '</div>';
+}
+const STK_T = {facility:1, bodega:1, proveedores:1};
 function filas(ped, t, est, pf){
-  const its = (ped.items || []).filter(it => tipo3(it) === t && (est === undefined || estItem(ped, it) === est) && (!pf || pf(it)));
+  const its = (ped.items || []).filter(it => tipo3(it) === t && (est === undefined || estItem(ped, it) === est) && (!pf || pf(it)) && !(P.soloFalta && STK_T[t] && ped.estado !== 'procesado' && !(stkInfo(ped, it) || {k:'ok'}).k.match(/^(no|wn)$/)));
   return its.map(it => {
     const q = qty(ped, it), quitado = !(q > 0), cerrado = ped.estado === 'procesado' || ((t === 'mercado' || t === 'proveedores') && ped.compra_lista_id) || ((t === 'bodega' || t === 'facility') && ped.despacho_id);
     const nro = quitado ? '' : ++NUMFILA;
     return '<div class="pd-row ' + (quitado ? 'off' : '') + '"><span class="pd-n">' + (nro || '–') + '</span><div class="pd-nm">' + esc(it.producto_nombre || (prod(it.producto_id) || {}).nombre || it.producto_id) + (it.nota ? '<div class="pd-nota">' + esc(it.nota) + '</div>' : '') +
+      (STK_T[t] && ped.estado !== 'procesado' ? stkChip(ped, it) : '') +
       (t === 'revisar' ? '<div class="pd-nota">Código no reconocido: ' + esc(it.producto_id) + '</div>' : '') + (t === 'proveedores' && !cerrado ? '<select class="pd-ps" data-pd-prov="' + esc(it.producto_id) + '" aria-label="Proveedor"><option value="">' + (provDe(it) ? 'Cambiar proveedor…' : 'Elegir proveedor…') + '</option>' + P.provs.map(p => '<option value="' + esc(p.id) + '"' + (provDe(it) === p.id ? ' selected' : '') + '>' + esc(p.nombre || p.id) + '</option>').join('') + '<option value="__nuevo">＋ Proveedor nuevo…</option></select>' : '') + '</div>' +
       (cerrado || t === 'revisar'
         ? '<b class="pd-q">' + esc(etq(q, it.unidad_medida)) + '</b>'
@@ -6277,12 +6299,14 @@ function filas(ped, t, est, pf){
   }).join('');
 }
 function detalle(ped){
-  NUMFILA = 0;
+  NUMFILA = 0; stkInit();
   const m = efectivos(ped, 'mercado').length, b = efectivos(ped, 'bodega').length;
   const hayM = (ped.items || []).some(it => tipo(it) === 'mercado'), hayB = (ped.items || []).some(it => tipo(it) === 'bodega'), hayR = (ped.items || []).some(it => tipo(it) === 'revisar');
   let h = '<button class="lcb" data-pd="volver">← Volver a pedidos</button>' +
     '<div class="pd-head"><div><div class="pd-h1"><span class="pd-num">Pedido ' + numTxt(ped) + '</span>' + esc(LOCNOM[ped.local] || ped.local) + (areaPedido(ped) ? ' <span class="est-nom pd-est-t">· ' + esc(areaPedido(ped)) + '</span>' : '') + '</div><div class="pd-c2">' + esc(fechaTxt(ped)) + (ped.enviado_por ? ' · enviado por ' + esc(ped.enviado_por) : '') + '</div></div><button class="lcb pri" data-pd="imprimir">🖨 Imprimir hoja</button></div>' +
     (ped.nota ? '<div class="pd-banner">📝 ' + esc(ped.nota) + '</div>' : '');
+  const nFalta = ped.estado === 'procesado' ? 0 : (ped.items || []).filter(it => STK_T[tipo3(it)] && qty(ped, it) > 0 && /^(no|wn)$/.test((stkInfo(ped, it) || {k:'ok'}).k)).length;
+  if(nFalta || P.soloFalta) h += '<button class="pd-falta" data-pd="falta">' + (P.soloFalta ? '👁 Ver todos los productos' : '⚠ ' + nFalta + ' producto' + (nFalta === 1 ? '' : 's') + ' no alcanza' + (nFalta === 1 ? '' : 'n') + ' · toca para ver solo esos') + '</button>';
   const SUBT = {mercado:'pasa a Guardadas', proveedores:'pasa a Guardadas', facility:'pasa a Despacho', bodega:'pasa a Despacho', revisar:'producto no reconocido'};
   estaciones(ped).forEach(g => {
     h += '<div class="pd-est ' + g.k + '">' + esc(g.est) + ' <small>' + SUBT[g.k] + '</small></div>';
@@ -6323,20 +6347,20 @@ function areaPedido(ped){
   return a ? (NOM_CAT[a] || a) : '';
 }
 function hojaHtml(ped, f){
-  f = f || {};
-  let n = 0, filasH = '<tr class="th"><td></td><td class="ck">Listo</td><td></td><td></td><td class="ck">Procesar</td><td class="ck">Pedir</td></tr>';
+  f = f || {}; stkInit();
+  let n = 0, filasH = '<tr class="th"><td></td><td class="ck">Listo</td><td></td><td></td><td class="ck">Hay</td><td class="ck">Producir</td><td class="ck">Pedir</td></tr>';
   const bloques = []; estaciones(ped).forEach(g => { if(g.k === 'proveedores') gruposProv(ped, false).forEach(x => bloques.push({k:'prov:' + x.id, est:'Proveedor: ' + x.nombre, items:x.items, tel:x.id === '_' ? '' : provTel(x.id)})); else bloques.push(g); });
   bloques.forEach(g => {
     if(f.ests && f.ests.length && f.ests.indexOf(g.k) < 0) return;
     const its = g.items.map(it => ({it:it, q:qty(ped, it)})).filter(x => x.q > 0); if(!its.length) return;
-    filasH += '<tr class="est"><td colspan="6">' + esc(g.est) + ' <span>(' + its.length + ')' + (g.tel ? ' · ' + esc(g.tel) : '') + '</span></td></tr>';
+    filasH += '<tr class="est"><td colspan="7">' + esc(g.est) + ' <span>(' + its.length + ')' + (g.tel ? ' · ' + esc(g.tel) : '') + '</span></td></tr>';
     its.forEach(x => {
       n++;
       const nom = x.it.producto_nombre || (prod(x.it.producto_id) || {}).nombre || x.it.producto_id;
-      filasH += '<tr><td class="n">' + n + '</td><td class="ck"><i></i></td><td class="nm">' + esc(nom) + (x.it.nota ? '<small>' + esc(x.it.nota) + '</small>' : '') + '</td><td class="q">' + esc(etq(x.q, x.it.unidad_medida)) + '</td><td class="ck"><i></i></td><td class="ck"><i></i></td></tr>';
+      filasH += '<tr><td class="n">' + n + '</td><td class="ck"><i></i></td><td class="nm">' + esc(nom) + (x.it.nota ? '<small>' + esc(x.it.nota) + '</small>' : '') + '</td><td class="q">' + esc(etq(x.q, x.it.unidad_medida)) + '</td><td class="ck">' + (STK_T[g.k] || g.k.indexOf('prov:') === 0 ? (stkInfo(ped, x.it) ? nf.format(stkInfo(ped, x.it).st) : '') : '') + '</td><td class="ck"><i></i></td><td class="ck"><i></i></td></tr>';
     });
   });
-  if(!n) filasH = '<tr><td colspan="6" style="padding:20px;text-align:center">Este pedido no tiene productos.</td></tr>';
+  if(!n) filasH = '<tr><td colspan="7" style="padding:20px;text-align:center">Este pedido no tiene productos.</td></tr>';
   const fe = fechaPed(ped) ? new Date(fechaPed(ped)).toLocaleString('es-EC', {weekday:'long', day:'2-digit', month:'long', hour:'2-digit', minute:'2-digit'}) : '';
   return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Pedido ' + esc(numTxt(ped)) + '</title><style>' +
     '@page{size:letter portrait;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:0;font-size:13px}' +
@@ -6485,7 +6509,8 @@ document.addEventListener('click', e => {
   switch(a){
     case 'tab': P.tab = v; render(); break;
     case 'abrir': P.open = id; render(); window.scrollTo(0, 0); break;
-    case 'volver': P.open = null; render(); break;
+    case 'volver': P.open = null; P.soloFalta = false; render(); break;
+    case 'falta': P.soloFalta = !P.soloFalta; render(); break;
     case 'cant': { if(!ped) break; const it = ped.items.filter(x => x.producto_id === id)[0]; if(!it) break;
       abrirTeclado({titulo:it.producto_nombre, subtitulo:'Pidió ' + etq(it.cantidad, it.unidad_medida), unidad:it.unidad_medida || '', inicial:qty(ped, it) > 0 ? qty(ped, it) : '', permitirVacio:true, permitirCero:true, decimales:true,
         onListo:n => { const aj = Object.assign({}, ped.ajustes || {}); aj[id] = n == null ? 0 : n; guardarAjustes(ped, aj); }}); break; }
@@ -8849,7 +8874,7 @@ function vInv(){
   const pdt = pendDe();
   const bajo = r => r.stock <= 0.0001 || (r.min > 0 && r.stock < r.min);
   const btnPedir = r => {
-    if(r.sec === 'terminado'){ if(!bajo(r)) return ''; const on = !!F.prod[r.id]; return '<button class="fx-pk' + (on ? ' on' : '') + '" data-fx="prod-t" data-id="' + esc(r.id) + '">' + (on ? '✓ Procesar' : 'Procesar') + '</button>'; }
+    if(r.sec === 'terminado'){ if(!bajo(r)) return ''; const on = !!F.prod[r.id]; return '<button class="fx-pk' + (on ? ' on' : '') + '" data-fx="prod-t" data-id="' + esc(r.id) + '">' + (on ? '✓ A producir' : 'A producir') + '</button>'; }
     if(!F.sel[r.id] && (pdt[r.id] || !bajo(r))) return '';
     return '<button class="fx-pk' + (F.sel[r.id] ? ' on' : '') + '" data-fx="sel-p" data-id="' + esc(r.id) + '" aria-label="' + (F.sel[r.id] ? 'Quitar del pedido' : 'Agregar al pedido') + '">' + (F.sel[r.id] ? '✓ Pedir' : 'Pedir') + '</button>'; };
   const aTag = r => '<span class="fx-ar ' + r.sec + '">' + esc((SECS.find(x => x[0] === r.sec) || [0,''])[1]) + '</span>';
@@ -9389,6 +9414,7 @@ window.fxRefresh = () => { try { if(document.getElementById('fx-root') && docume
 window.fxView = function(n){ if(n === 'fx'){ escuchar(); render(); } };
 window.FXS = F;
 /* Lo que necesita Producción guiada del inventario: cada artículo con su unidad, existencia y costo */
+window.FXP = () => { const o = []; filasInv('terminado').map(conDatosS('terminado')).forEach(r => { if(F.prod[r.id] && (r.stock <= 0.0001 || (r.min > 0 && r.stock < r.min))) o.push({id:r.id, nombre:r.nombre, stock:r.stock || 0, min:r.min || 0, uni:r.uni || ''}); }); return o; };
 window.FXI = {items:() => { const o = []; SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { const c = conDatos(Object.assign({}, r, {sec:sc[0]})); o.push({id:r.id, sec:sc[0], nombre:c.nombre, stock:r.stock || 0, uni:c.uni || '', uniS:c.uniS || c.uni || '', est:!!c.est, granel:!!c.granel, pcant:c.pcant || 0, puni:c.puni || '', costo:c.costo, min:c.min || 0}); })); return o; }};
 setTimeout(() => { if(window.firebase && typeof db !== 'undefined') escuchar(); }, 900);
 })();
@@ -9660,7 +9686,8 @@ function vCocina(){
   const rs = G.recetas.filter(r => r.activa !== false), R = rs.filter(r => r.id === G.nuevo.rid)[0] || (rs.length === 1 ? rs[0] : null), kg = num(G.nuevo.kg);
   if(!rs.length) return '<h1>Nuevo lote</h1><div class="aviso in"><span>ℹ️</span><div>Todavía no hay recetas disponibles. El supervisor las crea en la pestaña Recetas.</div></div>';
   const errs = R ? validar(R) : [];
-  return '<h1>Nuevo lote</h1><p class="sub" style="margin-bottom:14px">Elige qué vas a preparar.</p><div class="chips" style="margin-bottom:14px">' + rs.map(r => '<button class="chip' + (R && R.id === r.id ? ' sel' : '') + '" style="flex:1 1 160px;min-height:68px" data-pg="prod" data-v="' + r.id + '">' + h(r.nombre) + '</button>').join('') + '</div>' +
+  const pp = (window.FXP ? window.FXP() : []);
+  return '<h1>Nuevo lote</h1>' + (pp.length ? '<div class="aviso wn"><span>⚙️</span><div><b>A producir</b><br>' + pp.map(x => h(x.nombre) + ' <small>(hay ' + NF.format(x.stock) + (x.min ? ', mínimo ' + NF.format(x.min) : '') + ')</small>').join('<br>') + '</div></div>' : '') + '<p class="sub" style="margin-bottom:14px">Elige qué vas a preparar.</p><div class="chips" style="margin-bottom:14px">' + rs.map(r => '<button class="chip' + (R && R.id === r.id ? ' sel' : '') + '" style="flex:1 1 160px;min-height:68px" data-pg="prod" data-v="' + r.id + '">' + h(r.nombre) + '</button>').join('') + '</div>' +
     (R ? '<div class="card">' + (R.video ? '<button class="bt vid" data-pg="verRec" data-v="' + R.id + '">▶ Ver video de la receta' + (visto(claveV(R.id, 'receta', R.video)) ? ' ✓' : '') + '</button>' : '') +
       '<div class="campo"><label for="kg">' + (esT(R) ? 'Cuántas tandas' : 'Kilos de ' + h((R.mp.n || 'materia prima').toLowerCase())) + '</label><input class="entrada xl" id="kg" inputmode="decimal" data-in="kg" value="' + h(G.nuevo.kg) + '" placeholder="0"></div>' +
       (R.unidades ? '<div class="campo"><label for="uds">Número de ' + h(R.unidades) + '</label><input class="entrada xl" id="uds" inputmode="numeric" data-in="uds" value="' + h(G.nuevo.uds) + '" placeholder="0"></div>' : '') +
@@ -10223,3 +10250,4 @@ setInterval(() => { const n = document.getElementById('nav-pedidos'); if(n && n.
 </script>
 </body>
 </html>
+  
