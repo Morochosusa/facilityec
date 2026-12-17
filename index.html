@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 17 dic 15:30</title>
+<title>Morochos Facility OS EC · 17 dic 17:15</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -6266,15 +6266,16 @@ function lista(){
 }
 let NUMFILA = 0;   // numeración corrida de los productos de la lista (igual que la hoja impresa)
 /* Stock de Facility junto a cada producto: se compara con lo que piden TODOS los pedidos abiertos. */
-let STK = {inv:{}, dem:{}};
+let STK = {inv:{}, dem:{}, nom:{}};
+const nomK = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 function stkInit(){
-  const inv = {}, dem = {};
-  try { ((window.FXI && window.FXI.items()) || []).forEach(r => { inv[r.id] = r; }); } catch(e){}
+  const inv = {}, dem = {}, nom = {};
+  try { ((window.FXI && window.FXI.items()) || []).forEach(r => { inv[r.id] = r; if(!nom[nomK(r.nombre)]) nom[nomK(r.nombre)] = r; }); } catch(e){}
   P.lista.forEach(p => { if(p.estado === 'procesado') return; (p.items || []).forEach(it => { const q = qty(p, it); if(q > 0) dem[it.producto_id] = (dem[it.producto_id] || 0) + q; }); });
-  STK = {inv:inv, dem:dem};
+  STK = {inv:inv, dem:dem, nom:nom};
 }
 function stkInfo(ped, it){
-  const r = STK.inv[it.producto_id]; if(!r) return null;
+  const r = STK.inv[(window.fxEq && window.fxEq(it.producto_id)) || it.producto_id] || STK.inv[it.producto_id] || STK.nom[nomK(it.producto_nombre || (prod(it.producto_id) || {}).nombre)]; if(!r) return null;
   const st = r.stock || 0, d = STK.dem[it.producto_id] || qty(ped, it), u1 = String(it.unidad_medida || '').toLowerCase().trim(), u2 = String(r.uni || '').toLowerCase().trim();
   const igual = !u1 || !u2 || /^\d/.test(u1) || u1 === u2 || u2.indexOf(u1) >= 0 || u1.indexOf(u2) >= 0;
   return {st:st, d:d, u:r.uni || '', k:st <= 0.0001 ? 'no' : !igual ? 'ne' : st < d - 0.0001 ? 'wn' : 'ok'};
@@ -6283,7 +6284,8 @@ function stkChip(ped, it){
   const i = stkInfo(ped, it); if(!i) return '<div class="pd-stk ne">Sin stock registrado en Inventario</div>';
   return '<div class="pd-stk ' + i.k + '">' + (i.k === 'no' ? '❌ Agotado' : i.k === 'wn' ? '⚠ Hay ' + nf.format(i.st) + ' de ' + nf.format(i.d) : i.k === 'ok' ? '✅ Hay ' + nf.format(i.st) : 'Hay ' + nf.format(i.st) + ' ' + esc(i.u)) + '</div>';
 }
-const STK_T = {facility:1, bodega:1, proveedores:1};
+const STK_T = {facility:1, bodega:1};   // Proveedores no: lo piden los locales directo y no pasa por el inventario de Facility
+window.pdItems = () => { const m = {}; P.lista.forEach(p => (p.items || []).forEach(it => { if(!STK_T[tipo3(it)]) return; const id = it.producto_id; if(!m[id]) m[id] = {id:id, nombre:it.producto_nombre || (prod(id) || {}).nombre || id, unidad:it.unidad_medida || '', n:0}; m[id].n++; })); return {n:P.lista.length, items:Object.keys(m).map(k => m[k])}; };
 function filas(ped, t, est, pf){
   const its = (ped.items || []).filter(it => tipo3(it) === t && (est === undefined || estItem(ped, it) === est) && (!pf || pf(it)) && !(P.soloFalta && STK_T[t] && ped.estado !== 'procesado' && !(stkInfo(ped, it) || {k:'ok'}).k.match(/^(no|wn)$/)));
   return its.map(it => {
@@ -6357,7 +6359,7 @@ function hojaHtml(ped, f){
     its.forEach(x => {
       n++;
       const nom = x.it.producto_nombre || (prod(x.it.producto_id) || {}).nombre || x.it.producto_id;
-      filasH += '<tr><td class="n">' + n + '</td><td class="ck"><i></i></td><td class="nm">' + esc(nom) + (x.it.nota ? '<small>' + esc(x.it.nota) + '</small>' : '') + '</td><td class="q">' + esc(etq(x.q, x.it.unidad_medida)) + '</td><td class="ck">' + (STK_T[g.k] || g.k.indexOf('prov:') === 0 ? (stkInfo(ped, x.it) ? nf.format(stkInfo(ped, x.it).st) : '') : '') + '</td><td class="ck"><i></i></td><td class="ck"><i></i></td></tr>';
+      filasH += '<tr><td class="n">' + n + '</td><td class="ck"><i></i></td><td class="nm">' + esc(nom) + (x.it.nota ? '<small>' + esc(x.it.nota) + '</small>' : '') + '</td><td class="q">' + esc(etq(x.q, x.it.unidad_medida)) + '</td><td class="ck">' + (STK_T[g.k] && stkInfo(ped, x.it) ? nf.format(stkInfo(ped, x.it).st) : '') + '</td><td class="ck"><i></i></td><td class="ck"><i></i></td></tr>';
     });
   });
   if(!n) filasH = '<tr><td colspan="7" style="padding:20px;text-align:center">Este pedido no tiene productos.</td></tr>';
@@ -8335,6 +8337,7 @@ function escuchar(){
   db.collection('catalogo_materia_prima').onSnapshot(snap => { const m = {}, u = {}; snap.forEach(d => { const x = d.data() || {}; if(x.nombre){ m[d.id] = x.nombre; u[d.id] = x.unidad || ''; } }); F.mpn = m; F.mpu = u; refrescar(); }, e => console.error(e));   // nombre vigente de lo que se registra en Recepción
   db.collection('movimientos_estacion').orderBy('fecha', 'desc').limit(250).onSnapshot(snap => { F.movs = []; snap.forEach(d => F.movs.push(Object.assign({}, d.data({serverTimestamps:'estimate'}), {id:d.id}))); refrescar(); if(F.ing && F.ing.h >= igIso(new Date())) igCargar(); }, e => console.error(e));
   db.collection('config_facility').doc('categorias_inventario').onSnapshot(s => { const x = s.exists ? s.data() : {}; F.cats = x.lista || []; F.asig = x.asignadas || {}; refrescar(); }, e => console.error(e));
+  db.collection('config_facility').doc('equivalencias').onSnapshot(s => { F.eq = (s.exists && s.data().map) || {}; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('orden_inventario').onSnapshot(s => { F.ord = s.exists ? (s.data().ids || []) : []; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('inventario_producir').onSnapshot(s => { F.prod = s.exists ? (s.data().items || {}) : {}; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('inventario_datos').onSnapshot(s => { F.dat = s.exists ? (s.data().items || {}) : {}; refrescar(); }, e => console.error(e));
@@ -8736,7 +8739,8 @@ function cfCrear(alc, ids, nombre){
 const estProd = id => ((F.dat || {})[id] || {}).est || '';
 function filasInv(sec){ return filasInvTodo(sec).filter(r => !estProd(r.id)); }
 let stMapa = null, stMapaMs = 0;
-window.fxPidDe = (pid, nombre) => { try { const P = prodIds(); return P[pid] ? pid : (nombresProc(P)[norm(nombre || '')] || pid); } catch(e){ return pid; } };   // un Procesado se maneja con su código de Producción
+window.fxEq = id => (F.eq || {})[id] || null;
+window.fxPidDe = (pid, nombre) => { try { if((F.eq || {})[pid]) return F.eq[pid]; const P = prodIds(); return P[pid] ? pid : (nombresProc(P)[norm(nombre || '')] || pid); } catch(e){ return pid; } };   // un Procesado se maneja con su código de Producción
 window.fxStockDe = pid => { try { const ahora = Date.now(); if(!stMapa || ahora - stMapaMs > 400){ const m = {}; SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { if(!(r.id in m)) m[r.id] = r.stock; })); stMapa = m; stMapaMs = ahora; } return pid in stMapa ? stMapa[pid] : null; } catch(e){ return null; } };
 function filasInvTodo(sec){
   const P = prodIds(), out = [], leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, U = uniMapa();
@@ -8929,7 +8933,7 @@ function vInv(){
       (impN ? '<button class="fx-er" data-fx="imp-ver"><span>📥 Productos de bodega por importar</span><b>' + impN + ' ›</b></button>' : '') +
       ((uniN || uniY) ? '<button class="fx-er" data-fx="uni-ver"><span>🔗 Duplicados</span><b>' + (uniN ? uniN + ' por unir' : uniY + ' unidos') + ' ›</b></button>' : '') +
       (dups.length ? '<button class="fx-er" data-fx="dup-ver"><span>⚠ Repetidos ocultos en Bodega</span><b>' + dups.length + ' ›</b></button>' : '') +
-      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button>' +
+      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button><button class="fx-er" data-fx="rev-cod"><span>🔎 Revisar códigos</span><b>›</b></button>' +
       '<button class="rx-b ac big" style="margin-top:14px" data-fx="fil-x">Aplicar</button></div>';
   }
   return h;
@@ -9001,6 +9005,30 @@ async function limpiarPend(){
   F.busy = false; modal(null); render();
 }
 const NU_UNI = ['unidades', 'lb', 'kg', 'L', 'galón', 'fundas', 'cajas'];
+function codigosModal(){
+  const inv = (window.FXI && window.FXI.items()) || [], nk = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(), eq = F.eq || {};
+  const porId = {}, porNom = {}; inv.forEach(r => { porId[r.id] = r; (porNom[nk(r.nombre)] = porNom[nk(r.nombre)] || []).push(r); });
+  const ped = window.pdItems ? window.pdItems() : {n:0, items:[]}, ok = [], vinc = [], uno = [], varios = [], no = [];
+  ped.items.forEach(x => { if(porId[x.id]) ok.push(x); else if(eq[x.id] && porId[eq[x.id]]) vinc.push({x:x, r:porId[eq[x.id]]}); else { const c = porNom[nk(x.nombre)] || []; if(c.length === 1) uno.push({x:x, r:c[0]}); else if(c.length > 1) varios.push({x:x, c:c}); else no.push(x); } });
+  const dups = Object.keys(porNom).map(k => porNom[k]).filter(a => a.length > 1);
+  const area = r => (SECS.filter(x => x[0] === r.sec)[0] || [0, ''])[1], cod = id => '<code style="font-size:11px;color:#6b6a64;word-break:break-all">' + esc(id) + '</code>';
+  const tope = (a, f) => a.slice(0, 80).map(f).join('') + (a.length > 80 ? '<div class="rx-mu">…y ' + (a.length - 80) + ' más</div>' : '');
+  const fila = (t, sub) => '<div class="rq-r"><div class="rq-p"><b>' + t + '</b><div class="rx-mu">' + sub + '</div></div></div>';
+  const html = '<div class="rq-h"><div><div class="rq-t">REVISAR CÓDIGOS</div><div class="rx-mu">El código de Inventario es el oficial.</div></div></div><div class="rq-b">' +
+    '<div class="rq-g">Productos de ' + ped.n + ' pedidos de locales (Facility y Bodega): ' + ped.items.length + '</div>' +
+    '<div class="rq-r"><div class="rq-p">✅ Coinciden por código: <b>' + ok.length + '</b><br>🔗 Ya vinculados: <b>' + vinc.length + '</b><br>⚠ Por vincular: <b>' + (uno.length + varios.length) + '</b><br>❌ No están en Inventario: <b>' + no.length + '</b></div></div>' +
+    (uno.length ? '<div class="rq-g">⚠ Mismo nombre, código distinto (' + uno.length + ')</div><div class="rx-mu">Quita la marca a los que no sean el mismo producto.</div>' + uno.map(o => '<label class="rq-r" style="cursor:pointer"><input type="checkbox" class="rq-vc" data-id="' + esc(o.x.id) + '" data-to="' + esc(o.r.id) + '" checked style="width:22px;height:22px;flex:none"><div class="rq-p"><b>' + esc(o.x.nombre) + '</b><div class="rx-mu">Local: ' + cod(o.x.id) + '<br>Inventario (' + esc(area(o.r)) + '): ' + cod(o.r.id) + '</div></div></label>').join('') : '') +
+    (varios.length ? '<div class="rq-g">Hay varios con ese nombre (' + varios.length + ')</div><div class="rx-mu">No se vinculan solos. Primero hay que dejar uno.</div>' + tope(varios, o => fila(esc(o.x.nombre), cod(o.x.id) + '<br>' + o.c.map(r => esc(area(r)) + ' · ' + cod(r.id)).join('<br>'))) : '') +
+    (no.length ? '<div class="rq-g">❌ No están en Inventario (' + no.length + ')</div>' + tope(no, x => fila(esc(x.nombre), esc(x.unidad) + ' · ' + cod(x.id))) : '') +
+    (vinc.length ? '<div class="rq-g">🔗 Vinculados (' + vinc.length + ')</div>' + tope(vinc, o => '<div class="rq-r"><div class="rq-p"><b>' + esc(o.x.nombre) + '</b><div class="rx-mu">' + cod(o.x.id) + ' → ' + cod(o.r.id) + '</div></div><button class="rx-b sm" data-fx="vinc-q" data-id="' + esc(o.x.id) + '">Quitar</button></div>') : '') +
+    '<div class="rq-g">Repetidos dentro de Inventario (' + dups.length + ')</div>' + (dups.length ? tope(dups, a => fila(esc(a[0].nombre), a.map(r => esc(area(r)) + ' · hay ' + fmt(r.stock) + ' · ' + cod(r.id)).join('<br>'))) : '<div class="rx-mu">Ninguno.</div>') +
+    '</div><div class="rq-f">' + (uno.length ? '<button class="rx-b ac big" data-fx="vinc-ok" style="margin-bottom:8px">Vincular los marcados</button>' : '') + '<button class="rx-b big" data-fx="m-x">Cerrar</button></div>';
+  modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped');
+}
+function vincGuardar(map, msg){
+  if(F.busy) return; F.busy = true;
+  db.collection('config_facility').doc('equivalencias').set({map:map, actualizado:SV(), actualizado_por:mail()}).then(() => { F.eq = map; toast(msg); }).catch(er => { console.error(er); toast(errTxt(er)); }).then(() => { F.busy = false; codigosModal(); render(); });
+}
 function nuevoModal(){
   const N = F.nu; if(!N) return;
   const chip = (a, v, t, on) => '<button class="rx-chip' + (on ? ' on' : '') + '" data-fx="' + a + '" data-v="' + esc(v) + '">' + esc(t) + '</button>';
@@ -9251,6 +9279,9 @@ document.addEventListener('click', e => {
     case 'ed-conteo': modal(null); window.bgAjuste(id); break;
     case 'pl-ver': { const n = window.bgListasPend().length; F.fo = false; document.body.classList.remove('fx-sh-on'); modal('<h3>¿Quitar ' + n + ' pedido' + (n === 1 ? '' : 's') + ' pendiente' + (n === 1 ? '' : 's') + '?</h3><div class="rx-mu">Son los que no han llegado a Recepción. Se borran también de Lista de compras. El stock no cambia. No se puede deshacer.</div><div class="fx-vis"><button class="rx-b" data-fx="m-x">Cancelar</button><button class="rx-b er" data-fx="pl-ok">Sí, quitar todos</button></div>'); render(); break; }
     case 'pl-ok': limpiarPend(); break;
+    case 'vinc-ok': { const m = Object.assign({}, F.eq || {}); let n = 0; document.querySelectorAll('#fx-modal .rq-vc:checked').forEach(c => { m[c.getAttribute('data-id')] = c.getAttribute('data-to'); n++; }); if(!n){ toast('No hay nada marcado'); break; } vincGuardar(m, n + ' producto' + (n === 1 ? '' : 's') + ' vinculado' + (n === 1 ? '' : 's')); break; }
+    case 'vinc-q': { const m = Object.assign({}, F.eq || {}); delete m[id]; vincGuardar(m, 'Vínculo quitado'); break; }
+    case 'rev-cod': F.fo = false; document.body.classList.remove('fx-sh-on'); codigosModal(); break;
     case 'nu-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.nu = {sec:'mp', nombre:'', uni:'unidades', cat:F.cat && F.cat !== 'todas' ? F.cat : ''}; nuevoModal(); break;
     case 'nu-sec': if(F.nu){ F.nu.sec = v; nuevoModal(); } break;
     case 'nu-uni': if(F.nu){ F.nu.uni = v; nuevoModal(); } break;
