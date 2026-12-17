@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 17 dic 17:15</title>
+<title>Morochos Facility OS EC · 17 dic 18:00</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -8357,6 +8357,7 @@ const errTxt = e => (e && /offline|network|unavailable/i.test(String(e.message |
 function num(titulo, unidad, valor, cb){ abrirTeclado({titulo:titulo, subtitulo:'', unidad:unidad || '', inicial:valor != null && valor !== '' ? String(valor) : '', decimales:true, permitirCero:true, permitirVacio:true, onListo:v => cb(v)}); }
 function modal(html){
   let m = $('#fx-modal'); if(!m){ m = document.createElement('div'); m.id = 'fx-modal'; document.body.appendChild(m); }
+  if(html != null && !F.ordKeep && html.indexOf('ord-root') < 0) F.ordAb = false;
   if(html == null){ m.className = ''; m.innerHTML = ''; F.m = null; return; }
   m.innerHTML = '<div class="rx-box"><button class="rx-x" data-fx="m-x" aria-label="Cerrar">✕</button>' + html + '</div>'; m.className = 'show';
 }
@@ -8933,7 +8934,7 @@ function vInv(){
       (impN ? '<button class="fx-er" data-fx="imp-ver"><span>📥 Productos de bodega por importar</span><b>' + impN + ' ›</b></button>' : '') +
       ((uniN || uniY) ? '<button class="fx-er" data-fx="uni-ver"><span>🔗 Duplicados</span><b>' + (uniN ? uniN + ' por unir' : uniY + ' unidos') + ' ›</b></button>' : '') +
       (dups.length ? '<button class="fx-er" data-fx="dup-ver"><span>⚠ Repetidos ocultos en Bodega</span><b>' + dups.length + ' ›</b></button>' : '') +
-      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button><button class="fx-er" data-fx="rev-cod"><span>🔎 Revisar códigos</span><b>›</b></button>' +
+      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button><button class="fx-er" data-fx="ord-abrir"><span>🧹 Ordenar inventario</span><b>›</b></button><button class="fx-er" data-fx="rev-cod"><span>🔎 Revisar códigos</span><b>›</b></button>' +
       '<button class="rx-b ac big" style="margin-top:14px" data-fx="fil-x">Aplicar</button></div>';
   }
   return h;
@@ -9024,6 +9025,28 @@ function codigosModal(){
     '<div class="rq-g">Repetidos dentro de Inventario (' + dups.length + ')</div>' + (dups.length ? tope(dups, a => fila(esc(a[0].nombre), a.map(r => esc(area(r)) + ' · hay ' + fmt(r.stock) + ' · ' + cod(r.id)).join('<br>'))) : '<div class="rx-mu">Ninguno.</div>') +
     '</div><div class="rq-f">' + (uno.length ? '<button class="rx-b ac big" data-fx="vinc-ok" style="margin-bottom:8px">Vincular los marcados</button>' : '') + '<button class="rx-b big" data-fx="m-x">Cerrar</button></div>';
   modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped');
+}
+/* ---------- ORDENAR INVENTARIO: todos los productos con sus avisos; se clasifica aquí y la ficha se abre con un toque ---------- */
+function ordenarModal(){
+  const old = document.querySelector('#fx-modal .rq-b'), st = old ? old.scrollTop : 0;
+  const nk = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const rows = []; SECS.forEach(sc => filasInv(sc[0]).map(conDatosS(sc[0])).forEach(r => rows.push(r)));
+  const cnt = {}; rows.forEach(r => { cnt[nk(r.nombre)] = (cnt[nk(r.nombre)] || 0) + 1; });
+  const av = r => { const a = []; if(r.stock < -0.0001) a.push(['neg', 'Stock negativo']); if(!catDe(r.id)) a.push(['cat', 'Sin categoría']); if(!r.uni) a.push(['uni', 'Sin unidad']); if(cnt[nk(r.nombre)] > 1) a.push(['rep', 'Repetido']); return a; };
+  const loc = r => !!((F.dat || {})[r.id] || {}).locales;
+  const FIL = [['todos', 'Todos'], ['avisos', '⚠ Con avisos'], ['cat', 'Sin categoría'], ['neg', 'Stock negativo'], ['rep', 'Repetidos'], ['locsi', 'Lo piden los locales'], ['locno', 'No los piden']];
+  const f = F.ordF || 'todos', ar = F.ordA || 'todas';
+  const ok = r => (ar === 'todas' || r.sec === ar) && (f === 'todos' || (f === 'avisos' && av(r).length) || (f === 'locsi' && loc(r)) || (f === 'locno' && !loc(r)) || av(r).some(x => x[0] === f));
+  const lista = rows.filter(ok), nAv = rows.filter(r => av(r).length).length, nLoc = rows.filter(loc).length;
+  const chip = (a, v, t, on) => '<button class="rx-chip' + (on ? ' on' : '') + '" data-fx="' + a + '" data-v="' + v + '">' + esc(t) + '</button>';
+  const html = '<div class="rq-h ord-root"><div><div class="rq-t">ORDENAR INVENTARIO</div><div class="rx-mu">' + rows.length + ' productos · ' + nAv + ' con avisos · ' + nLoc + ' los piden los locales</div></div></div><div class="rq-b">' +
+    '<div class="rx-chips sm" style="margin:8px 0 2px">' + chip('ord-a', 'todas', 'Todas las áreas', ar === 'todas') + SECS.map(sc => chip('ord-a', sc[0], sc[1], ar === sc[0])).join('') + '</div>' +
+    '<div class="rx-chips sm" style="margin:2px 0 6px">' + FIL.map(x => chip('ord-f', x[0], x[1], f === x[0])).join('') + '</div>' +
+    (lista.length ? lista.map((r, i) => '<div class="rq-r" style="align-items:flex-start"><span class="rq-n">' + (i + 1) + '</span><div class="rq-p"><b>' + esc(r.nombre) + '</b><div class="rx-mu">' + esc(areaNom(r.sec)) + ' · ' + esc(catDe(r.id) ? catNom(catDe(r.id)) : 'Sin categoría') + ' · hay ' + fmt(r3(r.stock)) + ' ' + esc(r.uni || '') + '</div>' +
+      (av(r).length ? '<div style="margin:3px 0">' + av(r).map(x => '<span class="fx-pill" style="background:#fdecea;color:#b42318;margin-right:4px">' + esc(x[1]) + '</span>').join('') + '</div>' : '') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="rx-b sm' + (loc(r) ? ' ac' : '') + '" data-fx="ord-loc" data-id="' + esc(r.id) + '">' + (loc(r) ? '✓ Lo piden los locales' : 'Locales: no') + '</button><button class="rx-b sm" data-fx="ord-cat" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">Categoría</button><button class="rx-b sm" data-fx="ord-ficha" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">Ficha ›</button></div></div></div>').join('') : '<div class="iv-vacio" style="padding:20px 0">No hay productos con este filtro.</div>') +
+    '</div><div class="rq-f"><button class="rx-b big" data-fx="m-x">Cerrar</button></div>';
+  modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped'); const nb = document.querySelector('#fx-modal .rq-b'); if(nb) nb.scrollTop = st;
 }
 function vincGuardar(map, msg){
   if(F.busy) return; F.busy = true;
@@ -9281,6 +9304,12 @@ document.addEventListener('click', e => {
     case 'pl-ok': limpiarPend(); break;
     case 'vinc-ok': { const m = Object.assign({}, F.eq || {}); let n = 0; document.querySelectorAll('#fx-modal .rq-vc:checked').forEach(c => { m[c.getAttribute('data-id')] = c.getAttribute('data-to'); n++; }); if(!n){ toast('No hay nada marcado'); break; } vincGuardar(m, n + ' producto' + (n === 1 ? '' : 's') + ' vinculado' + (n === 1 ? '' : 's')); break; }
     case 'vinc-q': { const m = Object.assign({}, F.eq || {}); delete m[id]; vincGuardar(m, 'Vínculo quitado'); break; }
+    case 'ord-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.ordAb = true; ordenarModal(); break;
+    case 'ord-f': F.ordF = v; ordenarModal(); break;
+    case 'ord-a': F.ordA = v; ordenarModal(); break;
+    case 'ord-loc': guardarDato(id, 'locales', !((F.dat || {})[id] || {}).locales ? true : ''); ordenarModal(); break;
+    case 'ord-cat': F.ordKeep = true; catProducto(id, t.getAttribute('data-sec')); F.ordKeep = false; break;
+    case 'ord-ficha': F.ordKeep = true; editarProd(id, t.getAttribute('data-sec')); F.ordKeep = false; break;
     case 'rev-cod': F.fo = false; document.body.classList.remove('fx-sh-on'); codigosModal(); break;
     case 'nu-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.nu = {sec:'mp', nombre:'', uni:'unidades', cat:F.cat && F.cat !== 'todas' ? F.cat : ''}; nuevoModal(); break;
     case 'nu-sec': if(F.nu){ F.nu.sec = v; nuevoModal(); } break;
@@ -9320,7 +9349,7 @@ document.addEventListener('click', e => {
     case 'foto-ok': { const ft = F.fotoTmp; if(!ft) break; window.PR.setFicha(ft.pid, {foto:ft.d}); F.fotoTmp = null; modal(null); render(); toast('Foto guardada'); break; }
     case 'foto-no': { const ft = F.fotoTmp; F.fotoTmp = null; if(ft){ render(); reabrirFicha(ft.pid, ft.sec); } break; }
     case 'ed-foto-del': window.PR.setFicha(id, {foto:null}); editarProd(id, t.getAttribute('data-sec')); break;
-    case 'cat-set': { const asig = Object.assign({}, F.asig); if(v) asig[id] = v; else delete asig[id]; guardarCats(F.cats, asig); modal(null); break; }
+    case 'cat-set': { const asig = Object.assign({}, F.asig); if(v) asig[id] = v; else delete asig[id]; guardarCats(F.cats, asig); modal(null); if(F.ordAb){ F.asig = asig; ordenarModal(); } break; }
     case 'cat-gest': catGestion(); break;
     case 'cat-ed': F.catEd = !F.catEd; if(F.catCtx) catProducto(F.catCtx.pid, F.catCtx.sec); break;
     case 'cat-ren': { const c = F.cats.filter(x => x.id === v)[0]; const n = c && prompt('Nuevo nombre', c.nombre); if(n && n.trim()){ guardarCats(F.cats.map(x => x.id === v ? {id:x.id, nombre:n.trim()} : x), F.asig); setTimeout(() => { if(F.catCtx) catProducto(F.catCtx.pid, F.catCtx.sec); else modal(null); }, 120); } break; }
@@ -9383,7 +9412,7 @@ document.addEventListener('click', e => {
     case 'resp': respSet(v); if(F.m) formAccion(); else if(F.cf) render(); break;
     case 'resp-otro': { const n = prompt('Nombre de quien lo hace'); if(n && n.trim()){ respSet(n.trim()); if(F.m) formAccion(); else if(F.cf) render(); } break; }
     case 'go': ejecutar(); break;
-    case 'm-x': modal(null); if(F.fotoTmp){ F.fotoTmp = null; render(); } break;
+    case 'm-x': { const enOrd = !!document.querySelector('#fx-modal .ord-root'); modal(null); if(F.fotoTmp){ F.fotoTmp = null; render(); } if(enOrd) F.ordAb = false; else if(F.ordAb) ordenarModal(); break; }
     case 'nc': verNoCuadran(); break;
     case 'viejo': cambiarVista('bodega'); setTimeout(() => { if(window.bgIr) bgIr('inventario'); }, 120); break;
     case 'est-nueva': { if(!window.lcPedirCodigo) break; window.lcPedirCodigo(() => { const n = prompt('Nombre de la estación'); if(!n || !n.trim()) return; const idn = norm(n).replace(/ /g, '_'); if(!idn || estaciones().some(x => x.id === idn)){ toast('Esa estación ya existe'); return; }
@@ -10281,3 +10310,4 @@ setInterval(() => { const n = document.getElementById('nav-pedidos'); if(n && n.
 </script>
 </body>
 </html>
+  
