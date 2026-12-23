@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 23 dic 18:10</title>
+<title>Morochos Facility OS EC · 23 dic 19:20</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -1808,6 +1808,7 @@
   .fx-kt.ig-on{border-color:#1d7a4d;background:#f0faf4}.fx-kt.ig-dt b{font-size:22px}
   .fx-impl{max-height:46vh;overflow:auto;margin:8px 0}
   .rx-b.ok{background:#1f9d55;border-color:#1f9d55;color:#fff;font-weight:800}
+  .gd-eq{color:#1c6b36;background:#e3f4e8;border-radius:6px;padding:1px 7px}
   .cf-b{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-bottom:4px}
   .cf-b.ct{background:#e8eefc;color:#2a4db5}.cf-b.am{background:#fff3d6;color:#8a5a00}.cf-b.or{background:#ffe3c7;color:#a24a00}.cf-b.rd{background:#fdecea;color:#b42318}.cf-b.gn{background:#e3f4e8;color:#1c6b36}
   .cf-ses.fin.rd{border-left:6px solid #d92d20}.cf-ses.fin.or{border-left:6px solid #f08c28}.cf-ses.fin.gn{border-left:6px solid #2e9e55}.cf-ses.fin.am{border-left:6px solid #e0a800}
@@ -2985,6 +2986,9 @@ function frioResumen(g){
 }
 let gdGuard = {id: null, until: 0};
 const gdPid = it => window.fxPidDe ? window.fxPidDe(it.producto_id, it.producto_nombre) : it.producto_id;
+const gdFactor = it => window.fxFactorDe ? window.fxFactorDe(gdPid(it), it.unidad_medida) : 1;
+const gdEquiv = it => window.fxEquivTxt ? window.fxEquivTxt(gdPid(it), it.cantidad_despachada, it.unidad_medida) : '';
+const gdStockTxt = it => (window.fxStockTxt && window.fxStockTxt(gdPid(it))) || gdFmt(gdStock(it));
 const gdStock = it => { const v = window.fxStockDe ? window.fxStockDe(gdPid(it)) : null; return v != null ? v : (inventarioActual[it.producto_id] ? (inventarioActual[it.producto_id].cantidad_actual || 0) : 0); };   // mismo número que Inventario
 const gdSaca = it => !(it.desde_compra || it.area_item === "mercado");   // lo comprado en el mercado no baja del inventario
 const gdFmt = n => new Intl.NumberFormat("es-EC", { maximumFractionDigits: 2 }).format(n);
@@ -2997,7 +3001,7 @@ function gdGuardar(id, items) {
 function gdItems(id) { const g = guiasCache.find(x => x.id === id); return g ? g.items.map(it => Object.assign({}, it)) : []; }
 function gdCant(id, idx) {
   const it = gdItems(id)[idx]; if (!it) return;
-  abrirTeclado({ titulo: it.producto_nombre, subtitulo: "Pidieron " + gdFmt(it.cantidad_pedida != null ? it.cantidad_pedida : it.cantidad_despachada) + " · en bodega hay " + gdFmt(gdStock(it)), unidad: it.unidad_medida || "", inicial: it.cantidad_despachada > 0 ? it.cantidad_despachada : "", permitirVacio: true, permitirCero: true, decimales: true,
+  abrirTeclado({ titulo: it.producto_nombre, subtitulo: "Pidieron " + gdFmt(it.cantidad_pedida != null ? it.cantidad_pedida : it.cantidad_despachada) + " · en bodega hay " + gdStockTxt(it), unidad: it.unidad_medida || "", inicial: it.cantidad_despachada > 0 ? it.cantidad_despachada : "", permitirVacio: true, permitirCero: true, decimales: true,
     onListo: v => { const n = gdItems(id); n[idx].cantidad_despachada = v == null ? 0 : v; gdGuardar(id, n); } });
 }
 function gdQuitar(id, idx) {
@@ -3022,7 +3026,7 @@ async function gdDespachar(id) {
   const g = guiasCache.find(x => x.id === id); if (!g || g.estado !== "por_despachar" || gdBusy) return;
   const items = g.items.filter(it => it.cantidad_despachada > 0);
   if (!items.length) { gdToast("No hay productos con cantidad para despachar"); return; }
-  const falt = items.filter(it => gdSaca(it) && it.cantidad_despachada > gdStock(it));
+  const falt = items.filter(it => gdSaca(it) && it.cantidad_despachada * gdFactor(it) > gdStock(it));
   if (!gdQuienOk()) { gdToast("Elige quién despacha"); return; }
   const sinRev = items.filter(it => !it.verificado_salida);
   if ((falt.length || sinRev.length) && !(gdGuard.id === id && gdGuard.until > Date.now())) { gdGuard = { id: id, until: Date.now() + 7000 }; verGuia(id); return; }
@@ -3031,7 +3035,7 @@ async function gdDespachar(id) {
     const ahora = Date.now();
     items.forEach(it => { it.conservacion = consItem(it); it.hora_salida_ms = ahora; });
     await db.collection("pedidos").doc(id).update({ estado: "despachado", fecha_despacho: firebase.firestore.FieldValue.serverTimestamp(), salida_ms: ahora, salida_revisada: sinRev.length === 0, despachado_por: gdQuienOk(), items: items });
-    for (const it of items) { if (gdSaca(it)) await descontarInventarioBodega(gdPid(it), it.producto_nombre, it.cantidad_despachada, g); }
+    for (const it of items) { if (gdSaca(it)) await descontarInventarioBodega(gdPid(it), it.producto_nombre, it.cantidad_despachada * gdFactor(it), g); }
     g.estado = "despachado";
     gdToast("Despachado a " + (NOMBRES_LOCAL[g.local] || g.local) + ". Imprime la guía.");
     cerrarDetalleGuia(); cambiarVista("guias"); verGuia(id);
@@ -3052,13 +3056,15 @@ function dmCatalogo() {
   DM.items.forEach(i => { ya[i.pid] = 1; });
   return ((window.FXI && window.FXI.items()) || []).filter(x => (x.sec === "terminado" || x.sec === "directo") && !ya[x.id] && (!q || String(x.nombre).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().indexOf(q) >= 0)).slice(0, 30);
 }
+const dmHay = (id, stock, uni) => (window.fxStockTxt && window.fxStockTxt(id)) || (gdFmt(stock) + " " + uni);
+const dmEq = i => (window.fxEquivTxt && i.cant > 0 && window.fxEquivTxt(i.pid, i.cant, i.uni)) ? "= " + window.fxEquivTxt(i.pid, i.cant, i.uni) : "";
 function dmListaHtml() {
   const l = dmCatalogo();
-  return l.length ? l.map(x => `<button class="dm-pr" onclick="dmAdd('${x.id.replace(/'/g, "\\'")}')"><b>${nomFicha(x.id, x.nombre)}</b><small>Hay ${gdFmt(x.stock)} ${x.uniS || x.uni || ""}</small></button>`).join("") : `<div class="dm-vacio">No hay productos con ese nombre</div>`;
+  return l.length ? l.map(x => `<button class="dm-pr" onclick="dmAdd('${x.id.replace(/'/g, "\\'")}')"><b>${nomFicha(x.id, x.nombre)}</b><small>Hay ${dmHay(x.id, x.stock, x.uniS || x.uni || "")}</small></button>`).join("") : `<div class="dm-vacio">No hay productos con ese nombre</div>`;
 }
 function dmItemsHtml() {
   const tot = DM.dest === "__otro" ? DM.items.reduce((a, i) => a + (i.precio > 0 && i.cant > 0 ? i.precio * i.cant : 0), 0) : 0;
-  return DM.items.length ? DM.items.map((i, k) => `<div class="dm-it"><div class="dm-itn"><b>${nomFicha(i.pid, i.nombre)}</b><small>Hay ${gdFmt(i.stock)} ${i.uni || ""}</small>${DM.dest === "__otro" ? `<small>${i.precio > 0 ? dmMon(i.precio) + " c/u · <b>" + dmMon(i.precio * i.cant) + "</b>" : "Sin precio en la ficha"}</small>` : ""}</div><input type="number" inputmode="decimal" min="0" step="any" value="${i.cant}" oninput="dmCant(${k},this.value)" onchange="dmRe()" aria-label="Cantidad"><span class="dm-u">${i.uni || ""}</span><button class="dm-x" onclick="dmQuitar(${k})" aria-label="Quitar">✕</button></div>`).join("") + (tot > 0 ? `<div class="dm-it"><b>Total</b><b>${dmMon(tot)}</b></div>` : "") : `<div class="dm-vacio">Busca y toca un producto para agregarlo</div>`;
+  return DM.items.length ? DM.items.map((i, k) => `<div class="dm-it"><div class="dm-itn"><b>${nomFicha(i.pid, i.nombre)}</b><small>Hay ${dmHay(i.pid, i.stock, i.uni || "")}</small><small class="gd-eq" id="dm-eq-${k}" style="${dmEq(i) ? "" : "display:none"}">${dmEq(i)}</small>${DM.dest === "__otro" ? `<small>${i.precio > 0 ? dmMon(i.precio) + " c/u · <b>" + dmMon(i.precio * i.cant) + "</b>" : "Sin precio en la ficha"}</small>` : ""}</div><input type="number" inputmode="decimal" min="0" step="any" value="${i.cant}" oninput="dmCant(${k},this.value)" onchange="dmRe()" aria-label="Cantidad"><span class="dm-u">${i.uni || ""}</span><button class="dm-x" onclick="dmQuitar(${k})" aria-label="Quitar">✕</button></div>`).join("") + (tot > 0 ? `<div class="dm-it"><b>Total</b><b>${dmMon(tot)}</b></div>` : "") : `<div class="dm-vacio">Busca y toca un producto para agregarlo</div>`;
 }
 function dmRender() {
   let r = document.getElementById("dm-root"); if (!r) { r = document.createElement("div"); r.id = "dm-root"; document.body.appendChild(r); }
@@ -3080,10 +3086,10 @@ function dmBtn() {
 function dmDest(k) { DM.dest = k; dmRender(); const o = document.getElementById("dm-otro"); if (o) o.focus(); }
 function dmAdd(id) {
   const x = ((window.FXI && window.FXI.items()) || []).filter(i => i.id === id)[0]; if (!x) return;
-  DM.items.push({ pid: x.id, nombre: x.nombre, uni: x.uniS || x.uni || "", sec: x.sec, stock: x.stock, cant: 1, precio: x.costo > 0 ? x.costo : 0 });
+  DM.items.push({ pid: x.id, nombre: x.nombre, uni: (window.fxEsBaseUni && window.fxEsBaseUni(x.id)) ? "unidades" : (x.uniS || x.uni || ""), sec: x.sec, stock: x.stock, cant: 1, precio: x.costo > 0 ? x.costo : 0 });
   DM.q = ""; dmRender();
 }
-function dmCant(k, v) { const n = parseFloat(String(v).replace(",", ".")); DM.items[k].cant = n > 0 ? Math.round(n * 100) / 100 : 0; dmBtn(); }
+function dmCant(k, v) { const n = parseFloat(String(v).replace(",", ".")); DM.items[k].cant = n > 0 ? Math.round(n * 100) / 100 : 0; const eq = document.getElementById("dm-eq-" + k); if (eq) { const t = dmEq(DM.items[k]); eq.textContent = t; eq.style.display = t ? "" : "none"; } dmBtn(); }
 function dmRe() { if (DM && DM.dest === "__otro") { const e = document.getElementById("dm-its"); if (e) e.innerHTML = dmItemsHtml(); } }
 function dmQuitar(k) { DM.items.splice(k, 1); dmRender(); }
 async function dmCrear() {
@@ -3137,16 +3143,16 @@ function gdUni(it, q){
 function verGuiaPorDespachar(guia) {
   const fecha = gdFecha(guia.fecha_despacho);
   const id = guia.id, aviso = gdGuard.id === id && gdGuard.until > Date.now();
-  const falt = guia.items.filter(it => it.cantidad_despachada > 0 && gdSaca(it) && it.cantidad_despachada > gdStock(it));
+  const falt = guia.items.filter(it => it.cantidad_despachada > 0 && gdSaca(it) && it.cantidad_despachada * gdFactor(it) > gdStock(it));
   const sinRev = guia.items.filter(it => it.cantidad_despachada > 0 && !it.verificado_salida), totN = guia.items.filter(it => it.cantidad_despachada > 0).length;
   const orden = guia.items.map((it, i) => i).sort((a, b) => (esFrio(consItem(guia.items[a])) ? 1 : 0) - (esFrio(consItem(guia.items[b])) ? 1 : 0) || a - b);   // lo frío sale al final
   let pos = 0, arPrev = null;
   const filas = orden.map(idx => { const it = guia.items[idx]; pos++;
     const arHd = (it.area_nombre && it.area_nombre !== arPrev) ? `<div class="gd-ar">${it.area_nombre}</div>` : ""; if(it.area_nombre) arPrev = it.area_nombre;
-    const q = it.cantidad_despachada, off = !(q > 0), hay = gdStock(it), falta = !off && gdSaca(it) && q > hay, cs = consItem(it), frio = esFrio(cs);
+    const q = it.cantidad_despachada, off = !(q > 0), hay = gdStock(it), falta = !off && gdSaca(it) && q * gdFactor(it) > hay, cs = consItem(it), frio = esFrio(cs);
     return arHd + `<div class="gd-row ${off ? "off" : ""} ${falta ? "falta" : ""} ${it.verificado_salida && !off ? "rev" : ""}">
       <div class="gd-nm">${off ? "" : `<button class="gd-chk ${it.verificado_salida ? "on" : ""}" onclick="gdRev('${id}', ${idx})" aria-label="Revisado">${it.verificado_salida ? "✓" : ""}</button>`}<div class="gd-nt"><span class="gd-n">${pos}.</span> ${nomFicha(it.producto_id, it.producto_nombre)}${frio ? ` <span class="frio-tag ${cs}">${CONS_TXT[cs]}</span>` : ""}
-        <div class="gd-sub">${gdSaca(it) ? "En bodega hay " + gdFmt(hay) : "Mercado: no baja del inventario"}${falta ? ` · <b class="gd-falta">faltan ${gdFmt(q - hay)}</b>` : ""}${it.cantidad_pedida != null && !off ? " · pidieron " + (it.cantidad_pedida !== q ? "<b class=\"gd-dif\">" + gdFmt(it.cantidad_pedida) + "</b>" : gdFmt(it.cantidad_pedida)) : ""}</div>${gdPrecio(guia, it) ? `<div class="gd-sub">${gdPrecio(guia, it)}</div>` : ""}</div></div>
+        <div class="gd-sub">${gdSaca(it) ? "En bodega hay " + gdStockTxt(it) : "Mercado: no baja del inventario"}${falta ? ` · <b class="gd-falta">faltan ${gdFmt(q * gdFactor(it) - hay)}</b>` : ""}${gdEquiv(it) && !off ? ` · <b class="gd-eq">= ${gdEquiv(it)}</b>` : ""}${it.cantidad_pedida != null && !off ? " · pidieron " + (it.cantidad_pedida !== q ? "<b class=\"gd-dif\">" + gdFmt(it.cantidad_pedida) + "</b>" : gdFmt(it.cantidad_pedida)) : ""}</div>${gdPrecio(guia, it) ? `<div class="gd-sub">${gdPrecio(guia, it)}</div>` : ""}</div></div>
       <button class="lcb gd-q" onclick="gdCant('${id}', ${idx})">${off ? "Quitado" : gdFmt(q) + " " + gdUni(it, q)}</button>
       <button class="lcb gd-x ${off ? "" : "er"}" onclick="gdQuitar('${id}', ${idx})">${off ? "Restaurar" : "✕ Quitar"}</button>
     </div>`;
@@ -8735,6 +8741,17 @@ function filasInv(sec){ return filasInvTodo(sec).filter(r => !estProd(r.id)); }
 let stMapa = null, stMapaMs = 0;
 window.fxEq = id => (F.eq || {})[id] || null;
 window.fxPidDe = (pid, nombre) => { try { if((F.eq || {})[pid]) return F.eq[pid]; const P = prodIds(); return P[pid] ? pid : (nombresProc(P)[norm(nombre || '')] || pid); } catch(e){ return pid; } };   // un Procesado se maneja con su código de Producción
+let stTx = null, stTxMs = 0;
+function stInfo(){ const ahora = Date.now(); if(!stTx || ahora - stTxMs > 400){ const m = {}; SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { if(!(r.id in m)) m[r.id] = conDatos(Object.assign({}, r, {sec:sc[0]})); })); stTx = m; stTxMs = ahora; } return stTx; }
+/* Stock con su unidad, para Despacho: "360 unidades (36 fundas)" */
+window.fxStockTxt = pid => { try { const c = stInfo()[pid]; if(!c) return ''; const s = r3(c.stock); if(c.est && !c.granel && c.base === 'uni') return fmt(s) + ' unidades (' + fmt(nFundas(c)) + ' ' + tFunda(c) + ')'; if(c.est && !c.granel) return fmt(s) + ' ' + (s === 1 ? c.uniS : c.uni); return fmt(s) + (c.uni ? ' ' + c.uni : ''); } catch(e){ return ''; } };
+/* Si el local pide en fundas y el stock está en unidades: cuántas unidades vale cada una */
+window.fxFactorDe = (pid, u) => { try { const c = stInfo()[pid]; if(!c || !(c.est && !c.granel && c.base === 'uni')) return 1; const t = sinAc(u); return (t.indexOf(sinAc(c.ptipo)) === 0 || t.indexOf(sinAc(presPl(c.ptipo))) === 0) ? c.pcant : 1; } catch(e){ return 1; } };
+/* "250 uds" → "= 25 fundas"; si piden fundas → "= 250 unidades" */
+window.fxEquivTxt = (pid, q, u) => { try { const c = stInfo()[pid]; if(!(q > 0) || !c || !(c.est && !c.granel && c.base === 'uni')) return ''; const f = window.fxFactorDe(pid, u), pl = n => n === 1 ? c.ptipo : presPl(c.ptipo);
+  if(f > 1) return fmt(r3(q * f)) + ' unidades';
+  const n = Math.floor(q / c.pcant), r = r3(q - n * c.pcant); if(!n) return ''; return fmt(n) + ' ' + pl(n) + (r ? ' y ' + fmt(r) + ' suelta' + (r === 1 ? '' : 's') : ''); } catch(e){ return ''; } };
+window.fxEsBaseUni = pid => { try { const c = stInfo()[pid]; return !!(c && c.est && !c.granel && c.base === 'uni'); } catch(e){ return false; } };
 window.fxStockDe = pid => { try { const ahora = Date.now(); if(!stMapa || ahora - stMapaMs > 400){ const m = {}; SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { if(!(r.id in m)) m[r.id] = r.stock; })); stMapa = m; stMapaMs = ahora; } return pid in stMapa ? stMapa[pid] : null; } catch(e){ return null; } };
 function filasInvTodo(sec){
   const P = prodIds(), out = [], leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, U = uniMapa();
@@ -8770,9 +8787,10 @@ const presPl = t => (PRES_T.filter(x => x[0] === t)[0] || [0, ''])[1];
 const conDatos = r => { const d = F.dat[r.id] || {}, fu = fichaU(r.id), fp = fu.presentacion != null && String(fu.presentacion).trim() !== '';
   const est = !!(fu.pres_tipo && fu.pres_uni && (fu.pres_tipo === 'granel' || fu.pres_cant > 0)), granel = est && fu.pres_tipo === 'granel';
   const o = {nombre:(fu.nombre_propio && fu.nombre) ? fu.nombre : r.nombre, pres:fp ? fu.presentacion : (d.pres != null ? d.pres : r.pres), uni:d.uni != null ? d.uni : r.uni, min:d.min != null ? d.min : r.min, ini:d.ini != null ? d.ini : null, costo:d.costo != null ? d.costo : null, est:est};
-  if(est){ o.granel = granel; o.uni = granel ? fu.pres_uni : presPl(fu.pres_tipo); o.uniS = granel ? fu.pres_uni : fu.pres_tipo; o.pcant = granel ? null : fu.pres_cant; o.puni = fu.pres_uni; o.ptipo = fu.pres_tipo; o.pres = granel ? '' : fu.presentacion || ''; }
+  if(est){ o.granel = granel; o.uni = granel ? fu.pres_uni : presPl(fu.pres_tipo); o.uniS = granel ? fu.pres_uni : fu.pres_tipo; o.pcant = granel ? null : fu.pres_cant; o.puni = fu.pres_uni; o.ptipo = fu.pres_tipo; o.pres = granel ? '' : fu.presentacion || ''; o.base = (!granel && fu.stock_en === 'uni' && fu.pres_uni === 'unidades') ? 'uni' : 'pres'; }
   return Object.assign({}, r, o); };
-const unTxt = r => (r.est && !r.granel) ? (r3(r.stock) === 1 ? r.uniS : r.uni) + ' × ' + fmt(r.pcant) + ' ' + r.puni : r.uni;
+const nFundas = r => r3(r.stock / r.pcant), tFunda = r => nFundas(r) === 1 ? r.ptipo : presPl(r.ptipo);
+const unTxt = r => (r.est && !r.granel && r.base === 'uni') ? r.puni + ' · ' + fmt(nFundas(r)) + ' ' + tFunda(r) : (r.est && !r.granel) ? (r3(r.stock) === 1 ? r.uniS : r.uni) + ' × ' + fmt(r.pcant) + ' ' + r.puni : r.uni;
 const sinAc = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const cfgDerivada = c => c.tipo === 'granel' ? '' : c.tipo.charAt(0).toUpperCase() + c.tipo.slice(1) + ' ' + c.cant + ' ' + c.uni;
 function cfgErrores(c){ const e = {}, nm = String(c.nombre || '').trim();
@@ -8784,22 +8802,25 @@ function cfgErrores(c){ const e = {}, nm = String(c.nombre || '').trim();
   return e; }
 function cfgPintar(){ const c = F.cfg; if(!c) return; const e = cfgErrores(c), set = (id, m) => { const el = document.getElementById(id); if(el) el.textContent = m || ''; };
   set('fx-e-nom', c.t.nom ? e.nom : ''); set('fx-e-tipo', c.t.tipo ? e.tipo : ''); set('fx-e-cant', c.t.cant ? e.cant : ''); set('fx-e-uni', c.t.uni ? e.uni : '');
+  const wb = document.getElementById('fx-w-base'); if(wb) wb.style.display = baseVisible(c) ? '' : 'none';
   const cw = document.getElementById('fx-w-cant'); if(cw) cw.style.display = c.tipo === 'granel' ? 'none' : '';
   const pv = document.getElementById('fx-prev'); if(pv){ const ok = !e.tipo && !e.uni && !e.cant, n = c.stock;
-    pv.textContent = ok ? fmt(n) + ' ' + (c.tipo === 'granel' ? c.uni : (n === 1 ? c.tipo : presPl(c.tipo)) + ' × ' + fmt(parseFloat(c.cant)) + ' ' + c.uni) : 'Completa los campos para ver el resultado'; }
+    pv.textContent = ok && baseVisible(c) && c.base === 'uni' ? fmt(n) + ' unidades · ' + fmt(r3(n / parseFloat(c.cant))) + ' ' + (r3(n / parseFloat(c.cant)) === 1 ? c.tipo : presPl(c.tipo)) : ok ? fmt(n) + ' ' + (c.tipo === 'granel' ? c.uni : (n === 1 ? c.tipo : presPl(c.tipo)) + ' × ' + fmt(parseFloat(c.cant)) + ' ' + c.uni) : 'Completa los campos para ver el resultado'; }
   const bt = document.getElementById('fx-cfg-save'); if(bt) bt.disabled = Object.keys(e).length > 0; }
 /* Vuelve a abrir la ficha en el mismo lugar, para seguir configurando */
 function reabrirFicha(pid, sec){ const bx = document.querySelector('#fx-modal .rx-box'), y = bx ? bx.scrollTop : 0; editarProd(pid, sec); const nb = document.querySelector('#fx-modal .rx-box'); if(nb) nb.scrollTop = y; }
 function cfgGuardar(){ const c = F.cfg; if(!c) return; if(Object.keys(cfgErrores(c)).length){ c.t = {nom:1, tipo:1, cant:1, uni:1}; cfgPintar(); return; }
   const r0 = filasInvTodo(c.sec).filter(x => x.id === c.pid)[0], r = conDatos(Object.assign({}, r0, {sec:c.sec})), nuevaUni = c.tipo === 'granel' ? c.uni : presPl(c.tipo);
-  if(r.stock && (!r.est || r.uni !== nuevaUni || r.pcant !== (c.tipo === 'granel' ? null : parseFloat(c.cant)))){
-    const txt = c.tipo === 'granel' ? fmt(r3(r.stock)) + ' ' + c.uni : fmt(r3(r.stock)) + ' ' + (r3(r.stock) === 1 ? c.tipo : presPl(c.tipo)) + ' × ' + fmt(parseFloat(c.cant)) + ' ' + c.uni;
+  const baseNueva = baseVisible(c) && c.base === 'uni' ? 'uni' : 'pres';
+  if(r.stock && (!r.est || r.uni !== nuevaUni || r.pcant !== (c.tipo === 'granel' ? null : parseFloat(c.cant)) || (r.base || 'pres') !== baseNueva)){
+    const txt = baseNueva === 'uni' ? fmt(r3(r.stock)) + ' unidades · ' + fmt(r3(r.stock / parseFloat(c.cant))) + ' ' + presPl(c.tipo) : c.tipo === 'granel' ? fmt(r3(r.stock)) + ' ' + c.uni : fmt(r3(r.stock)) + ' ' + (r3(r.stock) === 1 ? c.tipo : presPl(c.tipo)) + ' × ' + fmt(parseFloat(c.cant)) + ' ' + c.uni;
     if(!confirm('Hoy hay ' + fmt(r3(r.stock)) + ' ' + r.uni + ' en inventario.\n\nAl guardar, el mismo número se leerá como:\n' + txt + '\n\n¿Es correcto? Si no, toca Cancelar y corrige antes de guardar.')) return; }
-  window.PR.setFicha(c.pid, {nombre:String(c.nombre).trim(), presentacion:cfgDerivada(c), pres_tipo:c.tipo, pres_cant:c.tipo === 'granel' ? null : parseFloat(c.cant), pres_uni:c.uni});
+  window.PR.setFicha(c.pid, {nombre:String(c.nombre).trim(), presentacion:cfgDerivada(c), pres_tipo:c.tipo, pres_cant:c.tipo === 'granel' ? null : parseFloat(c.cant), pres_uni:c.uni, stock_en:baseNueva});
   const dd = F.dat[c.pid] || {}; if(dd.pres != null) guardarDato(c.pid, 'pres', ''); if(dd.uni != null) guardarDato(c.pid, 'uni', '');
   modal(null); render(); toast('Ficha guardada'); }
+const baseVisible = c => c.tipo && c.tipo !== 'granel' && c.tipo !== 'unidad' && c.uni === 'unidades';
 function cfgHtml(r, pid, sec){
-  F.cfg = {pid:pid, sec:sec, nombre:r.nombre || '', tipo:r.est ? r.ptipo : '', cant:r.est && !r.granel ? String(r.pcant) : '', uni:r.est ? r.puni : '', stock:r3(r.stock), t:{}};
+  F.cfg = {pid:pid, sec:sec, nombre:r.nombre || '', tipo:r.est ? r.ptipo : '', cant:r.est && !r.granel ? String(r.pcant) : '', uni:r.est ? r.puni : '', base:r.base || 'pres', stock:r3(r.stock), t:{}};
   const c = F.cfg, op = (v, l, sel) => '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(l) + '</option>';
   return '<div class="fx-subh">Configuración de inventario' + (r.est ? '' : ' · <span class="fx-pd">pendiente</span>') + '</div>' +
     '<div class="fx-cf"><label>Nombre del producto</label><input class="rx-in" id="fx-nom" maxlength="100" autocomplete="off" placeholder="Ej. Contenedor 5x5 ensaladas" value="' + esc(c.nombre) + '"><div class="fx-e2" id="fx-e-nom"></div>' +
@@ -8807,6 +8828,7 @@ function cfgHtml(r, pid, sec){
     '<div id="fx-w-cant"' + (c.tipo === 'granel' ? ' style="display:none"' : '') + '><label>Cantidad</label><input class="rx-in" id="fx-pcant" inputmode="decimal" autocomplete="off" placeholder="Ej. 25" value="' + esc(c.cant) + '"></div>' +
     '<div><label>Unidad</label><select class="rx-in" id="fx-puni">' + op('', 'Elegir…', !c.uni) + CONT_U.map(u => op(u, u, c.uni === u)).join('') + '</select></div></div>' +
     '<div class="fx-e2" id="fx-e-tipo"></div><div class="fx-e2" id="fx-e-cant"></div><div class="fx-e2" id="fx-e-uni"></div>' +
+    '<div id="fx-w-base" class="fx-cf" style="display:' + (baseVisible(c) ? '' : 'none') + '"><label>El stock se cuenta en</label><select class="rx-in" id="fx-base">' + op('pres', 'Fundas (cada funda cuenta 1)', c.base !== 'uni') + op('uni', 'Unidades (cada pieza cuenta 1)', c.base === 'uni') + '</select><div class="rx-mu">Elige Unidades si en Producción y Recepción escribes piezas sueltas.</div></div>' +
     '<div class="fx-prevw"><div><small>Resultado en inventario</small><b id="fx-prev"></b></div><button class="rx-b ok" id="fx-cfg-save" data-fx="cfg-save">Guardar</button></div></div>';
 }
 const ICO_SEC = {terminado:'<path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/>', mp:'<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', directo:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M9 7V4h6v3"/>'};
@@ -9471,7 +9493,7 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') cerrarVisor()
   document.addEventListener('contextmenu', e => { if(filaDe(e.target)) e.preventDefault(); });
   document.addEventListener('click', e => { if(Date.now() < bloq){ e.stopPropagation(); e.preventDefault(); } }, true);
 })();
-document.addEventListener('change', e => { const t = e.target; if(!t || !t.id) return; if(t.id === 'fx-fcat'){ F.cat = t.value === '__sin' ? '' : t.value; render(); } else if(t.id === 'fx-nu-cat' && F.nu){ F.nu.cat = t.value; } else if(t.id === 'fx-elcat' && F.cf){ F.cf.ecat = t.value; render(); } else if(t.id === 'fx-cfcat' && F.cf){ F.cf.cat = t.value === 'todas' ? undefined : t.value; render(); } else if(t.id === 'fx-ptipo' && F.cfg){ F.cfg.tipo = t.value; F.cfg.t.tipo = 1; cfgPintar(); } else if(t.id === 'fx-puni' && F.cfg){ F.cfg.uni = t.value; F.cfg.t.uni = 1; if(DEC_U.indexOf(t.value) < 0){ F.cfg.cant = String(F.cfg.cant).split('.')[0].replace(/[^0-9]/g, ''); const pc = document.getElementById('fx-pcant'); if(pc) pc.value = F.cfg.cant; } cfgPintar(); } else if(t.id === 'fx-foto-in' && t.files && t.files[0]){ const pid = t.getAttribute('data-id'), sec = t.getAttribute('data-sec'); window.PR.fotoLeer(t.files[0], d => { F.fotoTmp = {pid:pid, sec:sec, d:d}; t.value = ''; reabrirFicha(pid, sec); }); } });
+document.addEventListener('change', e => { const t = e.target; if(!t || !t.id) return; if(t.id === 'fx-fcat'){ F.cat = t.value === '__sin' ? '' : t.value; render(); } else if(t.id === 'fx-nu-cat' && F.nu){ F.nu.cat = t.value; } else if(t.id === 'fx-elcat' && F.cf){ F.cf.ecat = t.value; render(); } else if(t.id === 'fx-cfcat' && F.cf){ F.cf.cat = t.value === 'todas' ? undefined : t.value; render(); } else if(t.id === 'fx-base' && F.cfg){ F.cfg.base = t.value; cfgPintar(); } else if(t.id === 'fx-ptipo' && F.cfg){ F.cfg.tipo = t.value; F.cfg.t.tipo = 1; cfgPintar(); } else if(t.id === 'fx-puni' && F.cfg){ F.cfg.uni = t.value; F.cfg.t.uni = 1; if(DEC_U.indexOf(t.value) < 0){ F.cfg.cant = String(F.cfg.cant).split('.')[0].replace(/[^0-9]/g, ''); const pc = document.getElementById('fx-pcant'); if(pc) pc.value = F.cfg.cant; } cfgPintar(); } else if(t.id === 'fx-foto-in' && t.files && t.files[0]){ const pid = t.getAttribute('data-id'), sec = t.getAttribute('data-sec'); window.PR.fotoLeer(t.files[0], d => { F.fotoTmp = {pid:pid, sec:sec, d:d}; t.value = ''; reabrirFicha(pid, sec); }); } });
 window.fxRefresh = () => { try { if(document.getElementById('fx-root') && document.getElementById('vista-fx') && document.getElementById('vista-fx').classList.contains('activa')) render(); } catch(e){} };
 window.fxView = function(n){ if(n === 'fx'){ escuchar(); render(); } };
 window.FXS = F;
@@ -10212,7 +10234,7 @@ window.pgView = nombre => {
 const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const fmt = n => new Intl.NumberFormat('es-EC', {maximumFractionDigits:2}).format(n);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
-const stockTxt = x => fmt(x.stock) + ' ' + (x.est && !x.granel && x.pcant ? (x.uni + ' × ' + fmt(x.pcant) + ' ' + x.puni) : x.uni);
+const stockTxt = x => x.est && !x.granel && x.pcant && x.base === 'uni' ? fmt(x.stock) + ' ' + x.puni + ' · ' + fmt(r3(x.stock / x.pcant)) + ' ' + (r3(x.stock / x.pcant) === 1 ? x.ptipo : presPl(x.ptipo)) : fmt(x.stock) + ' ' + (x.est && !x.granel && x.pcant ? (x.uni + ' × ' + fmt(x.pcant) + ' ' + x.puni) : x.uni);
 const AREA = {terminado:'Procesado', mp:'Materia prima', directo:'Bodega'};
 const items = () => { try { return (window.FXI && window.FXI.items()) || []; } catch(e){ return []; } };
 const linea = x => '<div class="lu-ln"><span>' + esc(x.nombre) + ' <small>' + (AREA[x.sec] || '') + '</small></span><b' + (x.stock < 0 ? ' class="neg"' : '') + '>' + esc(stockTxt(x)) + '</b></div>';
