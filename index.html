@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 23 dic 16:00</title>
+<title>Morochos Facility OS EC · 23 dic 16:20</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -8598,7 +8598,7 @@ function vCf(){
     h += '<button class="rx-b ac big" data-fx="cf-nuevo">＋ Iniciar conteo</button><div class="fx-subh">Conteos en progreso</div>' +
       (cfBorrando() ? '<div class="cf-bor"><span>🗑 Modo borrar · ' + esc(F.cfBorrar.quien) + '</span><button class="rx-b sm" data-fx="cf-bx">Listo</button></div>' : '') +
       (prog.length ? prog.map(x => { const b = '<button class="cf-ses cf-lp" data-fx="cf-cont" data-id="' + esc(x.id) + '"><b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>'; return cfBorrando() ? '<div class="cf-fila">' + b + '<button class="rx-b er cf-trash" data-fx="cf-del" data-id="' + esc(x.id) + '" aria-label="Borrar conteo">🗑</button></div>' : b; }).join('') : '<div class="rx-mu">No hay conteos en progreso.</div>') +
-      (fin.length ? '<div class="fx-subh">Terminados</div>' + fin.map(x => ({x:x, v:cfVista(x)})).sort((a, b) => (b.v.k === 'rd') - (a.v.k === 'rd') || (b.v.k === 'or') - (a.v.k === 'or')).slice(0, 12).map(o => { const x = o.x, v = o.v; return '<button class="cf-ses fin ' + v.k + '" data-fx="cf-dif" data-id="' + esc(x.id) + '">' + cfBadge(v) + '<b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + (v.n ? v.n + ' diferencia' + (v.n === 1 ? '' : 's') + (v.k === 'rd' ? ' sin solucionar' : '') + ' · ' : '') + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>'; }).join('') : '');
+      (fin.length ? '<div class="fx-subh">Terminados</div>' + fin.map(x => ({x:x, v:cfVista(x)})).sort((a, b) => (b.v.k === 'rd') - (a.v.k === 'rd') || (b.v.k === 'or') - (a.v.k === 'or')).slice(0, 12).map(o => { const x = o.x, v = o.v; const lp = x.estado === 'por_aprobar', b = '<button class="cf-ses fin ' + v.k + (lp ? ' cf-lp' : '') + '" data-fx="cf-dif" data-id="' + esc(x.id) + '">' + cfBadge(v) + '<b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + (v.n ? v.n + ' diferencia' + (v.n === 1 ? '' : 's') + (v.k === 'rd' ? ' sin solucionar' : '') + ' · ' : '') + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>'; return lp && cfBorrando() ? '<div class="cf-fila">' + b + '<button class="rx-b er cf-trash" data-fx="cf-del" data-id="' + esc(x.id) + '" aria-label="Borrar conteo">🗑</button></div>' : b; }).join('') : '');
     return h;
   }
   if(C.vista === 'nuevo'){
@@ -9378,7 +9378,7 @@ document.addEventListener('click', e => {
     case 'cf-fin': { const s0 = cfSes(F.cf.id); if(!s0) break; const falta = (s0.productos || []).length - cfCont(s0);
       modal('<h3>Terminar conteo</h3><div class="rx-mu">' + cfCont(s0) + ' de ' + (s0.productos || []).length + ' productos contados.' + (falta ? ' Los ' + falta + ' que faltan quedan como <b>pendientes</b> (no se toman como cero).' : '') + ' El inventario <b>no cambia</b> todavía: ahora pones el motivo de cada diferencia y alguien lo aprueba con su PIN.</div><button class="rx-b ac big" data-fx="cf-fin-ok">Terminar</button><button class="rx-b big" data-fx="cf-fin-no">Seguir contando</button>'); break; }
     case 'cf-fin-no': modal(null); break;
-    case 'cf-dif': F.cf = {vista:'dif', id:id}; render(); window.scrollTo(0, 0); break;
+    case 'cf-dif': if(F.cfLp){ F.cfLp = false; break; } F.cf = {vista:'dif', id:id}; render(); window.scrollTo(0, 0); break;
     case 'cf-mot': cfLinea(id, {mot:MOT_CF[+t.getAttribute('data-v')]}); break;
     case 'cf-aj': { const s0 = cfSes(F.cf.id), e = ((s0 && s0.lineas) || {})[id] || {}; cfLinea(id, {aj:e.aj === false}); break; }
     case 'cf-env': { const s0 = cfSes(F.cf.id); if(!s0) break; s0.estado = 'por_aprobar'; db.collection('conteos_fisicos').doc(s0.id).set({estado:'por_aprobar', enviado_ms:Date.now(), enviado_por:respDe() || mail() || '', actualizado:SV()}, {merge:true}).catch(e => { console.error(e); toast(errTxt(e)); }); toast('Enviado a aprobación'); render(); window.scrollTo(0, 0); break; }
