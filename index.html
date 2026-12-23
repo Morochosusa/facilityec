@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 23 dic 19:20</title>
+<title>Morochos Facility OS EC · 23 dic 19:45</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -8647,7 +8647,7 @@ function vCf(){
     (cids.length ? '<label class="fx-fl"><span>Categoría</span><select id="fx-cfcat"><option value="todas">Todas</option>' + cids.map(c => '<option value="' + esc(c.id) + '"' + (C.cat === c.id ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '<option value=""' + (C.cat === '' ? ' selected' : '') + '>Sin categoría</option></select></label>' : '') +
     ((qn || C.sec || (C.cat != null && C.cat !== 'todas')) ? '<div class="fx-cnt rx-mu">' + l.length + ' producto' + (l.length === 1 ? '' : 's') + '</div>' : '') +
     l.map(p => { const e = ln[p.id], ok = e && typeof e.c === 'number';
-      return '<button class="cf-r' + (ok ? (e.c === 0 ? ' cero' : ' ok') : '') + '" data-fx="cf-n" data-id="' + esc(p.id) + '"' + (cerrado ? ' disabled' : '') + '>' + phInv(p) + '<div class="cf-n"><b>' + esc(p.nombre) + '</b>' + (PM[p.id] ? '<small class="fx-pre">' + esc(PM[p.id]) + '</small>' : '') + '<small class="rx-mu">' + esc(p.uni) + '</small></div><span class="cf-v">' + (ok ? '<b>' + fmt(e.c) + '</b> ' + esc(p.uni) + '<small>' + (e.c === 0 ? 'Contado: cero' : 'Contado ✓') + '</small>' : '<small>Pendiente</small>') + '</span></button>'; }).join('') +
+      return '<button class="cf-r' + (ok ? (e.c === 0 ? ' cero' : ' ok') : '') + '" data-fx="cf-n" data-id="' + esc(p.id) + '"' + (cerrado ? ' disabled' : '') + '>' + phInv(p) + '<div class="cf-n"><b>' + esc(p.nombre) + '</b>' + (PM[p.id] ? '<small class="fx-pre">' + esc(PM[p.id]) + '</small>' : '') + '<small class="rx-mu">' + (window.fxFundaDe && window.fxFundaDe(p.id) ? 'Cuenta en ' + esc(window.fxFundaDe(p.id).tp) : esc(p.uni)) + '</small></div><span class="cf-v">' + (ok ? '<b>' + (window.fxFundaDe && window.fxFundaDe(p.id) ? fmt(r3(e.c / window.fxFundaDe(p.id).n)) + '</b> ' + esc(window.fxFundaDe(p.id).tp) : fmt(e.c) + '</b> ' + esc(p.uni)) + '<small>' + (e.c === 0 ? 'Contado: cero' : 'Contado ✓') + '</small>' : '<small>Pendiente</small>') + '</span></button>'; }).join('') +
     (l.length ? '' : '<div class="rx-vacio">' + (C.f === 'pend' ? 'No quedan pendientes 🎉' : 'Nada por mostrar') + '</div>') +
     (cerrado ? '<div class="rx-mu" style="padding:10px">Conteo terminado. Espera la revisión del administrador.</div>' : '<div class="fx-pie"><button class="rx-b" data-fx="cf-x">Guardar y salir</button><button class="rx-b ac" data-fx="cf-fin">Terminar conteo</button></div>');
   return h;
@@ -8695,6 +8695,7 @@ function cfVista(s0){
   if(e === 'contado') return {k:'am', t:'Falta enviar', n:ds.length};
   return {k:'ct', t:'Contando', n:0};
 }
+const cfVal = (p, v) => { const fd = window.fxFundaDe ? window.fxFundaDe(p.id) : null; return fmt(r3(v)) + ' ' + esc(fd ? 'unidades' : p.uni) + (fd ? ' (' + fmt(r3(v / fd.n)) + ' ' + (r3(v / fd.n) === 1 ? fd.t : fd.tp) + ')' : ''); };
 const cfBadge = v => '<span class="cf-b ' + v.k + '">' + v.t + '</span>';
 function cfLinea(id, campos){ const s0 = cfSes(F.cf.id); if(!s0) return; s0.lineas = s0.lineas || {}; s0.lineas[id] = Object.assign({}, s0.lineas[id] || {}, campos);
   const upd = {actualizado:SV(), lineas:{}}; upd.lineas[id] = campos; db.collection('conteos_fisicos').doc(F.cf.id).set(upd, {merge:true}).catch(e => { console.error(e); toast(errTxt(e)); }); render(); }
@@ -8704,7 +8705,7 @@ function vCfDif(h, C){
   h += '<div class="cf-prog"><b>' + esc(s0.alcance_nombre || 'Conteo') + '</b> ' + cfBadge(cfVista(s0)) + '<div class="rx-mu">' + con.length + ' con diferencia · ' + ok + ' coinciden' + (pend ? ' · ' + pend + ' sin contar (no se tocan)' : '') + '</div>' +
     ((est === 'ajustado' || est === 'sin_ajuste') ? '<div class="rx-mu">Aprobó ' + esc(s0.aprobado_por || '') + ' · ' + esc(cfFecha(s0.aprobado_ms)) + (est === 'ajustado' ? ' · ' + (s0.ajustes || 0) + ' ajuste' + (s0.ajustes === 1 ? '' : 's') : '') + '</div>' : '') + '</div>';
   h += con.length ? con.map(x => { const pr = PMa[x.p.id] || '';
-    return '<div class="cf-d' + ((est === 'por_aprobar' || est === 'ajustado') && !x.aj ? ' off' : '') + '"><div class="cf-dh">' + phInv(x.p) + '<div class="cf-n"><b>' + esc(x.p.nombre) + '</b>' + (pr ? '<small class="fx-pre">' + esc(pr) + '</small>' : '') + '<small class="rx-mu">Sistema ' + fmt(r3(x.sis)) + ' → Contado ' + fmt(x.c) + ' ' + esc(x.p.uni) + '</small></div><span class="cf-dd ' + (x.dif > 0 ? 'mas' : 'menos') + '">' + (x.dif > 0 ? '+' : '') + fmt(x.dif) + '</span></div>' +
+    return '<div class="cf-d' + ((est === 'por_aprobar' || est === 'ajustado') && !x.aj ? ' off' : '') + '"><div class="cf-dh">' + phInv(x.p) + '<div class="cf-n"><b>' + esc(x.p.nombre) + '</b>' + (pr ? '<small class="fx-pre">' + esc(pr) + '</small>' : '') + '<small class="rx-mu">Sistema ' + cfVal(x.p, x.sis) + ' → Contado ' + cfVal(x.p, x.c) + '</small></div><span class="cf-dd ' + (x.dif > 0 ? 'mas' : 'menos') + '">' + (x.dif > 0 ? '+' : '') + fmt(x.dif) + '</span></div>' +
       (est === 'contado' ? '<div class="cf-mots">' + MOT_CF.map((m, i) => '<button class="rx-chip ' + (x.mot === m ? 'on' : '') + '" data-fx="cf-mot" data-id="' + esc(x.p.id) + '" data-v="' + i + '">' + m + '</button>').join('') + '</div>'
         : '<div class="rx-mu">Motivo: ' + esc(x.mot || '—') + '</div>' + (est === 'por_aprobar' ? '<div class="cf-mots"><button class="rx-chip ' + (x.aj ? 'on' : '') + '" data-fx="cf-aj" data-id="' + esc(x.p.id) + '">' + (x.aj ? '✓ Se ajusta' : 'No se ajusta') + '</button></div>' : (est === 'ajustado' ? '<div class="rx-mu">' + (x.aj ? '✓ Ajustado' : 'No se ajustó') + '</div>' : ''))) + '</div>'; }).join('')
     : '<div class="rx-vacio">No hay diferencias. Todo coincide ✓</div>';
@@ -8751,6 +8752,7 @@ window.fxFactorDe = (pid, u) => { try { const c = stInfo()[pid]; if(!c || !(c.es
 window.fxEquivTxt = (pid, q, u) => { try { const c = stInfo()[pid]; if(!(q > 0) || !c || !(c.est && !c.granel && c.base === 'uni')) return ''; const f = window.fxFactorDe(pid, u), pl = n => n === 1 ? c.ptipo : presPl(c.ptipo);
   if(f > 1) return fmt(r3(q * f)) + ' unidades';
   const n = Math.floor(q / c.pcant), r = r3(q - n * c.pcant); if(!n) return ''; return fmt(n) + ' ' + pl(n) + (r ? ' y ' + fmt(r) + ' suelta' + (r === 1 ? '' : 's') : ''); } catch(e){ return ''; } };
+window.fxFundaDe = pid => { try { const c = stInfo()[pid]; return c && c.est && !c.granel && c.base === 'uni' ? {n:c.pcant, t:c.ptipo, tp:presPl(c.ptipo)} : null; } catch(e){ return null; } };
 window.fxEsBaseUni = pid => { try { const c = stInfo()[pid]; return !!(c && c.est && !c.granel && c.base === 'uni'); } catch(e){ return false; } };
 window.fxStockDe = pid => { try { const ahora = Date.now(); if(!stMapa || ahora - stMapaMs > 400){ const m = {}; SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { if(!(r.id in m)) m[r.id] = r.stock; })); stMapa = m; stMapaMs = ahora; } return pid in stMapa ? stMapa[pid] : null; } catch(e){ return null; } };
 function filasInvTodo(sec){
@@ -8787,7 +8789,7 @@ const presPl = t => (PRES_T.filter(x => x[0] === t)[0] || [0, ''])[1];
 const conDatos = r => { const d = F.dat[r.id] || {}, fu = fichaU(r.id), fp = fu.presentacion != null && String(fu.presentacion).trim() !== '';
   const est = !!(fu.pres_tipo && fu.pres_uni && (fu.pres_tipo === 'granel' || fu.pres_cant > 0)), granel = est && fu.pres_tipo === 'granel';
   const o = {nombre:(fu.nombre_propio && fu.nombre) ? fu.nombre : r.nombre, pres:fp ? fu.presentacion : (d.pres != null ? d.pres : r.pres), uni:d.uni != null ? d.uni : r.uni, min:d.min != null ? d.min : r.min, ini:d.ini != null ? d.ini : null, costo:d.costo != null ? d.costo : null, est:est};
-  if(est){ o.granel = granel; o.uni = granel ? fu.pres_uni : presPl(fu.pres_tipo); o.uniS = granel ? fu.pres_uni : fu.pres_tipo; o.pcant = granel ? null : fu.pres_cant; o.puni = fu.pres_uni; o.ptipo = fu.pres_tipo; o.pres = granel ? '' : fu.presentacion || ''; o.base = (!granel && fu.stock_en === 'uni' && fu.pres_uni === 'unidades') ? 'uni' : 'pres'; }
+  if(est){ o.granel = granel; o.uni = granel ? fu.pres_uni : presPl(fu.pres_tipo); o.uniS = granel ? fu.pres_uni : fu.pres_tipo; o.pcant = granel ? null : fu.pres_cant; o.puni = fu.pres_uni; o.ptipo = fu.pres_tipo; o.pres = granel ? '' : fu.presentacion || ''; o.base = (!granel && fu.stock_en === 'uni' && fu.pres_uni === 'unidades') ? 'uni' : 'pres'; if(o.base === 'uni'){ o.uni = 'unidades'; o.uniS = 'unidad'; } }
   return Object.assign({}, r, o); };
 const nFundas = r => r3(r.stock / r.pcant), tFunda = r => nFundas(r) === 1 ? r.ptipo : presPl(r.ptipo);
 const unTxt = r => (r.est && !r.granel && r.base === 'uni') ? r.puni + ' · ' + fmt(nFundas(r)) + ' ' + tFunda(r) : (r.est && !r.granel) ? (r3(r.stock) === 1 ? r.uniS : r.uni) + ' × ' + fmt(r.pcant) + ' ' + r.puni : r.uni;
@@ -8812,7 +8814,7 @@ function reabrirFicha(pid, sec){ const bx = document.querySelector('#fx-modal .r
 function cfgGuardar(){ const c = F.cfg; if(!c) return; if(Object.keys(cfgErrores(c)).length){ c.t = {nom:1, tipo:1, cant:1, uni:1}; cfgPintar(); return; }
   const r0 = filasInvTodo(c.sec).filter(x => x.id === c.pid)[0], r = conDatos(Object.assign({}, r0, {sec:c.sec})), nuevaUni = c.tipo === 'granel' ? c.uni : presPl(c.tipo);
   const baseNueva = baseVisible(c) && c.base === 'uni' ? 'uni' : 'pres';
-  if(r.stock && (!r.est || r.uni !== nuevaUni || r.pcant !== (c.tipo === 'granel' ? null : parseFloat(c.cant)) || (r.base || 'pres') !== baseNueva)){
+  if(r.stock && (!r.est || r.uni !== (baseNueva === 'uni' ? 'unidades' : nuevaUni) || r.pcant !== (c.tipo === 'granel' ? null : parseFloat(c.cant)) || (r.base || 'pres') !== baseNueva)){
     const txt = baseNueva === 'uni' ? fmt(r3(r.stock)) + ' unidades · ' + fmt(r3(r.stock / parseFloat(c.cant))) + ' ' + presPl(c.tipo) : c.tipo === 'granel' ? fmt(r3(r.stock)) + ' ' + c.uni : fmt(r3(r.stock)) + ' ' + (r3(r.stock) === 1 ? c.tipo : presPl(c.tipo)) + ' × ' + fmt(parseFloat(c.cant)) + ' ' + c.uni;
     if(!confirm('Hoy hay ' + fmt(r3(r.stock)) + ' ' + r.uni + ' en inventario.\n\nAl guardar, el mismo número se leerá como:\n' + txt + '\n\n¿Es correcto? Si no, toca Cancelar y corrige antes de guardar.')) return; }
   window.PR.setFicha(c.pid, {nombre:String(c.nombre).trim(), presentacion:cfgDerivada(c), pres_tipo:c.tipo, pres_cant:c.tipo === 'granel' ? null : parseFloat(c.cant), pres_uni:c.uni, stock_en:baseNueva});
@@ -9404,7 +9406,9 @@ document.addEventListener('click', e => {
     case 'cf-f': F.cf.f = v; render(); break;
     case 'cf-sec': F.cf.sec = v; render(); break;
     case 'cf-n': { const s0 = cfSes(F.cf.id), p = s0 && (s0.productos || []).filter(x => x.id === id)[0]; if(!p) break; const e = (s0.lineas || {})[id];
-      num('Contar · ' + p.nombre, p.uni, e && typeof e.c === 'number' ? e.c : '', val => cfGuardar(id, val == null ? null : Number(val))); break; }
+      const fd = window.fxFundaDe(id);
+      if(fd) num('Contar · ' + p.nombre + ' (cada ' + fd.t + ' = ' + fmt(fd.n) + ' unidades)', fd.tp, e && typeof e.c === 'number' ? r3(e.c / fd.n) : '', val => cfGuardar(id, val == null ? null : r3(Number(val) * fd.n)));
+      else num('Contar · ' + p.nombre, p.uni, e && typeof e.c === 'number' ? e.c : '', val => cfGuardar(id, val == null ? null : Number(val))); break; }
     case 'cf-fin': { const s0 = cfSes(F.cf.id); if(!s0) break; const falta = (s0.productos || []).length - cfCont(s0);
       modal('<h3>Terminar conteo</h3><div class="rx-mu">' + cfCont(s0) + ' de ' + (s0.productos || []).length + ' productos contados.' + (falta ? ' Los ' + falta + ' que faltan quedan como <b>pendientes</b> (no se toman como cero).' : '') + ' El inventario <b>no cambia</b> todavía: ahora pones el motivo de cada diferencia y alguien lo aprueba con su PIN.</div><button class="rx-b ac big" data-fx="cf-fin-ok">Terminar</button><button class="rx-b big" data-fx="cf-fin-no">Seguir contando</button>'); break; }
     case 'cf-fin-no': modal(null); break;
