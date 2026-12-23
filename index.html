@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 23 dic 16:20</title>
+<title>Morochos Facility OS EC · 23 dic 18:10</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -2866,6 +2866,14 @@ function gdFecha(ts) {
   const d = ts.toDate(), dia = d.toLocaleDateString("es-EC", {weekday: "long"});
   return dia.charAt(0).toUpperCase() + dia.slice(1) + " " + d.toLocaleString("es-EC");
 }
+/* Fecha en que el local hizo el pedido (la de la guía es cuando se aceptó) */
+function gdFechaPedido(g) {
+  try { const P = window.PDS, ped = P && P.lista ? P.lista.filter(p => p.id === g.pedido_local_id)[0] : null, ms = ped && window.pdFecha ? window.pdFecha(ped) : 0;
+    if (!ms) return "";
+    const d = new Date(ms), dia = d.toLocaleDateString("es-EC", {weekday: "long"});
+    return dia.charAt(0).toUpperCase() + dia.slice(1) + " " + d.toLocaleString("es-EC");
+  } catch (e) { return ""; }
+}
 function guiaCardHtml(g) {
   const fecha = gdFecha(g.fecha_despacho) || "Guardando fecha...";
   const estadoClase = g.estado || "despachado";
@@ -2875,7 +2883,7 @@ function guiaCardHtml(g) {
         <div class="guia-card-top">
           <div>
             <div class="guia-local">${guiaTitulo(g)}</div>
-            <div class="guia-fecha">${fecha} - ${g.items.length} productos</div>
+            ${gdFechaPedido(g) ? `<div class="guia-fecha"><b>Pedido:</b> ${gdFechaPedido(g)}</div><div class="guia-fecha"><b>Aceptado:</b> ${fecha}</div><div class="guia-fecha">${g.items.length} productos</div>` : `<div class="guia-fecha">${fecha} - ${g.items.length} productos</div>`}
           </div>
           <span class="badge ${estadoClase}">${NOMBRES_ESTADO[estadoClase] || estadoClase}</span>
         </div>
@@ -2926,7 +2934,7 @@ function verGuia(id) {
       <div class="detalle-header">
         <div>
           <h2>${guiaTitulo(guia)}</h2>
-          <div class="guia-fecha">${fecha}</div>
+          ${gdFechaPedido(guia) ? `<div class="guia-fecha"><b>Pedido:</b> ${gdFechaPedido(guia)}</div><div class="guia-fecha"><b>Aceptado:</b> ${fecha}</div>` : `<div class="guia-fecha">${fecha}</div>`}
           <div class="guia-fecha">Despachado por: ${guia.despachado_por || "-"}</div>
           ${lineaRecepcion}
         </div>
@@ -3149,7 +3157,7 @@ function verGuiaPorDespachar(guia) {
       <div class="detalle-header">
         <div>
           <h2>${guiaTitulo(guia)}</h2>
-          <div class="guia-fecha lc-fecha">${fecha}</div>
+          ${gdFechaPedido(guia) ? `<div class="guia-fecha lc-fecha"><b>Pedido:</b> ${gdFechaPedido(guia)}</div><div class="guia-fecha lc-fecha"><b>Aceptado:</b> ${fecha}</div>` : `<div class="guia-fecha lc-fecha">${fecha}</div>`}
           <span class="badge por_despachar">Por despachar · aún no baja del inventario</span>
         </div>
         <button class="btn-cerrar" onclick="cerrarDetalleGuia()">&times;</button>
@@ -6520,7 +6528,7 @@ window.pdInit = function(){
   }, e => console.error(e));
   render();
 };
-window.PDS = P; window.pdHoja = hojaHtml; window.pdAreaDe = ped => areaPedido(ped);
+window.PDS = P; window.pdFecha = fechaPed; window.pdHoja = hojaHtml; window.pdAreaDe = ped => areaPedido(ped);
 if(window.firebase && typeof db !== 'undefined') pdInit();
 })();
 
