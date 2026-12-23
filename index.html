@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 23 dic 13:50</title>
+<title>Morochos Facility OS EC · 23 dic 16:00</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -1807,7 +1807,11 @@
   .ig-in{font-size:12px;font-weight:700;color:#1d7a4d;background:#e6f4ec;border-radius:99px;padding:2px 8px;margin-right:6px;white-space:nowrap}
   .fx-kt.ig-on{border-color:#1d7a4d;background:#f0faf4}.fx-kt.ig-dt b{font-size:22px}
   .fx-impl{max-height:46vh;overflow:auto;margin:8px 0}
-  .cf-prog{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .rx-b.ok{background:#1f9d55;border-color:#1f9d55;color:#fff;font-weight:800}
+  .cf-b{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-bottom:4px}
+  .cf-b.ct{background:#e8eefc;color:#2a4db5}.cf-b.am{background:#fff3d6;color:#8a5a00}.cf-b.or{background:#ffe3c7;color:#a24a00}.cf-b.rd{background:#fdecea;color:#b42318}.cf-b.gn{background:#e3f4e8;color:#1c6b36}
+  .cf-ses.fin.rd{border-left:6px solid #d92d20}.cf-ses.fin.or{border-left:6px solid #f08c28}.cf-ses.fin.gn{border-left:6px solid #2e9e55}.cf-ses.fin.am{border-left:6px solid #e0a800}
+  .cf-lp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   .cf-bor{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fdecea;color:#b42318;font-weight:800;border-radius:10px;padding:8px 12px;margin:6px 0}
   .cf-fila{display:flex;gap:8px;align-items:stretch} .cf-fila .cf-ses{flex:1} .cf-trash{flex:none;width:54px;margin:6px 0;font-size:20px}
   .cf-ses{display:flex;flex-direction:column;gap:2px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #d6d4cb;border-radius:12px;padding:12px 14px;margin:6px 0;font:inherit;cursor:pointer;color:#1f1f1d}.cf-ses b{font-size:17px}.cf-ses.fin{cursor:default;opacity:.75}
@@ -8582,10 +8586,10 @@ function cfBorrarPedir(){
 }
 (function(){
   let t = null, x0 = 0, y0 = 0; const parar = () => { if(t){ clearTimeout(t); t = null; } };
-  document.addEventListener('pointerdown', e => { F.cfLp = false; const b = e.target.closest && e.target.closest('.cf-prog'); if(!b) return; x0 = e.clientX; y0 = e.clientY; parar(); t = setTimeout(() => { t = null; F.cfLp = true; if(navigator.vibrate) navigator.vibrate(30); cfBorrarPedir(); }, 700); });
+  document.addEventListener('pointerdown', e => { F.cfLp = false; const b = e.target.closest && e.target.closest('.cf-lp'); if(!b) return; x0 = e.clientX; y0 = e.clientY; parar(); t = setTimeout(() => { t = null; F.cfLp = true; if(navigator.vibrate) navigator.vibrate(30); cfBorrarPedir(); }, 700); });
   document.addEventListener('pointermove', e => { if(t && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) parar(); });
   ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, parar));
-  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('.cf-prog')) e.preventDefault(); });
+  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('.cf-lp')) e.preventDefault(); });
 })();
 function vCf(){
   const C = F.cf, PM = cfPresMapa(); let h = '<div class="ig-top"><button class="rx-b" data-fx="cf-x">← ' + (C.vista === 'home' ? 'Inventario' : 'Atrás') + '</button><h3>Conteo físico</h3></div>';
@@ -8593,8 +8597,8 @@ function vCf(){
     const l = (F.cfl || []), prog = l.filter(x => x.estado === 'en_progreso'), fin = l.filter(x => x.estado !== 'en_progreso');
     h += '<button class="rx-b ac big" data-fx="cf-nuevo">＋ Iniciar conteo</button><div class="fx-subh">Conteos en progreso</div>' +
       (cfBorrando() ? '<div class="cf-bor"><span>🗑 Modo borrar · ' + esc(F.cfBorrar.quien) + '</span><button class="rx-b sm" data-fx="cf-bx">Listo</button></div>' : '') +
-      (prog.length ? prog.map(x => { const b = '<button class="cf-ses cf-prog" data-fx="cf-cont" data-id="' + esc(x.id) + '"><b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>'; return cfBorrando() ? '<div class="cf-fila">' + b + '<button class="rx-b er cf-trash" data-fx="cf-del" data-id="' + esc(x.id) + '" aria-label="Borrar conteo">🗑</button></div>' : b; }).join('') : '<div class="rx-mu">No hay conteos en progreso.</div>') +
-      (fin.length ? '<div class="fx-subh">Terminados · revisión y aprobación</div>' + fin.slice(0, 10).map(x => '<button class="cf-ses fin" data-fx="cf-dif" data-id="' + esc(x.id) + '"><b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + esc(CF_EST[x.estado] || x.estado || '') + ' · ' + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>').join('') : '');
+      (prog.length ? prog.map(x => { const b = '<button class="cf-ses cf-lp" data-fx="cf-cont" data-id="' + esc(x.id) + '"><b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>'; return cfBorrando() ? '<div class="cf-fila">' + b + '<button class="rx-b er cf-trash" data-fx="cf-del" data-id="' + esc(x.id) + '" aria-label="Borrar conteo">🗑</button></div>' : b; }).join('') : '<div class="rx-mu">No hay conteos en progreso.</div>') +
+      (fin.length ? '<div class="fx-subh">Terminados</div>' + fin.map(x => ({x:x, v:cfVista(x)})).sort((a, b) => (b.v.k === 'rd') - (a.v.k === 'rd') || (b.v.k === 'or') - (a.v.k === 'or')).slice(0, 12).map(o => { const x = o.x, v = o.v; return '<button class="cf-ses fin ' + v.k + '" data-fx="cf-dif" data-id="' + esc(x.id) + '">' + cfBadge(v) + '<b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + (v.n ? v.n + ' diferencia' + (v.n === 1 ? '' : 's') + (v.k === 'rd' ? ' sin solucionar' : '') + ' · ' : '') + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>'; }).join('') : '');
     return h;
   }
   if(C.vista === 'nuevo'){
@@ -8666,12 +8670,24 @@ function cfDifs(s0){
   return out;
 }
 const CF_EST = {en_progreso:'Contando', contado:'Falta enviar a aprobación', por_aprobar:'Por aprobar', ajustado:'Ajustado ✓', sin_ajuste:'Cerrado sin ajustes'};
+/* Estado a la vista: si quedó alguna diferencia sin ajustar, el conteo sigue "Pendiente de solucionar" */
+function cfVista(s0){
+  const e = s0.estado, ds = cfDifs(s0).filter(x => x.dif !== 0);
+  if(e === 'ajustado' || e === 'sin_ajuste'){
+    const falta = e === 'sin_ajuste' ? ds.length : ds.filter(x => !x.aj).length;
+    return falta ? {k:'rd', t:'Pendiente de solucionar', n:falta} : {k:'gn', t:ds.length ? 'Ajustado ✓' : 'Sin diferencias ✓', n:0};
+  }
+  if(e === 'por_aprobar') return {k:'or', t:'Por aprobar', n:ds.length};
+  if(e === 'contado') return {k:'am', t:'Falta enviar', n:ds.length};
+  return {k:'ct', t:'Contando', n:0};
+}
+const cfBadge = v => '<span class="cf-b ' + v.k + '">' + v.t + '</span>';
 function cfLinea(id, campos){ const s0 = cfSes(F.cf.id); if(!s0) return; s0.lineas = s0.lineas || {}; s0.lineas[id] = Object.assign({}, s0.lineas[id] || {}, campos);
   const upd = {actualizado:SV(), lineas:{}}; upd.lineas[id] = campos; db.collection('conteos_fisicos').doc(F.cf.id).set(upd, {merge:true}).catch(e => { console.error(e); toast(errTxt(e)); }); render(); }
 function vCfDif(h, C){
   const s0 = cfSes(C.id); if(!s0) return h + '<div class="rx-vacio">Este conteo ya no está disponible.</div>';
   const ds = cfDifs(s0), con = ds.filter(x => x.dif !== 0), ok = ds.length - con.length, est = s0.estado, sinM = con.filter(x => !x.mot).length, pend = (s0.productos || []).length - ds.length, PMa = cfPresMapa();
-  h += '<div class="cf-prog"><b>' + esc(s0.alcance_nombre || 'Conteo') + '</b><div class="rx-mu">' + (CF_EST[est] || est) + ' · ' + con.length + ' con diferencia · ' + ok + ' coinciden' + (pend ? ' · ' + pend + ' sin contar (no se tocan)' : '') + '</div>' +
+  h += '<div class="cf-prog"><b>' + esc(s0.alcance_nombre || 'Conteo') + '</b> ' + cfBadge(cfVista(s0)) + '<div class="rx-mu">' + con.length + ' con diferencia · ' + ok + ' coinciden' + (pend ? ' · ' + pend + ' sin contar (no se tocan)' : '') + '</div>' +
     ((est === 'ajustado' || est === 'sin_ajuste') ? '<div class="rx-mu">Aprobó ' + esc(s0.aprobado_por || '') + ' · ' + esc(cfFecha(s0.aprobado_ms)) + (est === 'ajustado' ? ' · ' + (s0.ajustes || 0) + ' ajuste' + (s0.ajustes === 1 ? '' : 's') : '') + '</div>' : '') + '</div>';
   h += con.length ? con.map(x => { const pr = PMa[x.p.id] || '';
     return '<div class="cf-d' + ((est === 'por_aprobar' || est === 'ajustado') && !x.aj ? ' off' : '') + '"><div class="cf-dh">' + phInv(x.p) + '<div class="cf-n"><b>' + esc(x.p.nombre) + '</b>' + (pr ? '<small class="fx-pre">' + esc(pr) + '</small>' : '') + '<small class="rx-mu">Sistema ' + fmt(r3(x.sis)) + ' → Contado ' + fmt(x.c) + ' ' + esc(x.p.uni) + '</small></div><span class="cf-dd ' + (x.dif > 0 ? 'mas' : 'menos') + '">' + (x.dif > 0 ? '+' : '') + fmt(x.dif) + '</span></div>' +
@@ -8679,7 +8695,7 @@ function vCfDif(h, C){
         : '<div class="rx-mu">Motivo: ' + esc(x.mot || '—') + '</div>' + (est === 'por_aprobar' ? '<div class="cf-mots"><button class="rx-chip ' + (x.aj ? 'on' : '') + '" data-fx="cf-aj" data-id="' + esc(x.p.id) + '">' + (x.aj ? '✓ Se ajusta' : 'No se ajusta') + '</button></div>' : (est === 'ajustado' ? '<div class="rx-mu">' + (x.aj ? '✓ Ajustado' : 'No se ajustó') + '</div>' : ''))) + '</div>'; }).join('')
     : '<div class="rx-vacio">No hay diferencias. Todo coincide ✓</div>';
   if(est === 'contado') h += '<div class="fx-pie"><button class="rx-b ac big" data-fx="cf-env"' + (sinM ? ' disabled' : '') + '>' + (sinM ? 'Faltan ' + sinM + ' motivo' + (sinM === 1 ? '' : 's') : 'Enviar a aprobación') + '</button></div>';
-  else if(est === 'por_aprobar') h += '<div class="fx-pie"><button class="rx-b" data-fx="cf-apr" data-v="cerrar">No ajustar nada</button><button class="rx-b ac" data-fx="cf-apr" data-v="ajustar">Aprobar y ajustar</button></div>';
+  else if(est === 'por_aprobar') h += '<div class="fx-pie"><button class="rx-b" data-fx="cf-apr" data-v="cerrar">No ajustar nada</button><button class="rx-b ok" data-fx="cf-apr" data-v="ajustar">Aprobar y ajustar</button></div>';
   return h + '<div style="height:84px"></div>';
 }
 async function cfAplicar(s0, ap, modo){
