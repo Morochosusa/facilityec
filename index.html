@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 17 dic 18:50</title>
+<title>Morochos Facility OS EC · 23 dic 13:50</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -1807,6 +1807,9 @@
   .ig-in{font-size:12px;font-weight:700;color:#1d7a4d;background:#e6f4ec;border-radius:99px;padding:2px 8px;margin-right:6px;white-space:nowrap}
   .fx-kt.ig-on{border-color:#1d7a4d;background:#f0faf4}.fx-kt.ig-dt b{font-size:22px}
   .fx-impl{max-height:46vh;overflow:auto;margin:8px 0}
+  .cf-prog{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .cf-bor{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fdecea;color:#b42318;font-weight:800;border-radius:10px;padding:8px 12px;margin:6px 0}
+  .cf-fila{display:flex;gap:8px;align-items:stretch} .cf-fila .cf-ses{flex:1} .cf-trash{flex:none;width:54px;margin:6px 0;font-size:20px}
   .cf-ses{display:flex;flex-direction:column;gap:2px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid #d6d4cb;border-radius:12px;padding:12px 14px;margin:6px 0;font:inherit;cursor:pointer;color:#1f1f1d}.cf-ses b{font-size:17px}.cf-ses.fin{cursor:default;opacity:.75}
   .cf-r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #e3e0d6;border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer;color:#1f1f1d}.cf-r.ok{border-color:#1d7a4d;background:#f0faf4}.cf-r.cero{border-color:#a85f00;background:#fffaf0}
   .cf-n{flex:1;min-width:0;display:flex;flex-direction:column}.cf-n b{font-size:16px}.cf-v{text-align:right;display:flex;flex-direction:column;align-items:flex-end;font-size:14px}.cf-v b{font-size:24px}.cf-v small{font-size:12px;color:#6b6a64}
@@ -5294,7 +5297,7 @@ function escuchar(){
     refrescar();
   }, e => console.error(e));
   db.collection('conteos_fisicos').orderBy('fecha', 'desc').limit(40).onSnapshot(snap => {
-    IV.conteos = []; snap.forEach(d => IV.conteos.push(Object.assign({id:d.id}, d.data({serverTimestamps:'estimate'}))));
+    IV.conteos = []; snap.forEach(d => { const x = d.data({serverTimestamps:'estimate'}); if(x.estado !== 'eliminado') IV.conteos.push(Object.assign({id:d.id}, x)); });
     refrescar();
   }, e => console.error(e));
 }
@@ -8281,7 +8284,7 @@ window.fxSalidaSimple = async function(inv, pid, nombre, qty, tipo, ref){   // p
 function escuchar(){
   if(F.ready || typeof db === 'undefined') return; F.ready = true;
   db.collection('stock_facility').onSnapshot(snap => { F.stock = {}; snap.forEach(d => { F.stock[d.id] = Object.assign({}, d.data(), {id:d.id}); }); refrescar(); }, e => console.error(e));
-  db.collection('conteos_fisicos').orderBy('fecha', 'desc').limit(60).onSnapshot(snap => { const l = []; snap.forEach(d => { const x = d.data({serverTimestamps:'estimate'}) || {}; if(x.version === 2) l.push(Object.assign({}, x, {id:d.id})); }); F.cfl = l; refrescar(); }, e => console.error(e));
+  db.collection('conteos_fisicos').orderBy('fecha', 'desc').limit(60).onSnapshot(snap => { const l = []; snap.forEach(d => { const x = d.data({serverTimestamps:'estimate'}) || {}; if(x.version === 2 && x.estado !== 'eliminado') l.push(Object.assign({}, x, {id:d.id})); }); F.cfl = l; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('aprobadores_conteo').onSnapshot(sn => { F.apr = (sn.exists && sn.data().lista) ? sn.data().lista : null; refrescar(); try { window.stRender(); } catch(e){} }, e => console.error(e));
   db.collection('catalogo_materia_prima').onSnapshot(snap => { const m = {}, u = {}; snap.forEach(d => { const x = d.data() || {}; if(x.nombre){ m[d.id] = x.nombre; u[d.id] = x.unidad || ''; } }); F.mpn = m; F.mpu = u; refrescar(); }, e => console.error(e));   // nombre vigente de lo que se registra en Recepción
   db.collection('movimientos_estacion').orderBy('fecha', 'desc').limit(250).onSnapshot(snap => { F.movs = []; snap.forEach(d => F.movs.push(Object.assign({}, d.data({serverTimestamps:'estimate'}), {id:d.id}))); refrescar(); if(F.ing && F.ing.h >= igIso(new Date())) igCargar(); }, e => console.error(e));
@@ -8568,12 +8571,29 @@ function cfQuienRow(){ const r = cfQuien(); return '<div class="rx-dq"><span>Enc
 const cfCatDe = id => catDe(id) || '_sin';
 function cfPresMapa(){ const m = {}; cfProductos('general').forEach(p => { if(p.pres) m[p.id] = p.pres; }); return m; }
 const cfCont = s0 => { const l = s0.lineas || {}; return Object.keys(l).filter(k => l[k] && typeof l[k].c === 'number').length; };
+/* Borrar conteos en progreso: se mantiene presionado un conteo, se pide el PIN de un aprobador y aparece el 🗑 por 2 minutos. Se marca como eliminado (no se borra el documento). */
+const cfBorrando = () => !!(F.cfBorrar && F.cfBorrar.hasta > Date.now());
+function cfBorrarTimer(){ clearTimeout(F.cfBt); F.cfBt = setTimeout(() => { F.cfBorrar = null; if(F.cf) render(); }, 120000); }
+function cfBorrarPedir(){
+  if(cfBorrando()) return;
+  const ap = aprs().map((a, i) => [a, i]).filter(x => x[0].pin);
+  if(!ap.length){ toast('No hay aprobadores con PIN. Se ponen en Settings.'); return; }
+  modal('<h3>Modo borrar</h3><div class="rx-mu">¿Quién eres? Después pon tu PIN.</div>' + ap.map(x => '<button class="cf-ses" data-fx="cf-bq" data-v="' + x[1] + '"><b>' + esc(x[0].nombre) + '</b></button>').join(''));
+}
+(function(){
+  let t = null, x0 = 0, y0 = 0; const parar = () => { if(t){ clearTimeout(t); t = null; } };
+  document.addEventListener('pointerdown', e => { F.cfLp = false; const b = e.target.closest && e.target.closest('.cf-prog'); if(!b) return; x0 = e.clientX; y0 = e.clientY; parar(); t = setTimeout(() => { t = null; F.cfLp = true; if(navigator.vibrate) navigator.vibrate(30); cfBorrarPedir(); }, 700); });
+  document.addEventListener('pointermove', e => { if(t && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) parar(); });
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, parar));
+  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('.cf-prog')) e.preventDefault(); });
+})();
 function vCf(){
   const C = F.cf, PM = cfPresMapa(); let h = '<div class="ig-top"><button class="rx-b" data-fx="cf-x">← ' + (C.vista === 'home' ? 'Inventario' : 'Atrás') + '</button><h3>Conteo físico</h3></div>';
   if(C.vista === 'home'){
     const l = (F.cfl || []), prog = l.filter(x => x.estado === 'en_progreso'), fin = l.filter(x => x.estado !== 'en_progreso');
     h += '<button class="rx-b ac big" data-fx="cf-nuevo">＋ Iniciar conteo</button><div class="fx-subh">Conteos en progreso</div>' +
-      (prog.length ? prog.map(x => '<button class="cf-ses" data-fx="cf-cont" data-id="' + esc(x.id) + '"><b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>').join('') : '<div class="rx-mu">No hay conteos en progreso.</div>') +
+      (cfBorrando() ? '<div class="cf-bor"><span>🗑 Modo borrar · ' + esc(F.cfBorrar.quien) + '</span><button class="rx-b sm" data-fx="cf-bx">Listo</button></div>' : '') +
+      (prog.length ? prog.map(x => { const b = '<button class="cf-ses cf-prog" data-fx="cf-cont" data-id="' + esc(x.id) + '"><b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>'; return cfBorrando() ? '<div class="cf-fila">' + b + '<button class="rx-b er cf-trash" data-fx="cf-del" data-id="' + esc(x.id) + '" aria-label="Borrar conteo">🗑</button></div>' : b; }).join('') : '<div class="rx-mu">No hay conteos en progreso.</div>') +
       (fin.length ? '<div class="fx-subh">Terminados · revisión y aprobación</div>' + fin.slice(0, 10).map(x => '<button class="cf-ses fin" data-fx="cf-dif" data-id="' + esc(x.id) + '"><b>' + esc(x.alcance_nombre || 'Conteo') + '</b><span>' + esc(CF_EST[x.estado] || x.estado || '') + ' · ' + cfCont(x) + ' de ' + (x.productos || []).length + ' contados</span><small class="rx-mu">' + esc(cfFecha(x.fecha_ms)) + ' · ' + esc(x.creado_por || '') + '</small></button>').join('') : '');
     return h;
   }
@@ -9319,7 +9339,13 @@ document.addEventListener('click', e => {
     case 'uni-ok': uniOk(); break;
     case 'uni-sep': uniSep(id); break;
     case 'cf-abrir': F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break;
-    case 'cf-x': { const C = F.cf; if(!C || C.vista === 'home') F.cf = null; else F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break; }
+    case 'cf-bq': { const a = aprs()[+t.getAttribute('data-v')]; if(!a || !a.pin) break; modal(null);
+      setTimeout(() => abrirTeclado({titulo:'PIN de ' + a.nombre, subtitulo:'Para borrar conteos', unidad:'', inicial:'', decimales:false, permitirCero:false, onListo:v => { if(v == null) return; if(String(Math.round(v)) !== String(a.pin)){ toast('PIN incorrecto'); return; } F.cfBorrar = {quien:a.nombre, hasta:Date.now() + 120000}; cfBorrarTimer(); render(); }}), 80); break; }
+    case 'cf-bx': F.cfBorrar = null; clearTimeout(F.cfBt); render(); break;
+    case 'cf-del': { const s0 = (F.cfl || []).filter(x => x.id === id)[0]; if(!s0 || !cfBorrando()) break; modal('<h3>¿Borrar este conteo?</h3><div class="rx-mu"><b>' + esc(s0.alcance_nombre || 'Conteo') + '</b> · ' + cfCont(s0) + ' de ' + (s0.productos || []).length + ' contados. Se pierde lo contado.</div><div class="fx-cg"><button class="rx-b er" data-fx="cf-del-ok" data-id="' + esc(id) + '">Sí, borrar</button><button class="rx-b" data-fx="m-x">Cancelar</button></div>'); break; }
+    case 'cf-del-ok': { if(!cfBorrando()){ modal(null); break; } F.cfBorrar.hasta = Date.now() + 120000; cfBorrarTimer(); F.cfl = (F.cfl || []).filter(x => x.id !== id); modal(null); render();
+      db.collection('conteos_fisicos').doc(id).set({estado:'eliminado', eliminado_por:F.cfBorrar.quien, eliminado_ms:Date.now()}, {merge:true}).then(() => toast('Conteo borrado')).catch(e => { console.error(e); toast(errTxt(e)); }); break; }
+    case 'cf-x': { F.cfBorrar = null; const C = F.cf; if(!C || C.vista === 'home') F.cf = null; else F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break; }
     case 'cf-nuevo': F.cf = {vista:'nuevo'}; render(); break;
     case 'cf-alc': if(!cfQuien()){ toast('Elige quién cuenta'); break; } if(v === 'productos'){ F.cf = {vista:'elegir', sel:{}, q:''}; render(); } else if(v === 'categorias'){ F.cf = {vista:'cats', sel:{}}; render(); } else if(v === 'agotados'){ const sel = {}; cfProductos('productos').forEach(p => { if(p.ref <= 0.0001) sel[p.id] = 1; }); F.cf = {vista:'elegir', sel:sel, q:'', agot:true}; render(); } else cfCrear(v); break;
     case 'cf-csel': { const C = F.cf; if(C.sel[id]) delete C.sel[id]; else C.sel[id] = 1; render(); break; }
@@ -9328,7 +9354,7 @@ document.addEventListener('click', e => {
     case 'cf-todos': { const C = F.cf, ag = cfProductos('productos').filter(p => (C.todos || p.ref <= 0.0001) && (!C.ecat || catDe(p.id) === C.ecat)); if(ag.every(p => C.sel[p.id])) C.sel = {}; else ag.forEach(p => { C.sel[p.id] = 1; }); render(); break; }
     case 'cf-ver': F.cf.todos = !F.cf.todos; render(); break;
     case 'cf-go': cfCrear('productos', Object.keys(F.cf.sel || {}), F.cf.agot ? 'Agotados' : undefined); break;
-    case 'cf-cont': F.cf = {vista:'contar', id:id, f:'todos'}; render(); window.scrollTo(0, 0); break;
+    case 'cf-cont': if(F.cfLp){ F.cfLp = false; break; } F.cf = {vista:'contar', id:id, f:'todos'}; render(); window.scrollTo(0, 0); break;
     case 'cf-f': F.cf.f = v; render(); break;
     case 'cf-sec': F.cf.sec = v; render(); break;
     case 'cf-n': { const s0 = cfSes(F.cf.id), p = s0 && (s0.productos || []).filter(x => x.id === id)[0]; if(!p) break; const e = (s0.lineas || {})[id];
