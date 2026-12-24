@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 23 dic 19:45</title>
+<title>Morochos Facility OS EC · 24 dic 14:40</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -8951,7 +8951,7 @@ function vInv(){
       (impN ? '<button class="fx-er" data-fx="imp-ver"><span>📥 Productos de bodega por importar</span><b>' + impN + ' ›</b></button>' : '') +
       ((uniN || uniY) ? '<button class="fx-er" data-fx="uni-ver"><span>🔗 Duplicados</span><b>' + (uniN ? uniN + ' por unir' : uniY + ' unidos') + ' ›</b></button>' : '') +
       (dups.length ? '<button class="fx-er" data-fx="dup-ver"><span>⚠ Repetidos ocultos en Bodega</span><b>' + dups.length + ' ›</b></button>' : '') +
-      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button><button class="fx-er" data-fx="ord-abrir"><span>🧹 Ordenar inventario</span><b>›</b></button><button class="fx-er" data-fx="rev-cod"><span>🔎 Revisar códigos</span><b>›</b></button>' +
+      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button><button class="fx-er" data-fx="ord-abrir"><span>🧹 Ordenar inventario</span><b>›</b></button><button class="fx-er" data-fx="rev-cod"><span>🔎 Revisar códigos</span><b>›</b></button><button class="fx-er" data-fx="fl-abrir"><span>📤 Fotos a los locales</span><b>›</b></button>' +
       '<button class="rx-b ac big" style="margin-top:14px" data-fx="fil-x">Aplicar</button></div>';
   }
   return h;
@@ -9042,6 +9042,45 @@ function codigosModal(){
     '<div class="rq-g">Repetidos dentro de Inventario (' + dups.length + ')</div>' + (dups.length ? tope(dups, a => fila(esc(a[0].nombre), a.map(r => esc(area(r)) + ' · hay ' + fmt(r.stock) + ' · ' + cod(r.id)).join('<br>'))) : '<div class="rx-mu">Ninguno.</div>') +
     '</div><div class="rq-f">' + (uno.length ? '<button class="rx-b ac big" data-fx="vinc-ok" style="margin-bottom:8px">Vincular los marcados</button>' : '') + '<button class="rx-b big" data-fx="m-x">Cerrar</button></div>';
   modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped');
+}
+/* ---------- FOTOS A LOS LOCALES: la foto de Inventario se guarda en catalogo_locales/{código del local}, donde Facility ya publica ---------- */
+const hashFoto = t => { let h = 5381; for(let i = 0; i < t.length; i += 7) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return t.length + ':' + h; };
+function fotosPend(){
+  const inv = (window.FXI && window.FXI.items()) || [], ids = {}; inv.forEach(r => { ids[r.id] = r; });
+  const cat = (window.catLocalAll ? window.catLocalAll() : {}), eq = F.eq || {}, o = {nuevas:[], iguales:0, sinFoto:[], vistos:{}};
+  Object.keys(cat).forEach(lid => { const iid = ids[lid] ? lid : (eq[lid] && ids[eq[lid]] ? eq[lid] : ''); if(!iid) return; const r = ids[iid], f = fotoDe(iid);
+    if(!f){ if(!o.vistos[iid]){ o.vistos[iid] = 1; o.sinFoto.push(r); } return; }
+    const h = hashFoto(f); if((cat[lid] || {}).foto_hash === h) o.iguales++; else o.nuevas.push({lid:lid, r:r, f:f, h:h}); });
+  return o;
+}
+function achicarFoto(src){ return new Promise((res, rej) => { if(!/^data:image/.test(src)) return rej(new Error('La foto no está guardada como imagen')); const im = new Image(); im.onerror = () => rej(new Error('No se pudo leer la foto')); im.onload = () => { const k = Math.min(1, 260 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.65)); }; im.src = src; }); }
+/* Al guardar o quitar la foto en la ficha, se publica sola a los locales (sin botón) */
+function fotoAuto(pid, quitar){
+  try {
+    const cat = (window.catLocalAll ? window.catLocalAll() : {}), eq = F.eq || {}, lids = Object.keys(cat).filter(l => l === pid || eq[l] === pid); if(!lids.length) return;
+    if(quitar){ lids.forEach(l => { if(cat[l].foto) db.collection('catalogo_locales').doc(l).set({foto:firebase.firestore.FieldValue.delete(), foto_hash:firebase.firestore.FieldValue.delete()}, {merge:true}).catch(e => console.error(e)); }); return; }
+    const f = fotoDe(pid); if(!f) return; const h = hashFoto(f);
+    achicarFoto(f).then(m => Promise.all(lids.map(l => db.collection('catalogo_locales').doc(l).set({foto:m, foto_hash:h, foto_ms:Date.now()}, {merge:true})))).then(() => toast('Foto enviada a los locales')).catch(e => { console.error(e); toast('La foto se guardó, pero no llegó a los locales'); });
+  } catch(e){ console.error(e); }
+}
+function fotosModal(){
+  const o = fotosPend(), tope = (a, f) => a.slice(0, 40).map(f).join('') + (a.length > 40 ? '<div class="rx-mu">…y ' + (a.length - 40) + ' más</div>' : '');
+  modal('<div class="rq-h"><div><div class="rq-t">FOTOS A LOS LOCALES</div><div class="rx-mu">La foto de Inventario se copia a la app de los locales. Solo para productos ya vinculados con su lista.</div></div></div><div class="rq-b">' +
+    '<div class="rq-r"><div class="rq-p">✅ Ya publicadas: <b>' + o.iguales + '</b><br>🆕 Nuevas o cambiadas: <b>' + o.nuevas.length + '</b><br>📷 Sin foto en Inventario: <b>' + o.sinFoto.length + '</b></div></div>' +
+    (o.nuevas.length ? '<div class="rq-g">🆕 Se publican (' + o.nuevas.length + ')</div>' + tope(o.nuevas, x => '<div class="rq-r"><div class="rq-p"><b>' + esc(x.r.nombre) + '</b></div></div>') : '') +
+    (o.sinFoto.length ? '<div class="rq-g">📷 Sin foto (' + o.sinFoto.length + ')</div><div class="rx-mu">Ponles foto en su ficha y vuelve aquí.</div>' + tope(o.sinFoto, r => '<div class="rq-r"><div class="rq-p"><b>' + esc(r.nombre) + '</b></div></div>') : '') +
+    '<div id="fl-pr" class="rx-mu" style="padding:8px 0"></div></div><div class="rq-f">' + (o.nuevas.length ? '<button class="rx-b ok big" data-fx="fl-pub" style="margin-bottom:8px">Publicar ' + o.nuevas.length + ' foto' + (o.nuevas.length === 1 ? '' : 's') + '</button>' : '') + '<button class="rx-b big" data-fx="m-x">Cerrar</button></div>');
+  const m = $('#fx-modal'); if(m) m.classList.add('ped');
+}
+async function fotosPublicar(){
+  if(F.busy) return; const o = fotosPend(); if(!o.nuevas.length) return; F.busy = true;
+  const pr = t => { const e = document.getElementById('fl-pr'); if(e) e.textContent = t; }; let n = 0, mal = 0, ultimo = '';
+  for(const x of o.nuevas){
+    pr('Publicando ' + (n + mal + 1) + ' de ' + o.nuevas.length + '…');
+    try { const f = await achicarFoto(x.f); await db.collection('catalogo_locales').doc(x.lid).set({foto:f, foto_hash:x.h, foto_ms:Date.now()}, {merge:true}); n++; }
+    catch(er){ console.error(er); mal++; ultimo = errTxt(er); }
+  }
+  F.busy = false; toast(mal ? n + ' publicadas · ' + mal + ' con error: ' + ultimo : '✅ ' + n + ' foto' + (n === 1 ? '' : 's') + ' en los locales'); fotosModal();
 }
 /* ---------- ORDENAR INVENTARIO: todos los productos con sus avisos; se clasifica aquí y la ficha se abre con un toque ---------- */
 /* ¿Lo piden los locales? Por defecto sí (Procesado y Bodega); la Materia prima es solo de Facility. Se puede cambiar producto por producto. */
@@ -9331,6 +9370,8 @@ document.addEventListener('click', e => {
     case 'ord-cat': F.ordKeep = true; catProducto(id, t.getAttribute('data-sec')); F.ordKeep = false; break;
     case 'ord-ficha': F.ordKeep = true; editarProd(id, t.getAttribute('data-sec')); F.ordKeep = false; break;
     case 'rev-cod': F.fo = false; document.body.classList.remove('fx-sh-on'); codigosModal(); break;
+    case 'fl-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); fotosModal(); break;
+    case 'fl-pub': fotosPublicar(); break;
     case 'nu-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.nu = {sec:'mp', nombre:'', uni:'unidades', cat:F.cat && F.cat !== 'todas' ? F.cat : ''}; nuevoModal(); break;
     case 'nu-sec': if(F.nu){ F.nu.sec = v; nuevoModal(); } break;
     case 'nu-uni': if(F.nu){ F.nu.uni = v; nuevoModal(); } break;
@@ -9366,9 +9407,9 @@ document.addEventListener('click', e => {
       if(v === 'min' || v === 'ini' || v === 'costo'){ num((v === 'min' ? 'Stock mínimo · ' : v === 'costo' ? 'Costo por ' + (r.uni || 'unidad') + ' · ' : 'Inventario inicial · ') + (r.nombre || ''), v === 'costo' ? '$' : r.uni, v === 'min' ? (r.min || '') : v === 'costo' ? (r.costo != null ? r.costo : '') : (r.ini != null ? r.ini : ''), x => { if(x != null) guardarDato(id, v, v === 'costo' ? Math.round(x * 10000) / 10000 : r3(x)); reabrirFicha(id, sec); }); }
       break; }
     case 'cfg-save': cfgGuardar(); break;
-    case 'foto-ok': { const ft = F.fotoTmp; if(!ft) break; window.PR.setFicha(ft.pid, {foto:ft.d}); F.fotoTmp = null; modal(null); render(); toast('Foto guardada'); break; }
+    case 'foto-ok': { const ft = F.fotoTmp; if(!ft) break; window.PR.setFicha(ft.pid, {foto:ft.d}); F.fotoTmp = null; modal(null); render(); toast('Foto guardada'); fotoAuto(ft.pid); break; }
     case 'foto-no': { const ft = F.fotoTmp; F.fotoTmp = null; if(ft){ render(); reabrirFicha(ft.pid, ft.sec); } break; }
-    case 'ed-foto-del': window.PR.setFicha(id, {foto:null}); editarProd(id, t.getAttribute('data-sec')); break;
+    case 'ed-foto-del': window.PR.setFicha(id, {foto:null}); fotoAuto(id, true); editarProd(id, t.getAttribute('data-sec')); break;
     case 'cat-set': { const asig = Object.assign({}, F.asig); if(v) asig[id] = v; else delete asig[id]; guardarCats(F.cats, asig); modal(null); if(F.ordAb){ F.asig = asig; ordenarModal(); } break; }
     case 'cat-gest': catGestion(); break;
     case 'cat-ed': F.catEd = !F.catEd; if(F.catCtx) catProducto(F.catCtx.pid, F.catCtx.sec); break;
