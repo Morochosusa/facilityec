@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 24 dic 14:40</title>
+<title>Morochos Facility OS EC · 29 dic 16:50</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -7167,7 +7167,6 @@ function bajaBodega(id){
 
 /* ============ 3. INVENTARIO (salidas, ajustes, requerimientos) ============ */
 const listasPend = () => compras().filter(l => (l.requerimiento || l.desde_inventario) && !l.recepcion_id);
-window.bgListasPend = listasPend;
 function pedidosPend(){
   const m = {};
   listasPend().forEach(l => (l.items || []).forEach(it => {
@@ -8500,36 +8499,7 @@ function dupDirectos(){
     if(pid) out.push({id:id, nombre:nom, stock:l.cantidad_actual || 0, uni:l.unidad_medida || m.uAlmacen || m.unidad || '', pid:pid}); });
   return out;
 }
-/* Importar a Inventario > Bodega los productos de BODEGA de Morochos OS (stock 0). Se recibe luego sobre esos mismos códigos. */
-function impBodegaPend(){
-  const map = window.catLocalAll ? window.catLocalAll() : {}, leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, ex = {}, nuevos = [], omit = [], np = nombresProc(prodIds());
-  Object.keys(leg).forEach(id => { ex[norm(F.mpn[id] || leg[id].producto_nombre || id)] = 1; });
-  Object.keys(map).forEach(id => { const c = map[id]; if(!c || c.subcategoria !== 'bodega' || c.archivado || leg[id]) return; const nom = c.nombre || id;
-    if(ex[norm(nom)] || np[norm(nom)]) omit.push({id:id, nombre:nom}); else nuevos.push({id:id, nombre:nom, unidad:c.unidad_medida || ''}); });
-  nuevos.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
-  return {nuevos:nuevos, omit:omit};
-}
-function impBodegaVer(){
-  const r = impBodegaPend(); if(!r.nuevos.length){ modal('<h3>Importar bodega</h3><div class="rx-mu">No hay productos nuevos de bodega para importar.</div>'); return; }
-  modal('<h3>Importar productos de bodega</h3><div class="rx-mu">Vienen de Morochos OS. Entran a Inventario › Bodega con stock <b>0</b>. Después los recibes normal y se suma.</div><div class="fx-impl">' +
-    r.nuevos.map(x => '<div class="fx-er" style="cursor:default"><span>' + esc(x.nombre) + '</span><b>' + esc(x.unidad) + '</b></div>').join('') + '</div>' +
-    (r.omit.length ? '<div class="rx-mu">' + r.omit.length + ' no se importan porque ya existen con ese nombre (' + esc(r.omit.slice(0, 4).map(x => x.nombre).join(', ')) + (r.omit.length > 4 ? '…' : '') + ').</div>' : '') +
-    '<button class="rx-b ac big" data-fx="imp-ok">Importar ' + r.nuevos.length + ' producto' + (r.nuevos.length === 1 ? '' : 's') + '</button>');
-}
-async function impBodegaOk(){
-  if(F.busy) return; const r = impBodegaPend(); if(!r.nuevos.length){ modal(null); return; } F.busy = true;
-  try {
-    for(let i = 0; i < r.nuevos.length; i += 400){ const b = db.batch();
-      r.nuevos.slice(i, i + 400).forEach(x => b.set(db.collection('inventario_bodega').doc(x.id), {producto_nombre:x.nombre, unidad_medida:x.unidad, cantidad_actual:0, origen:'morochos_os', empresa:EMPRESA, ultima_actualizacion:SV()}, {merge:true}));
-      await b.commit(); }
-    toast(r.nuevos.length + ' productos importados a Bodega');
-  } catch(e){ console.error(e); toast(errTxt(e)); }
-  F.busy = false; modal(null);
-}
 /* ---------- UNIR DUPLICADOS: el repetido guarda unido_a = código del que se queda. Su stock se suma al que se queda y ya no se muestra. No se borra nada. ---------- */
-const UNI_SIN = {de:1, del:1, la:1, el:1, x:1, botella:1, botellas:1, unidad:1, unidades:1, und:1};
-const UNI_SYN = {kilo:'kg', kilos:'kg', kilogramo:'kg', kilogramos:'kg', litros:'litro', lt:'litro', lts:'litro', l:'litro', gramo:'g', gramos:'g', gr:'g', libras:'libra', lb:'libra', lbs:'libra', onza:'oz', onzas:'oz'};
-const uniClave = s0 => norm(s0).replace(/(\d)([a-z])/g, '$1 $2').split(' ').filter(w => w && !UNI_SIN[w]).map(w => UNI_SYN[w] || w).sort().join(' ');
 function uniDocs(){
   const leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, out = []; let mp = []; try { mp = window.BGS.mp || []; } catch(e){}
   Object.keys(leg).forEach(id => { const l = leg[id]; if(l && l.unido_a) out.push({id:id, col:'inventario_bodega', a:l.unido_a, nombre:F.mpn[id] || l.producto_nombre || id, stock:l.cantidad_actual || 0, uni:l.unidad_medida || ''}); });
@@ -8537,40 +8507,51 @@ function uniDocs(){
   return out;
 }
 function uniMapa(){ const hid = {}, ex = {}; uniDocs().forEach(d => { hid[d.id] = d.a; ex[d.a] = (ex[d.a] || 0) + d.stock; }); return {hid:hid, ex:ex}; }
-function uniCand(){
-  const g = {}, leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, out = [];
-  ['mp', 'directo'].forEach(sec => filasInv(sec).forEach(r => { const k = uniClave(r.nombre); if(!k) return; (g[k] = g[k] || []).push(Object.assign({sec:sec}, r)); }));
-  const imp = r => (r.sec === 'directo' && (leg[r.id] || {}).origen === 'morochos_os') ? 1 : 0;
-  Object.keys(g).forEach(k => { const l = g[k]; if(l.length < 2) return;
-    l.sort((a, b) => imp(b) - imp(a) || ((b.sec === 'directo') - (a.sec === 'directo')) || (b.stock - a.stock));
-    out.push({quedan:l[0], unir:l.slice(1)}); });
-  out.sort((a, b) => String(a.quedan.nombre).localeCompare(String(b.quedan.nombre)));
-  return out;
-}
-const uniSecNom = sec => (SECS.filter(x => x[0] === sec)[0] || ['', sec])[1];
-function uniVer(){
-  const c = uniCand(), u = uniDocs(), n = c.reduce((a, x) => a + x.unir.length, 0);
-  let h = '<h3>Unir duplicados</h3>';
-  if(c.length) h += '<div class="rx-mu">Se queda el producto de la importación de bodega. El repetido se une a ese y su stock se suma. <b>No se borra nada</b> y se puede separar después.</div><div class="fx-impl">' +
-    c.map(x => '<div class="fx-er" style="cursor:default;display:block"><b>' + esc(x.quedan.nombre) + '</b> <small class="rx-mu">se queda · ' + esc(uniSecNom(x.quedan.sec)) + ' · ' + fmt(r3(x.quedan.stock)) + ' ' + esc(x.quedan.uni) + '</small>' +
-      x.unir.map(y => '<div class="rx-mu">+ une: ' + esc(y.nombre) + ' · ' + esc(uniSecNom(y.sec)) + ' · ' + fmt(r3(y.stock)) + ' ' + esc(y.uni) + '</div>').join('') + '</div>').join('') + '</div>' +
-    '<button class="rx-b ac big" data-fx="uni-ok">Unir ' + n + ' repetido' + (n === 1 ? '' : 's') + '</button>';
-  else h += '<div class="rx-mu">No hay productos repetidos por unir.</div>';
-  if(u.length) h += '<div class="fx-subh">Ya unidos</div><div class="fx-impl">' + u.map(y => '<div class="fx-er" style="cursor:default"><span>' + esc(y.nombre) + '</span><button class="rx-b sm" data-fx="uni-sep" data-id="' + esc(y.id) + '">Separar</button></div>').join('') + '</div>';
-  modal(h);
-}
-async function uniOk(){
-  if(F.busy) return; const c = uniCand(); if(!c.length){ modal(null); return; } F.busy = true;
-  try {
-    const ops = []; c.forEach(x => x.unir.forEach(y => ops.push([y.sec === 'mp' ? 'inventario_materia_prima' : 'inventario_bodega', y.id, x.quedan.id])));
-    for(let i = 0; i < ops.length; i += 400){ const b = db.batch(); ops.slice(i, i + 400).forEach(o => b.set(db.collection(o[0]).doc(o[1]), {unido_a:o[2], unido_fecha:SV()}, {merge:true})); await b.commit(); }
-    toast(ops.length + ' repetido' + (ops.length === 1 ? '' : 's') + ' unido' + (ops.length === 1 ? '' : 's'));
-  } catch(e){ console.error(e); toast(errTxt(e)); }
-  F.busy = false; modal(null);
-}
 async function uniSep(id){
   const d = uniDocs().filter(x => x.id === id)[0]; if(!d) return;
-  try { await db.collection(d.col).doc(id).set({unido_a:firebase.firestore.FieldValue.delete(), unido_fecha:firebase.firestore.FieldValue.delete()}, {merge:true}); toast('Separado'); setTimeout(uniVer, 250); } catch(e){ console.error(e); toast(errTxt(e)); }
+  try { await db.collection(d.col).doc(id).set({unido_a:firebase.firestore.FieldValue.delete(), unido_fecha:firebase.firestore.FieldValue.delete()}, {merge:true}); toast('Separado'); setTimeout(limpiarModal, 250); } catch(e){ console.error(e); toast(errTxt(e)); }
+}
+/* ---------- LIMPIAR INVENTARIO · Repetidos: junta nombres casi iguales (ocultos de Bodega incluidos). El que se queda recibe el stock del otro; nada se borra y se puede separar. ---------- */
+const limK = n => sinAc(n).split(/[^a-z0-9]+/).filter(w => w && !/^\d/.test(w) && !/^(g|gr|kg|ml|l|lb|oz|x|de|del|la|el|uni|unidad|unidades|funda|fundas)$/.test(w)).slice(0, 2).join(' ');
+function limGrupos(){
+  const rows = [], vis = {}; let rec = {}; try { Object.keys(PR.S.fichas).forEach(k => ((PR.S.fichas[k] || {}).receta || []).forEach(l => { if(l.mp_id) rec[l.mp_id] = 1; })); } catch(e){}
+  SECS.forEach(sc => filasInv(sc[0]).forEach(r => { vis[r.id] = 1; rows.push({id:r.id, nombre:r.nombre, sec:sc[0], stock:r.stock, uni:r.uni || ''}); }));
+  dupDirectos().forEach(x => { if(!vis[x.id]) rows.push({id:x.id, nombre:x.nombre, sec:'oculto', stock:x.stock, uni:x.uni}); });
+  const g = {}; rows.forEach(r => { const k = limK(r.nombre); if(!k) return; r.loc = ordLoc(r.id, r.sec === 'oculto' ? 'directo' : r.sec); r.rec = !!rec[r.id]; r.foto = !!fotoDe(r.id); (g[k] = g[k] || []).push(r); });
+  return Object.keys(g).filter(k => g[k].length > 1).sort().map(k => ({k:k, m:g[k].sort((a, b) => (b.rec - a.rec) || (b.loc - a.loc) || (b.stock - a.stock))}));
+}
+function limIguales(){
+  const ops = [], gr = [];
+  limGrupos().forEach(g => { const h = {}; g.m.forEach(m => { const k = sinAc(m.nombre).replace(/\s+/g, ' ').trim(); (h[k] = h[k] || []).push(m); });
+    Object.keys(h).forEach(k => { const l = h[k]; if(l.length < 2) return; const q = l.filter(m => m.sec === 'terminado')[0] || l[0], otros = l.filter(m => m.sec !== 'terminado' && m !== q); if(otros.length){ gr.push(q); otros.forEach(m => ops.push({m:m, a:q.id})); } }); });
+  return {ops:ops, n:gr.length};
+}
+const limSecNom = sec => sec === 'oculto' ? 'Bodega (oculto: ya está en Procesado)' : areaNom(sec);
+function limpiarModal(){
+  const old = document.querySelector('#fx-modal .rq-b'), st = old ? old.scrollTop : 0, G = limGrupos(), U = uniDocs(), C = F.limC, pill = (t, x) => '<span class="fx-pill"' + (x ? ' style="' + x + '"' : '') + '>' + t + '</span> ';
+  const html = '<div class="rq-h ord-root"><div><div class="rq-t">LIMPIAR INVENTARIO · REPETIDOS</div><div class="rx-mu">' + G.length + ' grupo' + (G.length === 1 ? '' : 's') + ' de nombres parecidos. Toca «Se queda este» en el que quieres conservar: el stock de los otros se suma a ese. No se borra nada.</div></div></div><div class="rq-b">' +
+    (() => { const A = limIguales(); if(!A.ops.length) return ''; return '<div class="aviso" style="margin:8px 0"><b>' + A.ops.length + ' producto' + (A.ops.length === 1 ? '' : 's') + ' con nombre idéntico</b> (' + A.n + ' grupo' + (A.n === 1 ? '' : 's') + ').' + (F.limA ? '<div class="rx-mu">Se queda el de Procesado; si no hay, el que está en una receta, lo piden los locales o tiene más stock. Su stock se suma. Se puede separar después.</div><div class="fx-vis"><button class="rx-b" data-fx="lim-no">Cancelar</button><button class="rx-b ok" data-fx="lim-auto-ok">Unir los ' + A.ops.length + '</button></div>' : '<div class="fx-vis"><button class="rx-b ac" data-fx="lim-auto">Unir todos los idénticos</button></div>') + '</div>'; })() +
+    (G.length ? G.map(g => { const tr = g.m.some(m => m.sec === 'terminado'), conf = C && C.k === g.k ? g.m.filter(m => m.id === C.id)[0] : null;
+      return '<div class="fx-er" style="cursor:default;display:block;margin:8px 0"><b>' + esc(g.k) + '</b>' + g.m.map(m => { const puede = tr ? m.sec === 'terminado' : true, sinUso = Math.abs(m.stock) < 0.0001 && !m.loc && !m.rec;
+        return '<div class="rq-r" style="align-items:flex-start;padding:6px 0"><div class="rq-p"><b>' + esc(m.nombre) + '</b><div class="rx-mu">' + esc(limSecNom(m.sec)) + ' · hay ' + fmt(r3(m.stock)) + ' ' + esc(m.uni) + '</div><div style="margin:3px 0">' + pill(m.loc ? '🏪 Lo piden los locales' : 'Solo Facility') + pill(m.rec ? '🍳 En una receta' : 'Sin receta') + pill(m.foto ? '📷 Con foto' : 'Sin foto') + (sinUso ? pill('Sin uso', 'background:#fdecea;color:#b42318') : '') + '</div>' +
+          (puede && g.m.some(x => x.sec !== 'terminado' && x.id !== m.id) ? '<button class="rx-b sm ac" data-fx="lim-q" data-k="' + esc(g.k) + '" data-id="' + esc(m.id) + '">Se queda este</button>' : '') + '</div></div>'; }).join('') +
+        (conf ? '<div class="aviso" style="margin-top:6px"><b>Se queda «' + esc(conf.nombre) + '».</b> Se unen: ' + g.m.filter(m => m.sec !== 'terminado' && m.id !== conf.id).map(m => esc(m.nombre) + ' (' + fmt(r3(m.stock)) + ')').join(', ') + '.<div class="fx-vis"><button class="rx-b" data-fx="lim-no">Cancelar</button><button class="rx-b ok" data-fx="lim-ok">Unir</button></div></div>' : '') + '</div>'; }).join('') : '<div class="iv-vacio" style="padding:20px 0">No hay repetidos. Todo limpio ✓</div>') +
+    (U.length ? '<div class="fx-subh">Ya unidos</div><div class="fx-impl">' + U.map(y => '<div class="fx-er" style="cursor:default"><span>' + esc(y.nombre) + '</span><button class="rx-b sm" data-fx="uni-sep" data-id="' + esc(y.id) + '">Separar</button></div>').join('') + '</div>' : '') +
+    '</div><div class="rq-f"><button class="rx-b big" data-fx="m-x">Cerrar</button></div>';
+  modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped'); const nb = document.querySelector('#fx-modal .rq-b'); if(nb) nb.scrollTop = st;
+}
+async function limAuto(){
+  if(F.busy) return; const ops = limIguales().ops; F.limA = false; if(!ops.length){ limpiarModal(); return; } F.busy = true;
+  try { for(let i = 0; i < ops.length; i += 400){ const b = db.batch(); ops.slice(i, i + 400).forEach(o => b.set(db.collection(o.m.sec === 'mp' ? 'inventario_materia_prima' : 'inventario_bodega').doc(o.m.id), {unido_a:o.a, unido_fecha:SV()}, {merge:true})); await b.commit(); } toast(ops.length + ' unidos'); }
+  catch(e){ console.error(e); toast(errTxt(e)); }
+  F.busy = false; setTimeout(limpiarModal, 350);
+}
+async function limUnir(){
+  const C = F.limC; if(!C || F.busy) return; const g = limGrupos().filter(x => x.k === C.k)[0]; if(!g){ F.limC = null; limpiarModal(); return; }
+  const ops = g.m.filter(m => m.sec !== 'terminado' && m.id !== C.id); if(!ops.length) return; F.busy = true;
+  try { const b = db.batch(); ops.forEach(m => b.set(db.collection(m.sec === 'mp' ? 'inventario_materia_prima' : 'inventario_bodega').doc(m.id), {unido_a:C.id, unido_fecha:SV()}, {merge:true})); await b.commit(); toast(ops.length + ' unido' + (ops.length === 1 ? '' : 's')); }
+  catch(e){ console.error(e); toast(errTxt(e)); }
+  F.busy = false; F.limC = null; setTimeout(limpiarModal, 350);
 }
 /* ---------- CONTEO FÍSICO (Fase 1): contar a ciegas, guardar avances. NO modifica el inventario. ---------- */
 const CF_ALC = [['general', 'Conteo general', 'Todas las áreas'], ['terminado', 'Procesado', ''], ['mp', 'Materia prima', ''], ['directo', 'Bodega', ''], ['categorias', 'Por categoría', 'Eliges una o varias'], ['agotados', 'Agotados', 'Los que están en 0; eliges cuáles'], ['productos', 'Productos específicos', 'Tú eliges cuáles']];
@@ -8910,7 +8891,7 @@ function vInv(){
       '</div>'; };
   const pend = pendDe(), nSel = Object.keys(F.sel).length;
   const bajoN = idsParaPedir().length, prodN = idsParaProducir().length;
-  igInit(); const dups = dupDirectos(), impN = impBodegaPend().nuevos.length, uniN = uniCand().reduce((a, x) => a + x.unir.length, 0), uniY = uniDocs().length;
+  igInit(); const nLim = limGrupos().length;
   const nFil = ((F.ver || 'activos') !== 'activos' ? 1 : 0) + (F.rap ? 1 : 0), G = F.ing, nIng = Object.keys(igMapa()).length;
   const qc = (cls, a, v, n, lbl) => '<button class="fx-qc ' + cls + '" data-fx="' + a + '"' + (v ? ' data-v="' + v + '"' : '') + '><b>' + n + '</b> ' + lbl + '</button>';
   const ver = F.ver || 'activos';
@@ -8942,19 +8923,15 @@ function vInv(){
     (l.length ? l.map(fila).join('') : '<div class="iv2-vacio">' + (F.rap === 'ing' ? (F.ing.cargando ? 'Cargando…' : 'No entró nada en estas fechas.') : q ? 'Sin resultados' : 'Aquí aparecen los productos de Producción y lo que entra por Recepción.') + '</div>') + '</section></div>';
   if(nSel) h += '<div class="iv2-bar"><div class="iv2-cnt">' + nSel + ' por pedir</div><button class="rx-b" data-fx="ped-limpiar" aria-label="Cancelar">✕</button><button class="iv2-send" data-fx="ped-abrir">Enviar pedido</button></div>';
   h += '<div style="height:84px"></div>';
-  const nPl = (() => { try { return window.bgListasPend().length; } catch(e){ return 0; } })();
   if(F.fo){
     const fr = (t, extra) => '<div class="fx-fr">' + t + (extra || '') + '</div>';
     h += '<div class="fx-sbg" data-fx="fil-x"></div><div class="fx-sheet" role="dialog" aria-label="Filtros"><div class="fx-sh-top"><button class="rx-b sm" data-fx="fil-x" aria-label="Cerrar">✕</button><button class="rx-b sm" data-fx="fil-reset"' + (nFil || F.rap ? '' : ' disabled') + '>Reiniciar</button></div><h3>Filtros</h3>' +
       '<div class="fx-subh2">Rápido</div><div class="fx-chips2">' + qc(F.rap === 'pedir' ? 'on' : '', 'kp', 'pedir', bajoN, 'por pedir') + qc(F.rap === 'producir' ? 'on' : '', 'kp', 'producir', prodN, 'por producir') + qc(F.rap === 'ing' ? 'on' : '', 'ing-f', '', G.cargando ? '…' : nIng, 'ingresados' + (G.preset === 'hoy' ? ' hoy' : '')) + '</div>' +
       '' + (() => { const c = {oculto:0, archivado:0}; Object.keys(F.dat || {}).forEach(k => { const e = estProd(k); if(c[e] != null) c[e]++; }); return ['<div class="fx-subh2">Mostrar</div><div class="fx-chips2">' + [['activos', 'Activos'], ['oculto', 'Ocultos' + (c.oculto ? ' (' + c.oculto + ')' : '')], ['archivado', 'Archivados' + (c.archivado ? ' (' + c.archivado + ')' : '')]].map(x => '<button class="fx-chip' + ((F.ver || 'activos') === x[0] ? ' on' : '') + '" data-fx="ver" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'][0]; })() +
             '<div class="fx-subh2">Fecha de ingresos</div><button class="fx-er" data-fx="ing-cal"><span>📅 ' + esc(igTitulo(G)) + '</span><b>' + (G.cal ? '▴' : '▾') + '</b></button>' + (G.cal ? igCal(G) : '') +
-      ((impN || uniN || uniY || dups.length || nPl) ? '<div class="fx-subh2">Revisar</div>' : '') +
-      (nPl ? '<button class="fx-er" data-fx="pl-ver"><span>🧹 Pedidos pendientes</span><b>' + nPl + ' ›</b></button>' : '') +
-      (impN ? '<button class="fx-er" data-fx="imp-ver"><span>📥 Productos de bodega por importar</span><b>' + impN + ' ›</b></button>' : '') +
-      ((uniN || uniY) ? '<button class="fx-er" data-fx="uni-ver"><span>🔗 Duplicados</span><b>' + (uniN ? uniN + ' por unir' : uniY + ' unidos') + ' ›</b></button>' : '') +
-      (dups.length ? '<button class="fx-er" data-fx="dup-ver"><span>⚠ Repetidos ocultos en Bodega</span><b>' + dups.length + ' ›</b></button>' : '') +
-      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button><button class="fx-er" data-fx="ord-abrir"><span>🧹 Ordenar inventario</span><b>›</b></button><button class="fx-er" data-fx="rev-cod"><span>🔎 Revisar códigos</span><b>›</b></button><button class="fx-er" data-fx="fl-abrir"><span>📤 Fotos a los locales</span><b>›</b></button>' +
+      '<div class="fx-subh2">Revisar</div>' +
+      '<button class="fx-er" data-fx="lim-abrir"><span>🧹 Limpiar inventario · Repetidos</span><b>' + nLim + ' ›</b></button>' +
+      '<div class="fx-subh2">Productos</div><button class="fx-er" data-fx="nu-abrir"><span>＋ Producto nuevo</span><b>›</b></button><button class="fx-er" data-fx="ord-abrir"><span>🧹 Ordenar inventario</span><b>›</b></button>' +
       '<button class="rx-b ac big" style="margin-top:14px" data-fx="fil-x">Aplicar</button></div>';
   }
   return h;
@@ -9019,43 +8996,9 @@ function pedidoModal(){
     '<button class="rx-b ac big" data-fx="ped-enviar">' + (dups && E.dup ? 'Toca otra vez: ya hay ' + dups + ' pendiente' + (dups > 1 ? 's' : '') : 'Enviar requerimiento') + '</button></div>';
   modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped');
 }
-async function limpiarPend(){
-  if(F.busy) return; F.busy = true;
-  try { const refs = window.bgListasPend().map(l => db.collection('listas_compra').doc(l.id)); for(let i = 0; i < refs.length; i += 400){ const b = db.batch(); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); } toast('Pedidos pendientes quitados'); }
-  catch(e){ console.error(e); toast(errTxt(e)); }
-  F.busy = false; modal(null); render();
-}
 const NU_UNI = ['unidades', 'lb', 'kg', 'L', 'galón', 'fundas', 'cajas'];
-function codigosModal(){
-  const inv = (window.FXI && window.FXI.items()) || [], nk = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(), eq = F.eq || {};
-  const porId = {}, porNom = {}; inv.forEach(r => { porId[r.id] = r; (porNom[nk(r.nombre)] = porNom[nk(r.nombre)] || []).push(r); });
-  const ped = window.pdItems ? window.pdItems() : {n:0, items:[]}, ok = [], vinc = [], uno = [], varios = [], no = [];
-  ped.items.forEach(x => { if(porId[x.id]) ok.push(x); else if(eq[x.id] && porId[eq[x.id]]) vinc.push({x:x, r:porId[eq[x.id]]}); else { const c = porNom[nk(x.nombre)] || []; if(c.length === 1) uno.push({x:x, r:c[0]}); else if(c.length > 1) varios.push({x:x, c:c}); else no.push(x); } });
-  const dups = Object.keys(porNom).map(k => porNom[k]).filter(a => a.length > 1);
-  const area = r => (SECS.filter(x => x[0] === r.sec)[0] || [0, ''])[1], cod = id => '<code style="font-size:11px;color:#6b6a64;word-break:break-all">' + esc(id) + '</code>';
-  const tope = (a, f) => a.slice(0, 80).map(f).join('') + (a.length > 80 ? '<div class="rx-mu">…y ' + (a.length - 80) + ' más</div>' : '');
-  const fila = (t, sub) => '<div class="rq-r"><div class="rq-p"><b>' + t + '</b><div class="rx-mu">' + sub + '</div></div></div>';
-  const html = '<div class="rq-h"><div><div class="rq-t">REVISAR CÓDIGOS</div><div class="rx-mu">El código de Inventario es el oficial.</div></div></div><div class="rq-b">' +
-    '<div class="rq-g">Productos de ' + ped.n + ' pedidos de locales (Facility y Bodega): ' + ped.items.length + '</div>' +
-    '<div class="rq-r"><div class="rq-p">✅ Coinciden por código: <b>' + ok.length + '</b><br>🔗 Ya vinculados: <b>' + vinc.length + '</b><br>⚠ Por vincular: <b>' + (uno.length + varios.length) + '</b><br>❌ No están en Inventario: <b>' + no.length + '</b></div></div>' +
-    (uno.length ? '<div class="rq-g">⚠ Mismo nombre, código distinto (' + uno.length + ')</div><div class="rx-mu">Quita la marca a los que no sean el mismo producto.</div>' + uno.map(o => '<label class="rq-r" style="cursor:pointer"><input type="checkbox" class="rq-vc" data-id="' + esc(o.x.id) + '" data-to="' + esc(o.r.id) + '" checked style="width:22px;height:22px;flex:none"><div class="rq-p"><b>' + esc(o.x.nombre) + '</b><div class="rx-mu">Local: ' + cod(o.x.id) + '<br>Inventario (' + esc(area(o.r)) + '): ' + cod(o.r.id) + '</div></div></label>').join('') : '') +
-    (varios.length ? '<div class="rq-g">Hay varios con ese nombre (' + varios.length + ')</div><div class="rx-mu">No se vinculan solos. Primero hay que dejar uno.</div>' + tope(varios, o => fila(esc(o.x.nombre), cod(o.x.id) + '<br>' + o.c.map(r => esc(area(r)) + ' · ' + cod(r.id)).join('<br>'))) : '') +
-    (no.length ? '<div class="rq-g">❌ No están en Inventario (' + no.length + ')</div>' + tope(no, x => fila(esc(x.nombre), esc(x.unidad) + ' · ' + cod(x.id))) : '') +
-    (vinc.length ? '<div class="rq-g">🔗 Vinculados (' + vinc.length + ')</div>' + tope(vinc, o => '<div class="rq-r"><div class="rq-p"><b>' + esc(o.x.nombre) + '</b><div class="rx-mu">' + cod(o.x.id) + ' → ' + cod(o.r.id) + '</div></div><button class="rx-b sm" data-fx="vinc-q" data-id="' + esc(o.x.id) + '">Quitar</button></div>') : '') +
-    '<div class="rq-g">Repetidos dentro de Inventario (' + dups.length + ')</div>' + (dups.length ? tope(dups, a => fila(esc(a[0].nombre), a.map(r => esc(area(r)) + ' · hay ' + fmt(r.stock) + ' · ' + cod(r.id)).join('<br>'))) : '<div class="rx-mu">Ninguno.</div>') +
-    '</div><div class="rq-f">' + (uno.length ? '<button class="rx-b ac big" data-fx="vinc-ok" style="margin-bottom:8px">Vincular los marcados</button>' : '') + '<button class="rx-b big" data-fx="m-x">Cerrar</button></div>';
-  modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped');
-}
 /* ---------- FOTOS A LOS LOCALES: la foto de Inventario se guarda en catalogo_locales/{código del local}, donde Facility ya publica ---------- */
 const hashFoto = t => { let h = 5381; for(let i = 0; i < t.length; i += 7) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return t.length + ':' + h; };
-function fotosPend(){
-  const inv = (window.FXI && window.FXI.items()) || [], ids = {}; inv.forEach(r => { ids[r.id] = r; });
-  const cat = (window.catLocalAll ? window.catLocalAll() : {}), eq = F.eq || {}, o = {nuevas:[], iguales:0, sinFoto:[], vistos:{}};
-  Object.keys(cat).forEach(lid => { const iid = ids[lid] ? lid : (eq[lid] && ids[eq[lid]] ? eq[lid] : ''); if(!iid) return; const r = ids[iid], f = fotoDe(iid);
-    if(!f){ if(!o.vistos[iid]){ o.vistos[iid] = 1; o.sinFoto.push(r); } return; }
-    const h = hashFoto(f); if((cat[lid] || {}).foto_hash === h) o.iguales++; else o.nuevas.push({lid:lid, r:r, f:f, h:h}); });
-  return o;
-}
 function achicarFoto(src){ return new Promise((res, rej) => { if(!/^data:image/.test(src)) return rej(new Error('La foto no está guardada como imagen')); const im = new Image(); im.onerror = () => rej(new Error('No se pudo leer la foto')); im.onload = () => { const k = Math.min(1, 260 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.65)); }; im.src = src; }); }
 /* Al guardar o quitar la foto en la ficha, se publica sola a los locales (sin botón) */
 function fotoAuto(pid, quitar){
@@ -9065,25 +9008,6 @@ function fotoAuto(pid, quitar){
     const f = fotoDe(pid); if(!f) return; const h = hashFoto(f);
     achicarFoto(f).then(m => Promise.all(lids.map(l => db.collection('catalogo_locales').doc(l).set({foto:m, foto_hash:h, foto_ms:Date.now()}, {merge:true})))).then(() => toast('Foto enviada a los locales')).catch(e => { console.error(e); toast('La foto se guardó, pero no llegó a los locales'); });
   } catch(e){ console.error(e); }
-}
-function fotosModal(){
-  const o = fotosPend(), tope = (a, f) => a.slice(0, 40).map(f).join('') + (a.length > 40 ? '<div class="rx-mu">…y ' + (a.length - 40) + ' más</div>' : '');
-  modal('<div class="rq-h"><div><div class="rq-t">FOTOS A LOS LOCALES</div><div class="rx-mu">La foto de Inventario se copia a la app de los locales. Solo para productos ya vinculados con su lista.</div></div></div><div class="rq-b">' +
-    '<div class="rq-r"><div class="rq-p">✅ Ya publicadas: <b>' + o.iguales + '</b><br>🆕 Nuevas o cambiadas: <b>' + o.nuevas.length + '</b><br>📷 Sin foto en Inventario: <b>' + o.sinFoto.length + '</b></div></div>' +
-    (o.nuevas.length ? '<div class="rq-g">🆕 Se publican (' + o.nuevas.length + ')</div>' + tope(o.nuevas, x => '<div class="rq-r"><div class="rq-p"><b>' + esc(x.r.nombre) + '</b></div></div>') : '') +
-    (o.sinFoto.length ? '<div class="rq-g">📷 Sin foto (' + o.sinFoto.length + ')</div><div class="rx-mu">Ponles foto en su ficha y vuelve aquí.</div>' + tope(o.sinFoto, r => '<div class="rq-r"><div class="rq-p"><b>' + esc(r.nombre) + '</b></div></div>') : '') +
-    '<div id="fl-pr" class="rx-mu" style="padding:8px 0"></div></div><div class="rq-f">' + (o.nuevas.length ? '<button class="rx-b ok big" data-fx="fl-pub" style="margin-bottom:8px">Publicar ' + o.nuevas.length + ' foto' + (o.nuevas.length === 1 ? '' : 's') + '</button>' : '') + '<button class="rx-b big" data-fx="m-x">Cerrar</button></div>');
-  const m = $('#fx-modal'); if(m) m.classList.add('ped');
-}
-async function fotosPublicar(){
-  if(F.busy) return; const o = fotosPend(); if(!o.nuevas.length) return; F.busy = true;
-  const pr = t => { const e = document.getElementById('fl-pr'); if(e) e.textContent = t; }; let n = 0, mal = 0, ultimo = '';
-  for(const x of o.nuevas){
-    pr('Publicando ' + (n + mal + 1) + ' de ' + o.nuevas.length + '…');
-    try { const f = await achicarFoto(x.f); await db.collection('catalogo_locales').doc(x.lid).set({foto:f, foto_hash:x.h, foto_ms:Date.now()}, {merge:true}); n++; }
-    catch(er){ console.error(er); mal++; ultimo = errTxt(er); }
-  }
-  F.busy = false; toast(mal ? n + ' publicadas · ' + mal + ' con error: ' + ultimo : '✅ ' + n + ' foto' + (n === 1 ? '' : 's') + ' en los locales'); fotosModal();
 }
 /* ---------- ORDENAR INVENTARIO: todos los productos con sus avisos; se clasifica aquí y la ficha se abre con un toque ---------- */
 /* ¿Lo piden los locales? Por defecto sí (Procesado y Bodega); la Materia prima es solo de Facility. Se puede cambiar producto por producto. */
@@ -9109,10 +9033,6 @@ function ordenarModal(){
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="rx-b sm' + (loc(r) ? ' ac' : '') + '" data-fx="ord-loc" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">' + (loc(r) ? '✓ Lo piden los locales' : 'Solo Facility') + '</button><button class="rx-b sm" data-fx="ord-cat" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">Categoría</button><button class="rx-b sm" data-fx="ord-ficha" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">Ficha ›</button></div></div></div>').join('') : '<div class="iv-vacio" style="padding:20px 0">No hay productos con este filtro.</div>') +
     '</div><div class="rq-f"><button class="rx-b big" data-fx="m-x">Cerrar</button></div>';
   modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped'); const nb = document.querySelector('#fx-modal .rq-b'); if(nb) nb.scrollTop = st;
-}
-function vincGuardar(map, msg){
-  if(F.busy) return; F.busy = true;
-  db.collection('config_facility').doc('equivalencias').set({map:map, actualizado:SV(), actualizado_por:mail()}).then(() => { F.eq = map; toast(msg); }).catch(er => { console.error(er); toast(errTxt(er)); }).then(() => { F.busy = false; codigosModal(); render(); });
 }
 function nuevoModal(){
   const N = F.nu; if(!N) return;
@@ -9362,19 +9282,12 @@ document.addEventListener('click', e => {
     case 'ed-pedir': if(F.sel[id]) delete F.sel[id]; else F.sel[id] = true; modal(null); render(); break;
     case 'ed-salida': modal(null); window.bgSalida(id); break;
     case 'ed-conteo': modal(null); window.bgAjuste(id); break;
-    case 'pl-ver': { const n = window.bgListasPend().length; F.fo = false; document.body.classList.remove('fx-sh-on'); modal('<h3>¿Quitar ' + n + ' pedido' + (n === 1 ? '' : 's') + ' pendiente' + (n === 1 ? '' : 's') + '?</h3><div class="rx-mu">Son los que no han llegado a Recepción. Se borran también de Lista de compras. El stock no cambia. No se puede deshacer.</div><div class="fx-vis"><button class="rx-b" data-fx="m-x">Cancelar</button><button class="rx-b er" data-fx="pl-ok">Sí, quitar todos</button></div>'); render(); break; }
-    case 'pl-ok': limpiarPend(); break;
-    case 'vinc-ok': { const m = Object.assign({}, F.eq || {}); let n = 0; document.querySelectorAll('#fx-modal .rq-vc:checked').forEach(c => { m[c.getAttribute('data-id')] = c.getAttribute('data-to'); n++; }); if(!n){ toast('No hay nada marcado'); break; } vincGuardar(m, n + ' producto' + (n === 1 ? '' : 's') + ' vinculado' + (n === 1 ? '' : 's')); break; }
-    case 'vinc-q': { const m = Object.assign({}, F.eq || {}); delete m[id]; vincGuardar(m, 'Vínculo quitado'); break; }
     case 'ord-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.ordAb = true; ordenarModal(); break;
     case 'ord-f': F.ordF = v; ordenarModal(); break;
     case 'ord-a': F.ordA = v; ordenarModal(); break;
     case 'ord-loc': guardarDato(id, 'locales', ordLoc(id, t.getAttribute('data-sec')) ? 'no' : 'si'); ordenarModal(); break;
     case 'ord-cat': F.ordKeep = true; catProducto(id, t.getAttribute('data-sec')); F.ordKeep = false; break;
     case 'ord-ficha': F.ordKeep = true; editarProd(id, t.getAttribute('data-sec')); F.ordKeep = false; break;
-    case 'rev-cod': F.fo = false; document.body.classList.remove('fx-sh-on'); codigosModal(); break;
-    case 'fl-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); fotosModal(); break;
-    case 'fl-pub': fotosPublicar(); break;
     case 'nu-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.nu = {sec:'mp', nombre:'', uni:'unidades', cat:F.cat && F.cat !== 'todas' ? F.cat : ''}; nuevoModal(); break;
     case 'nu-sec': if(F.nu){ F.nu.sec = v; nuevoModal(); } break;
     case 'nu-uni': if(F.nu){ F.nu.uni = v; nuevoModal(); } break;
@@ -9425,10 +9338,12 @@ document.addEventListener('click', e => {
     case 'fil-x': F.fo = false; render(); document.body.classList.remove('fx-sh-on'); break;
     case 'ver': F.ver = t.getAttribute('data-v'); render(); break;
     case 'fil-reset': F.loc = []; F.cat = 'todas'; F.rap = ''; F.ver = 'activos'; render(); break;
-    case 'imp-ver': impBodegaVer(); break;
-    case 'imp-ok': impBodegaOk(); break;
-    case 'uni-ver': uniVer(); break;
-    case 'uni-ok': uniOk(); break;
+    case 'lim-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.limC = null; limpiarModal(); break;
+    case 'lim-q': F.limC = {k:t.getAttribute('data-k'), id:id}; limpiarModal(); break;
+    case 'lim-no': F.limC = null; F.limA = false; limpiarModal(); break;
+    case 'lim-auto': F.limA = true; limpiarModal(); break;
+    case 'lim-auto-ok': limAuto(); break;
+    case 'lim-ok': limUnir(); break;
     case 'uni-sep': uniSep(id); break;
     case 'cf-abrir': F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break;
     case 'cf-bq': { const a = aprs()[+t.getAttribute('data-v')]; if(!a || !a.pin) break; modal(null);
@@ -9464,7 +9379,6 @@ document.addEventListener('click', e => {
     case 'cf-apq': { const a = aprs()[+t.getAttribute('data-v')], s0 = cfSes(F.cf.id), modo = F.cf.modo; if(!a || !s0) break; if(!a.pin){ toast('Esa persona no tiene PIN. Ponlo en Settings.'); break; } modal(null);
       setTimeout(() => abrirTeclado({titulo:'PIN de ' + a.nombre, subtitulo:'Para aprobar el conteo', unidad:'', inicial:'', decimales:false, permitirCero:false, onListo:v => { if(v == null) return; if(String(Math.round(v)) !== String(a.pin)){ toast('PIN incorrecto'); return; } cfAplicar(s0, a, modo); }}), 80); break; }
     case 'cf-fin-ok': { const s0 = cfSes(F.cf.id); if(!s0) break; s0.estado = 'contado'; db.collection('conteos_fisicos').doc(F.cf.id).set({estado:'contado', finalizado_ms:Date.now(), finalizado_por:respDe() || mail() || '', actualizado:SV()}, {merge:true}).catch(e => { console.error(e); toast(errTxt(e)); }); modal(null); F.cf = {vista:'dif', id:F.cf.id}; toast('Conteo terminado'); render(); window.scrollTo(0, 0); break; }
-    case 'dup-ver': { const l = dupDirectos(); modal('<h3>Repetidos ocultos en Bodega</h3><div class="rx-mu">Estos productos ya existen en <b>Procesado</b> (Producción) con otro código. Se ocultan de Bodega para que no se dupliquen. Su stock no se perdió: sigue guardado.</div>' + l.map(x => '<div class="fx-er" style="cursor:default"><span>' + esc(x.nombre) + '<small class="rx-mu"> · código ' + esc(x.id) + '</small></span><b>' + fmt(r3(x.stock)) + ' ' + esc(x.uni) + '</b></div>').join('') + '<div class="rx-mu">Producción maneja el stock del Procesado con el código <b>' + esc(l[0] ? l[0].pid : '') + '</b>.</div>'); break; }
     case 'ing-f': igInit(); F.rap = F.rap === 'ing' ? '' : 'ing'; render(); break;
     case 'ing-cal': igInit(); F.ing.cal = !F.ing.cal; F.ing.pick = null; render(); break;
     case 'ing-ok': F.ing.cal = false; F.ing.pick = null; render(); break;
