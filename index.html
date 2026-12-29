@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 29 dic 19:05</title>
+<title>Morochos Facility OS EC · 29 dic 19:30</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -8347,6 +8347,10 @@ async function empezarDeCero(){
 }
 
 /* ---------- EXISTENCIAS: 3 secciones + categorías propias (se crean al gusto) ---------- */
+/* Materia prima: qué área la pide (Cocina / Cuarto frío / Ambos). Sin marcar = sale en las dos. Se guarda en inventario_datos.area */
+const AREAS_P = [['cocina', 'Cocina'], ['frio', 'Cuarto frío'], ['ambos', 'Ambos']];
+const areaNomP = a => (AREAS_P.filter(x => x[0] === a)[0] || [0, ''])[1];
+const areaDe = id => ((F.dat || {})[id] || {}).area || '';
 const SECS = [['mp', 'Materia prima', '🥩'], ['terminado', 'Procesado', '✅'], ['directo', 'Bodega', '📦']];
 function prodIds(){ const m = {}; try { window.PR.productos().forEach(p => { m[p.id] = p; }); } catch(e){} return m; }
 /* Un producto Procesado se maneja SOLO en Producción. Si en Bodega hay otro registro con el mismo nombre (otro código), se oculta de Bodega y se avisa. */
@@ -8753,6 +8757,8 @@ function vInv(){
   const igM = F.rap === 'ing' ? igMapa() : null;
   const ingTag = r => igM && igM[r.id] ? '<span class="ig-in">+' + fmt(r3(igM[r.id].c)) + ' ingresó</span>' : '';
   let base = []; SECS.forEach(sc => { if(!F.loc.length || F.loc.indexOf(sc[0]) >= 0) base = base.concat(todas[sc[0]]); });
+  const soloMp = F.loc.length === 1 && F.loc[0] === 'mp';
+  if(soloMp && F.ar) base = base.filter(r => { const a = areaDe(r.id); return !a || a === 'ambos' || a === F.ar; });
   if(q) base = base.filter(r => norm(r.nombre).indexOf(q) >= 0);
   if(F.rap === 'pedir' || F.rap === 'producir'){ const ids = F.rap === 'pedir' ? idsParaPedir() : idsParaProducir(); base = base.filter(r => ids.indexOf(r.id) >= 0); }
   if(igM) base = base.filter(r => igM[r.id]);
@@ -8766,6 +8772,7 @@ function vInv(){
   let h = '<div class="iv2"><aside class="iv2-l"><div class="iv2-secs">' +
     SECS.map(sc => { const n = todas[sc[0]].filter(r => bajo(r) && !pend[r.id]).length, on = F.loc.indexOf(sc[0]) >= 0;
       return '<button class="iv2-sec' + (on ? ' on' : '') + '" data-fx="area-t" data-v="' + sc[0] + '">' + esc(sc[1]) + (n ? '<i>' + n + '</i>' : '') + '</button>'; }).join('') + '</div>' +
+    (F.loc.length === 1 && F.loc[0] === 'mp' ? '<div class="iv2-secs" style="margin-top:6px;grid-template-columns:repeat(2,1fr)">' + AREAS_P.slice(0, 2).map(x => '<button class="iv2-sec' + (F.ar === x[0] ? ' on' : '') + '" data-fx="ar-t" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '') +
     '<div class="iv2-bq"><input class="iv2-q" id="fx-q" data-focus type="search" placeholder="🔍 Buscar…" autocomplete="off" value="' + esc(F.q) + '">' +
     '<button class="fx-fbtn" data-fx="fil-abrir" aria-label="Filtros"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>' + (nFil ? '<span class="fx-dot">' + nFil + '</span>' : '') + '</button><button class="iv2-cb" data-fx="cf-abrir">Conteo</button></div>' +
     '<select class="iv2-sel" id="fx-fcat" aria-label="Categoría">' + catsL.map(c => { return '<option value="' + esc(c[0]) + '"' + (c[0] === catAct ? ' selected' : '') + '>' + esc(c[1]) + ' · ' + enCat(c[0]).length + '</option>'; }).join('') + '</select></aside>' +
@@ -8829,15 +8836,17 @@ function pedidoModal(){
   const merc = E.items.filter(i => i.merc), prov = E.items.filter(i => !i.merc), sinP = prov.filter(i => !i.prov), porP = {};
   prov.filter(i => i.prov).forEach(i => { (porP[i.prov] = porP[i.prov] || []).push(i); });
   let n = 0;
+  const hayAr = E.items.some(i => areaDe(i.id));
   const fila = i => { n++; return '<div class="rq-r"><span class="rq-n">' + n + '</span><div class="rq-p"><b>' + esc(i.nombre) + '</b><div class="rx-mu">Stock ' + fmt(i.stock) + (i.min ? ' · mín. ' + fmt(i.min) : '') + (pend[i.id] ? ' · ⚠ ya hay un pedido pendiente' : '') + '</div></div>' +
     '<button class="rx-b rq-c" data-fx="ped-cant" data-id="' + esc(i.id) + '">' + fmt(i.cant) + ' ' + esc(i.unidad) + '</button><button class="rx-b sm" data-fx="ped-quitar" data-id="' + esc(i.id) + '" aria-label="Quitar">✕</button></div>'; };
+  const porAr = l => { if(!hayAr) return l.map(fila).join(''); const k = {cocina:[], frio:[], ambos:[], '':[]}; l.forEach(i => (k[areaDe(i.id)] || k['']).push(i)); return [['cocina', 'Cocina'], ['frio', 'Cuarto frío'], ['ambos', 'Ambos'], ['', 'Sin área']].filter(g => k[g[0]].length).map(g => '<div class="rx-mu" style="margin-top:6px"><b>' + g[1] + '</b></div>' + k[g[0]].map(fila).join('')).join(''); };
   const hoy = new Date().toLocaleDateString('es-EC', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
   const html = '<div class="rq-h"><div><div class="rq-t">REQUERIMIENTO</div><div class="rx-mu">N.º se asigna al enviar' + (quien ? ' · Solicita: ' + esc(quien) : '') + '</div></div><div class="rq-d">' + esc(hoy) + '</div></div>' +
     '<div class="rq-b">' +
-    (merc.length ? '<div class="rq-g">🛒 Mercado</div><div class="rx-mu">Va a Lista de compras · Facility. ¿Quién lo pide?</div><div class="rx-chips sm">' + ESTP.map(x => '<button class="rx-chip' + (E.est === x[0] ? ' on' : '') + '" data-fx="ped-est" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + merc.map(fila).join('') : '') +
+    (merc.length ? '<div class="rq-g">🛒 Mercado</div><div class="rx-mu">Va a Lista de compras · Facility. ¿Quién lo pide?</div><div class="rx-chips sm">' + ESTP.map(x => '<button class="rx-chip' + (E.est === x[0] ? ' on' : '') + '" data-fx="ped-est" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + porAr(merc) : '') +
     (prov.length ? '<label class="fx-fe">Para el día<input type="date" id="fx-fecha" class="rx-in" value="' + esc(E.fecha) + '" min="' + hoyMasF(0) + '"></label>' +
       (sinP.length ? '<div class="rq-g" style="color:#c0392b">⚠ Sin proveedor: elige uno para poder enviar</div>' + sinP.map(i => fila(i) + '<button class="rx-b sm" style="margin:4px 0 0 30px" data-fx="ped-prov" data-id="' + esc(i.id) + '">Elegir proveedor</button>').join('') : '') +
-      Object.keys(porP).sort().map(k => '<div class="rq-g">🚚 ' + esc(k) + '</div>' + porP[k].map(fila).join('')).join('') : '') +
+      Object.keys(porP).sort().map(k => '<div class="rq-g">🚚 ' + esc(k) + '</div>' + porAr(porP[k])).join('') : '') +
     '</div><div class="rq-f"><div class="rq-tot"><span>' + E.items.length + ' producto' + (E.items.length === 1 ? '' : 's') + '</span><span>' + Object.keys(porP).length + ' proveedor' + (Object.keys(porP).length === 1 ? '' : 'es') + '</span></div>' +
     '<button class="rx-b ac big" data-fx="ped-enviar">' + (dups && E.dup ? 'Toca otra vez: ya hay ' + dups + ' pendiente' + (dups > 1 ? 's' : '') : 'Enviar requerimiento') + '</button></div>';
   modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped');
@@ -8866,9 +8875,9 @@ function ordenarModal(){
   const cnt = {}; rows.forEach(r => { cnt[nk(r.nombre)] = (cnt[nk(r.nombre)] || 0) + 1; });
   const av = r => { const a = []; if(r.stock < -0.0001) a.push(['neg', 'Stock negativo']); if(!catDe(r.id)) a.push(['cat', 'Sin categoría']); if(!r.uni) a.push(['uni', 'Sin unidad']); if(cnt[nk(r.nombre)] > 1) a.push(['rep', 'Repetido']); return a; };
   const loc = r => ordLoc(r.id, r.sec);
-  const FIL = [['todos', 'Todos'], ['avisos', '⚠ Con avisos'], ['cat', 'Sin categoría'], ['neg', 'Stock negativo'], ['rep', 'Repetidos'], ['locsi', 'Lo piden los locales'], ['locno', 'Solo Facility']];
+  const FIL = [['todos', 'Todos'], ['avisos', '⚠ Con avisos'], ['cat', 'Sin categoría'], ['neg', 'Stock negativo'], ['rep', 'Repetidos'], ['locsi', 'Lo piden los locales'], ['locno', 'Solo Facility'], ['sinar', 'Materia prima sin área']];
   const f = F.ordF || 'todos', ar = F.ordA || 'todas';
-  const ok = r => (ar === 'todas' || r.sec === ar) && (f === 'todos' || (f === 'avisos' && av(r).length) || (f === 'locsi' && loc(r)) || (f === 'locno' && !loc(r)) || av(r).some(x => x[0] === f));
+  const ok = r => (ar === 'todas' || r.sec === ar) && (f === 'todos' || (f === 'avisos' && av(r).length) || (f === 'locsi' && loc(r)) || (f === 'locno' && !loc(r)) || (f === 'sinar' && r.sec === 'mp' && !areaDe(r.id)) || av(r).some(x => x[0] === f));
   const lista = rows.filter(ok), nAv = rows.filter(r => av(r).length).length, nLoc = rows.filter(loc).length;
   const chip = (a, v, t, on) => '<button class="rx-chip' + (on ? ' on' : '') + '" data-fx="' + a + '" data-v="' + v + '">' + esc(t) + '</button>';
   const html = '<div class="rq-h ord-root"><div><div class="rq-t">ORDENAR INVENTARIO</div><div class="rx-mu">' + rows.length + ' productos · ' + nAv + ' con avisos · ' + nLoc + ' los piden los locales · ' + (rows.length - nLoc) + ' solo Facility</div></div></div><div class="rq-b">' +
@@ -8876,7 +8885,7 @@ function ordenarModal(){
     '<div class="rx-chips sm" style="margin:2px 0 6px">' + FIL.map(x => chip('ord-f', x[0], x[1], f === x[0])).join('') + '</div>' +
     (lista.length ? lista.map((r, i) => '<div class="rq-r" style="align-items:flex-start"><span class="rq-n">' + (i + 1) + '</span><div class="rq-p"><b>' + esc(r.nombre) + '</b><div class="rx-mu">' + esc(areaNom(r.sec)) + ' · ' + esc(catDe(r.id) ? catNom(catDe(r.id)) : 'Sin categoría') + ' · hay ' + fmt(r3(r.stock)) + ' ' + esc(r.uni || '') + '</div>' +
       (av(r).length ? '<div style="margin:3px 0">' + av(r).map(x => '<span class="fx-pill" style="background:#fdecea;color:#b42318;margin-right:4px">' + esc(x[1]) + '</span>').join('') + '</div>' : '') +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="rx-b sm' + (loc(r) ? ' ac' : '') + '" data-fx="ord-loc" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">' + (loc(r) ? '✓ Lo piden los locales' : 'Solo Facility') + '</button><button class="rx-b sm" data-fx="ord-cat" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">Categoría</button><button class="rx-b sm" data-fx="ord-ficha" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">Ficha ›</button></div></div></div>').join('') : '<div class="iv-vacio" style="padding:20px 0">No hay productos con este filtro.</div>') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="rx-b sm' + (loc(r) ? ' ac' : '') + '" data-fx="ord-loc" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">' + (loc(r) ? '✓ Lo piden los locales' : 'Solo Facility') + '</button>' + (r.sec === 'mp' ? '<button class="rx-b sm" data-fx="ord-ar" data-id="' + esc(r.id) + '" data-sec="mp">Área: ' + (areaDe(r.id) ? esc(areaNomP(areaDe(r.id))) : 'sin marcar') + '</button>' : '') + '<button class="rx-b sm" data-fx="ord-cat" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">Categoría</button><button class="rx-b sm" data-fx="ord-ficha" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '">Ficha ›</button></div></div></div>').join('') : '<div class="iv-vacio" style="padding:20px 0">No hay productos con este filtro.</div>') +
     '</div><div class="rq-f"><button class="rx-b big" data-fx="m-x">Cerrar</button></div>';
   modal(html); const m = $('#fx-modal'); if(m) m.classList.add('ped'); const nb = document.querySelector('#fx-modal .rq-b'); if(nb) nb.scrollTop = st;
 }
@@ -8952,7 +8961,7 @@ function editarProd(pid, sec){
   const r0 = filasInvTodo(sec).filter(x => x.id === pid)[0]; if(!r0) return; const r = conDatos(Object.assign(r0, {sec:sec})), e = estadoInv(r);
   const cid = catDe(pid), b = (k, t, v) => '<button class="fx-er" data-fx="ed-f" data-v="' + k + '" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>' + t + '</span><b>' + esc(v === '' || v == null ? 'Agregar ›' : v + ' ›') + '</b></button>';
   modalCen('<div class="fx-dh" data-id="' + esc(pid) + '">' + phInv(r, true) + '<div style="min-width:0"><h3 style="margin:0">' + esc(r.nombre) + '</h3><div class="fx-dq" style="margin:4px 0 2px"><span class="fx-big lg">' + fmt(r3(r.stock)) + '<small>' + esc(unTxt(r)) + '</small></span><span class="fx-es ' + e[0] + '">' + e[1] + '</span></div><div class="rx-mu fx-cod">Código: ' + esc(pid) + '</div>' + (F.fotoTmp && F.fotoTmp.pid === pid ? '<div class="fx-fl"><button class="fx-fok" data-fx="foto-ok">Guardar foto</button> <button data-fx="foto-no">Quitar</button></div>' : (fotoDe(pid) ? '<div class="fx-fl"><label class="fx-fb">Cambiar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label> <button data-fx="ed-foto-del" data-id="' + esc(pid) + '" data-sec="' + sec + '">Quitar foto</button></div>' : '<div class="fx-fl"><label class="fx-fb">Agregar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label></div>')) + '</div></div>' +
-    '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div><button class="rx-b" data-fx="audit" data-id="' + esc(pid) + '" data-sec="' + sec + '">🔍 Revisar movimientos</button>' + cfgHtml(r, pid, sec) +
+    '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div><button class="rx-b" data-fx="audit" data-id="' + esc(pid) + '" data-sec="' + sec + '">🔍 Revisar movimientos</button>' + (sec === 'mp' ? '<div class="fx-subh">Lo pide</div><div class="rx-chips sm">' + AREAS_P.map(x => '<button class="rx-chip' + (areaDe(pid) === x[0] ? ' on' : '') + '" data-fx="ed-area" data-id="' + esc(pid) + '" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '') + cfgHtml(r, pid, sec) +
     '<div class="fx-g">' + (sec === 'terminado' ? '<div class="fx-er" style="cursor:default"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + '</b></div>' : '<button class="fx-er" data-fx="area-ed" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + ' ›</b></button>') +
     '<button class="fx-er" data-fx="cat-prod" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Categoría</span><b>' + esc(cid ? catNom(cid) : 'Elegir ›') + '</b></button>' +
     '<button class="fx-er" data-fx="ed-ff" data-v="proveedor" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Proveedor</span><b>' + esc(provDeProd(pid) ? provDeProd(pid) + ' ›' : 'Agregar ›') + '</b></button>' +
@@ -9131,6 +9140,9 @@ document.addEventListener('click', e => {
     case 'ord-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.ordAb = true; ordenarModal(); break;
     case 'ord-f': F.ordF = v; ordenarModal(); break;
     case 'ord-a': F.ordA = v; ordenarModal(); break;
+    case 'ed-area': guardarDato(id, 'area', areaDe(id) === v ? '' : v); setTimeout(() => editarProd(id, 'mp'), 250); break;
+    case 'ar-t': F.ar = F.ar === v ? '' : v; F.cat = 'todas'; render(); break;
+    case 'ord-ar': { const o = ['', 'cocina', 'frio', 'ambos']; guardarDato(id, 'area', o[(o.indexOf(areaDe(id)) + 1) % 4]); ordenarModal(); break; }
     case 'ord-loc': guardarDato(id, 'locales', ordLoc(id, t.getAttribute('data-sec')) ? 'no' : 'si'); ordenarModal(); break;
     case 'ord-cat': F.ordKeep = true; catProducto(id, t.getAttribute('data-sec')); F.ordKeep = false; break;
     case 'ord-ficha': F.ordKeep = true; editarProd(id, t.getAttribute('data-sec')); F.ordKeep = false; break;
@@ -9148,7 +9160,7 @@ document.addEventListener('click', e => {
     case 'ped-enviar': enviarPedido(); break;
     case 'sec': F.sec = v; F.cat = 'todas'; render(); break;
     case 'cat': F.cat = v; render(); break;
-    case 'area-t': F.loc = F.loc.length === 1 && F.loc[0] === v ? [] : [v]; F.cat = 'todas'; render(); break;
+    case 'area-t': F.loc = F.loc.length === 1 && F.loc[0] === v ? [] : [v]; F.cat = 'todas'; F.ar = ''; render(); break;
     case 'cat-nueva': catNueva(null); break;
     case 'cat-nueva-p': catNueva(id); break;
     case 'prov-set': provSet(id, v); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
