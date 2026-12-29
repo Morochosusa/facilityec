@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 29 dic 18:05</title>
+<title>Morochos Facility OS EC · 29 dic 18:25</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -1601,6 +1601,8 @@
   .fx-fl select{border:0;background:none;font:inherit;font-weight:700;color:#1f1f1d;max-width:150px;min-width:0;flex:1;outline:none;cursor:pointer}
   .fx-pd{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;background:#e7f1fb;color:#1b4f8f;white-space:nowrap}
   .fx-pie{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;justify-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e4e7ec} .fx-pie .rx-b{min-height:48px;flex:0 1 280px}
+  #fx-modal.cen{justify-content:center;align-items:center;padding:12px}
+  #fx-modal.cen .rx-box{max-width:520px;width:100%;height:auto;max-height:calc(100dvh - 24px);border-radius:16px;padding:20px 18px}
   #fx-modal.ped{justify-content:center;align-items:center;padding:12px}
   #fx-modal.ped .rx-box{max-width:760px;width:100%;height:auto;max-height:calc(100dvh - 24px);border-radius:14px;padding:0;display:flex;flex-direction:column;overflow:hidden}
   .rq-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 52px 12px 18px;border-bottom:2px solid #1d1d1b} .rq-t{font-size:18px;font-weight:800;letter-spacing:.6px} .rq-d{text-align:right;font-size:13px;font-weight:600;white-space:nowrap}
@@ -8944,12 +8946,12 @@ window.fxProv = {de:provDeProd, set:provSet, es:(pid, nom) => !!provDeProd(pid) 
 const fichaRaw = id => { try { return (window.ivFicha && window.ivFicha(id)) || {}; } catch(e){ return {}; } };
 function fichaSet(pid, obj){ if(!catPor(pid)) return false; db.collection('inventario_fichas').doc(pid).set(Object.assign({}, obj, {actualizado:SV(), actualizado_por:mail()}), {merge:true}).catch(er => { console.error(er); toast(errTxt(er)); }); return true; }
 const CONS = [['ambiente', 'Ambiente'], ['refrigerado', '🧊 Refrigerado'], ['congelado', '❄️ Congelado']];
+const modalCen = h => { modal(h); const m = $('#fx-modal'); if(m) m.classList.add('cen'); };
 function editarProd(pid, sec){
   if(F.fotoTmp && F.fotoTmp.pid !== pid) F.fotoTmp = null;
   const r0 = filasInvTodo(sec).filter(x => x.id === pid)[0]; if(!r0) return; const r = conDatos(Object.assign(r0, {sec:sec})), e = estadoInv(r);
   const cid = catDe(pid), b = (k, t, v) => '<button class="fx-er" data-fx="ed-f" data-v="' + k + '" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>' + t + '</span><b>' + esc(v === '' || v == null ? 'Agregar ›' : v + ' ›') + '</b></button>';
-  modal('<div class="fx-dh" data-id="' + esc(pid) + '">' + phInv(r, true) + '<div style="min-width:0"><h3 style="margin:0">' + esc(r.nombre) + '</h3><div class="rx-mu fx-cod">Código: ' + esc(pid) + '</div>' + (F.fotoTmp && F.fotoTmp.pid === pid ? '<div class="fx-fl"><button class="fx-fok" data-fx="foto-ok">Guardar foto</button> <button data-fx="foto-no">Quitar</button></div>' : (fotoDe(pid) ? '<div class="fx-fl"><label class="fx-fb">Cambiar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label> <button data-fx="ed-foto-del" data-id="' + esc(pid) + '" data-sec="' + sec + '">Quitar foto</button></div>' : '<div class="fx-fl"><label class="fx-fb">Agregar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label></div>')) + '</div></div>' +
-    '<div class="fx-dq"><span class="fx-big lg">' + fmt(r3(r.stock)) + '<small>' + esc(unTxt(r)) + '</small></span><span class="fx-es ' + e[0] + '">' + e[1] + '</span></div>' +
+  modalCen('<div class="fx-dh" data-id="' + esc(pid) + '">' + phInv(r, true) + '<div style="min-width:0"><h3 style="margin:0">' + esc(r.nombre) + '</h3><div class="fx-dq" style="margin:4px 0 2px"><span class="fx-big lg">' + fmt(r3(r.stock)) + '<small>' + esc(unTxt(r)) + '</small></span><span class="fx-es ' + e[0] + '">' + e[1] + '</span></div><div class="rx-mu fx-cod">Código: ' + esc(pid) + '</div>' + (F.fotoTmp && F.fotoTmp.pid === pid ? '<div class="fx-fl"><button class="fx-fok" data-fx="foto-ok">Guardar foto</button> <button data-fx="foto-no">Quitar</button></div>' : (fotoDe(pid) ? '<div class="fx-fl"><label class="fx-fb">Cambiar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label> <button data-fx="ed-foto-del" data-id="' + esc(pid) + '" data-sec="' + sec + '">Quitar foto</button></div>' : '<div class="fx-fl"><label class="fx-fb">Agregar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label></div>')) + '</div></div>' +
     '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div><button class="rx-b" data-fx="audit" data-id="' + esc(pid) + '" data-sec="' + sec + '">🔍 Revisar movimientos</button>' + cfgHtml(r, pid, sec) +
     '<div class="fx-g">' + (sec === 'terminado' ? '<div class="fx-er" style="cursor:default"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + '</b></div>' : '<button class="fx-er" data-fx="area-ed" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + ' ›</b></button>') +
     '<button class="fx-er" data-fx="cat-prod" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Categoría</span><b>' + esc(cid ? catNom(cid) : 'Elegir ›') + '</b></button>' +
