@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 29 dic 19:30</title>
+<title>Morochos Facility OS EC · 29 dic 22:10</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -1789,6 +1789,9 @@
   .iv2-hr{display:none;background:#f4f2ec;border-bottom:2px solid #d6d3c8;color:#6b6a64;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;min-height:40px;align-items:center} .iv2-hr .iv2-s{padding:0 12px} .iv2-hb:nth-last-child(2){display:none} .iv2-hb{white-space:nowrap;height:100%;min-height:40px;border:0;background:transparent;font:inherit;color:inherit;text-align:left;padding:0 10px;cursor:pointer} .iv2-hb.on{color:#1d7a4d}
   @media (min-width:761px){ .iv2-r,.iv2-hr{grid-template-columns:50px 64px minmax(0,340px) 330px minmax(140px,1fr)} .iv2-hr{display:grid} .iv2-hr .iv2-s{display:grid;grid-template-columns:76px 130px 84px;gap:0 8px} .iv2-hb:last-child{text-align:left;padding-left:16px} .iv2-ac{justify-content:flex-start;padding-left:16px} }
   @media (min-width:1101px){ .iv2-r,.iv2-hr{grid-template-columns:50px 64px minmax(0,340px) 438px 170px minmax(140px,1fr)} .iv2-hr .iv2-s{grid-template-columns:96px 190px 104px;gap:0 12px} .iv2-ct{display:flex} .iv2-hb:nth-last-child(2){display:block} .iv2-cm{display:none} }
+  .iv2-ar{display:none} .iv2-cma{background:#e3f1e8;color:#1d6b45}
+  @media (min-width:761px){ .iv2-hr.ar .iv2-hb:nth-last-child(3){display:none} .iv2-hr.ar .iv2-hb:nth-last-child(2){display:block;text-align:left;padding-left:16px} .iv2-hr.ar .iv2-hb:last-child{display:none} }
+  @media (min-width:1101px){ .iv2.ar .iv2-r,.iv2.ar .iv2-hr{grid-template-columns:50px 64px minmax(0,340px) 438px 170px 150px minmax(120px,1fr)} .iv2-hr.ar .iv2-hb:nth-last-child(3){display:block} .iv2-hr.ar .iv2-hb:nth-last-child(2){padding-left:16px} .iv2-hr.ar .iv2-hb:last-child{display:block;text-align:left;padding-left:10px} .iv2.ar .iv2-ar{display:flex;align-items:center;padding:0 10px;font-size:15px;font-weight:600;color:#1d6b45} .iv2-cma{display:none} .iv2-secs.iv2-arb{display:none} }
   .iv2-ac{display:flex;align-items:center;justify-content:center;padding:0 10px 0 0} .iv2-ac .fx-pk{height:38px;min-width:96px;font-size:15px;padding:0 12px}
   .iv2-vacio{padding:40px 16px;text-align:center;color:#6b6a64}
   .iv2-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:12px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)) 82px;background:#f2f0ea;border-top:1px solid #d6d3c8} .iv2-bar .rx-b{min-height:56px;flex:0 0 56px;padding:0}
@@ -4193,7 +4196,7 @@ const sinAcP = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 const ordenKey = nombre => sinAcP(nombre).replace(/[^a-z0-9]+/g, '_');
 function productosVisibles(soloEstacion){
   const e = estacionDe(S.op), q = soloEstacion ? '' : sinAcP(S.q);
-  const lista = PROD_ALL.filter(p => S.listaIds.includes(p.id) && e.secciones.indexOf(p.seccion) >= 0 && (!q || sinAcP(p.nombre + ' ' + p.unidad).indexOf(q) >= 0));
+  const lista = PROD_ALL.filter(p => (S.listaIds.includes(p.id) || p.desdeInv) && e.secciones.indexOf(p.seccion) >= 0 && (!q || sinAcP(p.nombre + ' ' + p.unidad).indexOf(q) >= 0));
   const ord = S.orden[ordenKey(e.nombre)] || [];
   const ix = id => { const k = ord.indexOf(id); return k >= 0 ? k : 1e6; };
   return lista.map((p, i) => [p, i]).sort((a, b) => (e.secciones.indexOf(a[0].seccion) - e.secciones.indexOf(b[0].seccion)) || (ix(a[0].id) - ix(b[0].id)) || (a[1] - b[1])).map(x => x[0]);
@@ -5101,7 +5104,6 @@ function onClick(e){
     case 'rdel': S.fd.draft.receta.splice(parseInt(d.i, 10), 1); render(); break;
     case 'radd': pickIngredient(); break;
     case 'ipick': { const dr = S.fd.draft, m = mpTodos().filter(x => x.id === d.id)[0]; closeModal(); if(m){ const k = SUBU(m.unidad_medida); pedirNumero({titulo:m.producto_nombre + ' por batch', unidad:k ? k.v : (m.unidad_medida || ''), valor:'', dec:true, onOk:v => { dr.receta.push({mp_id:m.id, nombre:m.producto_nombre, unidad:m.unidad_medida || '', cantidad:k ? Math.round(v / k.f * 1e6) / 1e6 : v, ver:k ? k.v : null}); render(); }}); } break; }
-    case 'lista-abrir': S.lt = new Set(S.listaIds); closeModal(); S.screen = 'lista'; render(); break;
     case 'lista-tog': { if(S.lt.has(d.pid)) S.lt.delete(d.pid); else S.lt.add(d.pid); const sc = $('.screen').scrollTop; render(); $('.screen').scrollTop = sc; break; }
     case 'lista-todos': { S.lt = d.v === '1' ? new Set(PROD_ALL.map(p => p.id)) : new Set(); const sc2 = $('.screen').scrollTop; render(); $('.screen').scrollTop = sc2; break; }
     case 'lista-save': guardarLista(); break;
@@ -5168,7 +5170,10 @@ window.PR = {entregaGuiada:(w, o) => {
     w.set(db.collection('movimientos_inventario_bodega').doc(), {producto_id:o.pid, producto_nombre:o.nombre, tipo:'anulacion_produccion', cantidad:-o.cant, lote:o.lote, registro_id:o.rid, fecha:ts, nota:'Anulación de lote - ' + o.quien});
     const job = S.cola.filter(j => j.registro_id === o.rid)[0];
     if(job && job.id) w.update(db.collection('cola_impresion').doc(job.id), {cancelada:true});
-  }, receta:id => { try { const f = fichaDe(id); return (f && f.receta) || []; } catch(e){ return []; } }, foto:id => { try { const f = S.fichas[id]; return (f && f.foto) || ''; } catch(e){ return ''; } }, productos:() => PROD_ALL.map(p => { let pr = p.unidad; try { const f = fichaDe(p.id); if(f && f.presentacion != null) pr = f.presentacion; } catch(er){} return {id:p.id, nombre:p.nombre, presentacion:pr, unidad:p.uni || unidadPalabra(p.unidad)}; }),
+  }, receta:id => { try { const f = fichaDe(id); return (f && f.receta) || []; } catch(e){ return []; } }, crudo:() => PROD_ALL.map(p => ({id:p.id, nombre:p.nombre, unidad:p.unidad || '', uni:p.uni || 'unidades', batch:p.batch || 10, seccion:p.seccion || 'PROCESADO'})), sincInv:o => { let c = false;
+    (o.no || []).forEach(id => { const i = PROD_ALL.findIndex(p => p.id === id); if(i >= 0){ PROD_ALL.splice(i, 1); c = true; } if(S.listaIds && S.listaIds.includes(id)) S.listaIds = S.listaIds.filter(x => x !== id); });
+    (o.nuevos || []).forEach(n => { if(PROD_ALL.some(p => p.id === n.id)) return; agregarProducto({id:n.id, nombre:n.nombre, unidad:n.unidad, uni:n.uni, batch:n.batch, seccion:n.seccion}).desdeInv = true; c = true; });
+    if(c && (S.screen === 'main' || S.screen === 'fichas')) render(); }, foto:id => { try { const f = S.fichas[id]; return (f && f.foto) || ''; } catch(e){ return ''; } }, productos:() => PROD_ALL.map(p => { let pr = p.unidad; try { const f = fichaDe(p.id); if(f && f.presentacion != null) pr = f.presentacion; } catch(er){} return {id:p.id, nombre:p.nombre, presentacion:pr, unidad:p.uni || unidadPalabra(p.unidad)}; }),
   ficha:pid => S.fichas[pid] || {},
   setFicha:(pid, patch) => { const up = Object.assign({producto_id:pid}, patch); if(patch.nombre != null) up.nombre_propio = 1; S.fichas[pid] = Object.assign({}, S.fichas[pid] || {}, up); db.collection('fichas_produccion').doc(pid).set(Object.assign({}, up, {actualizado:SV()}), {merge:true}).catch(er => { console.error(er); toast('No se pudo guardar'); }); try { if(S.screen === 'main') renderGrid(); else if(S.screen === 'fichas') render(); if(S.pid) renderPanel(); } catch(er){} try { if(window.fxRefresh) window.fxRefresh(); } catch(er){} },
   fotoLeer:(file, cb) => fotoComprimir(file, cb), refresh:() => { try { render(); renderTop(); } catch(er){} }, presDe:pid => { const f = pid ? fichaDe(pid) : null; return f ? String(f.presentacion || '').trim() : ''; }, S:S, fichaDe:fichaDe, PROD_ALL:PROD_ALL, go:go, U:U, lbConstruir:lbConstruir};
@@ -5917,7 +5922,6 @@ document.addEventListener('click', e => {
       if(L.vendors.indexOf(n) < 0) L.vendors.push(n); vendMenu(); break; }
     case 'vend-del': { const n = v; db.collection('vendedores_compra').get().then(q => q.forEach(d => { if(d.data().nombre === n) d.ref.delete(); })).catch(er => console.error(er)); L.vendors = L.vendors.filter(x => x !== n); vendMenu(); break; }
     case 'sonido': L.sound = !L.sound; LSs('sound', L.sound); menu(); break;
-    case 'edit-pin': pedirCodigo(() => { L.edit = true; cerrarRev(); L.tab = 'pedir'; render(); }); break;
     case 'cfg-abrir': if(!L.local){ beep('err'); toast('Primero elige el local (arriba)'); cerrarRev(); flashLocal(); break; } pedirCodigo(() => { L.cfg = {local:L.local, ed:null, undo:null}; cfgRender(); }); break;
     case 'cfg-x': L.cfg = null; cerrarRev(); render(); break;
     case 'cfg-nofoto': cfgLeer(); L.cfg.ed.foto = null; cfgRender(); break;
@@ -5942,7 +5946,6 @@ document.addEventListener('click', e => {
       cfgPersistir(n); L.cfg.ed = null; beep('ok'); cfgRender(); break; }
     case 'cfg-del': { cfgLeer(); cfgGuardar(cfgItems().map(x => Object.assign({}, x))); cfgPersistir(cfgItems().filter(x => x.id !== L.cfg.ed.id)); L.cfg.ed = null; beep('tap'); cfgRender(); toast('Producto quitado. Puedes deshacer.'); break; }
     case 'cfg-undo': { if(!L.cfg || !L.cfg.undo) break; const prev = L.cfg.undo; L.cfg.undo = null; cfgPersistir(prev); beep('tap'); cfgRender(); break; }
-    case 'edit-on': L.edit = true; cerrarRev(); L.tab = 'pedir'; render(); break;
     case 'edit-off': L.edit = false; render(); break;
     case 'ed-x': L.ed = null; renderEd(); break;
     case 'ed-nofoto': L.ed.foto = null; renderEd(); break;
@@ -6187,7 +6190,6 @@ function filas(ped, t, est, pf){
 function detalle(ped){
   NUMFILA = 0; stkInit();
   const m = efectivos(ped, 'mercado').length, b = efectivos(ped, 'bodega').length;
-  const hayR = (ped.items || []).some(it => tipo(it) === 'revisar');
   let h = '<button class="lcb" data-pd="volver">← Volver a pedidos</button>' +
     '<div class="pd-head"><div><div class="pd-h1"><span class="pd-num">Pedido ' + numTxt(ped) + '</span>' + esc(LOCNOM[ped.local] || ped.local) + (areaPedido(ped) ? ' <span class="est-nom pd-est-t">· ' + esc(areaPedido(ped)) + '</span>' : '') + '</div><div class="pd-c2">' + esc(fechaTxt(ped)) + (ped.enviado_por ? ' · enviado por ' + esc(ped.enviado_por) : '') + '</div></div><button class="lcb pri" data-pd="imprimir">🖨 Imprimir hoja</button></div>' +
     (ped.nota ? '<div class="pd-banner">📝 ' + esc(ped.nota) + '</div>' : '');
@@ -6409,11 +6411,9 @@ document.addEventListener('click', e => {
     case 'eliminar': if(ped){ const fn = window.lcPedirCodigo; if(!fn){ toast('No se pudo pedir el código'); break; } const pid = ped.id; fn(() => { const pp = P.lista.filter(x => x.id === pid)[0]; if(pp) eliminarPedido(pp); }); } break;
     case 'deshacer-elim': deshacerEliminar(); break;
     case 'imprimir': if(ped) abrirImpresion(ped); break;
-    case 'pm-sub': if(P.pm){ if(P.pm.subs[v]) delete P.pm.subs[v]; else P.pm.subs[v] = true; pmPintar(); } break;
     case 'prov-print': if(ped){ imprimirHoja(ped, {ests:['prov:' + v]}); } break;
     case 'prov-wa': if(ped){ const g = gruposProv(ped, true).filter(x => x.id === v)[0]; if(!g) break; const txt = 'Hola, pedido de ' + (LOCNOM[ped.local] || ped.local) + (ped.nota ? ' (' + ped.nota + ')' : '') + ':\n' + g.items.map(it => '• ' + (it.producto_nombre || (prod(it.producto_id) || {}).nombre || it.producto_id) + ' — ' + etq(qty(ped, it), it.unidad_medida)).join('\n') + '\nGracias.'; window.open(waUrl(provTel(v), txt), '_blank'); } break;
     case 'pm-est': if(P.pm){ P.pm.ests = P.pm.ests || {}; if(P.pm.ests[v]) delete P.pm.ests[v]; else P.pm.ests[v] = true; pmPintar(); } break;
-    case 'pm-cat': if(P.pm){ if(P.pm.cats[v]) delete P.pm.cats[v]; else P.pm.cats[v] = true; pmPintar(); } break;
     case 'pm-x': cerrarImpresion(); break;
     case 'pm-go': if(P.pm){ const pp = P.lista.filter(p => p.id === P.pm.id)[0], f = pmFiltro(); cerrarImpresion(); if(pp) imprimirHoja(pp, f); } break;
   }
@@ -6874,10 +6874,6 @@ function saldoTras(l, items){
   const acc = Object.assign({}, l.recibido_acum || {}); items.forEach(i => { acc[i.producto_id] = r3((acc[i.producto_id] || 0) + i.recibido); });
   return (l.items || []).filter(it => it.comprado !== false && r3((it.cantidad_solicitada || 0) - (acc[it.producto_id] || 0)) > 0.0005).map(it => ({nombre:it.producto_nombre, unidad:it.unidad_medida || '', falta:r3((it.cantidad_solicitada || 0) - (acc[it.producto_id] || 0))}));
 }
-function renderSum(){
-  const m = $('#bg-sum'); if(m) m.className = '';
-  render(); window.scrollTo(0, 0);
-}
 async function confirmarRecepcion(){
   const l = lAct(); if(!l || B.busy) return;
   const quien = resp(); if(!quien) return;
@@ -7294,11 +7290,8 @@ document.addEventListener('click', e => {
     case 'dest': setDraft(id, 'dest', v); render(); break;
     case 'foto-quitar': { const l = lAct(); if(l){ delete B.foto[l.id]; render(); } break; }
     case 'confirmar': pedirConfirmar(); break;
-    case 'sum-x': B.sum = null; B.respEd = false; renderSum(); break;
     case 'resp-cambiar': B.respEd = !B.respEd; render(); break;
     case 'sum-cierre': B.cierre = v; render(); break;
-    case 'sum-ok': confirmarRecepcion(); break;
-    case 'libre-nueva': if(!B.libre){ B.libre = {rid:'rec_libre_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), items:[]}; LSs('libre', B.libre); } B.abierta = 'libre'; render(); window.scrollTo(0, 0); break;
     case 'libre-quitar': if(B.libre){ B.libre.items = B.libre.items.filter(i => i.producto_id !== id); LSs('libre', B.libre); const d = B.draft.libre; if(d) delete d.items[id]; LSs('draft', B.draft); render(); } break;
     case 'pick-abrir': B.pick = {q:'', nuevo:null}; renderPick(); break;
     case 'pick-x': B.pick = null; renderPick(); render(); break;
@@ -7314,7 +7307,6 @@ document.addEventListener('click', e => {
     case 'foto-ver': { const w = window.open ? null : null; db.collection('recepcion_fotos').doc(id).get().then(sn => { const dd = sn.exists ? sn.data() : null; if(!dd || !dd.data_url){ toast('No hay foto guardada'); return; }
         let o = $('#bg-fotov'); if(!o){ o = document.createElement('div'); o.id = 'bg-fotov'; document.body.appendChild(o); } o.innerHTML = '<div class="bg-fvb"><img src="' + dd.data_url + '" alt="Recibo"><button class="ivb big" data-bg="foto-x">Cerrar</button></div>'; o.className = 'show'; }).catch(er => { console.error(er); toast(errTxt(er)); }); break; }
     case 'foto-x': { const o = $('#bg-fotov'); if(o) o.className = ''; break; }
-    case 'prov-abrir': cambiarVista('provs'); break;
     case 'prov-lista': B.pm = null; render(); break;
     case 'prov-nuevo': B.pm = {ed:{id:null, orig:'', nombre:'', razon:'', telefono:'', productos:'', destino:'', lista:[]}}; render(); window.scrollTo(0, 0); break;
     case 'pl-add': plSync(); B.pm.ed.add = {tipo:'bodega', nombre:'', unidad:'kg', cons:'ambiente', q:''}; render(); break;
@@ -7342,7 +7334,6 @@ document.addEventListener('click', e => {
     case 'ir-inv': cambiarVista('inventario'); break;
     case 'ir-atras': if(B.tab === 'conta'){ cambiarVista('compra'); } else { bgIr('inventario'); } break;
     case 'ir-registro': cambiarVista('produccion'); break;
-    case 'ir-lista': B.proc = null; B.tab = null; B.abierta = null; B.cont = null; B.reqEd = null; LSs('tab', null); render(); window.scrollTo(0, 0); break;
     case 'seg': if(v === 'disp'){ B.tab = 'inventario'; } else { B.tab = 'conteo'; B.ivTab = v; B.reqEd = null; } render(); window.scrollTo(0, 0); break;
     case 'ir-conteo': B.tab = 'conteo'; B.ivTab = 'conteos'; B.reqEd = null; render(); window.scrollTo(0, 0); break;
     case 'baja': bajaBodega(id); break;
@@ -8214,11 +8205,12 @@ function escuchar(){
   db.collection('config_facility').doc('equivalencias').onSnapshot(s => { F.eq = (s.exists && s.data().map) || {}; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('orden_inventario').onSnapshot(s => { F.ord = s.exists ? (s.data().ids || []) : []; refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('inventario_producir').onSnapshot(s => { F.prod = s.exists ? (s.data().items || {}) : {}; refrescar(); }, e => console.error(e));
-  db.collection('config_facility').doc('inventario_datos').onSnapshot(s => { F.dat = s.exists ? (s.data().items || {}) : {}; refrescar(); }, e => console.error(e));
+  db.collection('config_facility').doc('inventario_datos').onSnapshot(s => { F.dat = s.exists ? (s.data().items || {}) : {}; F.datOk = true; procMarcar(); refrescar(); }, e => console.error(e));
   db.collection('config_facility').doc('estaciones').onSnapshot(s => { F.extra = s.exists ? (s.data().lista || []) : []; refrescar(); }, e => console.error(e));
 }
 let rt = null;
 function refrescar(){
+  procMarcar(); procEmpujar();
   const r = $('#fx-root'); if(!r || !r.offsetParent) return;
   const a = document.activeElement; if(a && a.tagName === 'INPUT' && r.contains(a)) return;
   clearTimeout(rt); rt = setTimeout(render, 80);
@@ -8238,16 +8230,6 @@ function modal(html){
 
 /* ---------- vistas ---------- */
 const sel = () => filas().filter(d => (F.est === 'todas' || d.estacion === F.est));
-function totalPorProducto(){ const m = {}; filas().forEach(d => { m[d.producto_id] = (m[d.producto_id] || 0) + (d.cantidad || 0); }); return m; }
-function noCuadran(){
-  const out = [], tot = {};
-  filas().forEach(d => { const k = d.producto_id + '|' + (d.estado === 'materia_prima' ? 'mp' : 'bodega'); tot[k] = (tot[k] || 0) + (d.cantidad || 0); });
-  const leg = {};
-  try { const B = window.BGS; (B.mp || []).forEach(m => { leg[m.id + '|mp'] = m.cantidad_actual || 0; }); } catch(e){}
-  try { Object.keys(inventarioActual || {}).forEach(id => { leg[id + '|bodega'] = inventarioActual[id].cantidad_actual || 0; }); } catch(e){}
-  Object.keys(leg).concat(Object.keys(tot)).filter((k, i, a) => a.indexOf(k) === i).forEach(k => { const a = r3(leg[k] || 0), b = r3(tot[k] || 0); if(Math.abs(a - b) > 0.001) out.push({k:k, total:a, est:b}); });
-  return out;
-}
 function tabs(){
   return '<div class="rx-tabs">' + [['inv', 'Existencias'], ['res', 'Resumen'], ['est', 'Estaciones'], ['mov', 'Movimientos']].map(t => '<button class="rx-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-fx="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
 }
@@ -8351,6 +8333,21 @@ async function empezarDeCero(){
 const AREAS_P = [['cocina', 'Cocina'], ['frio', 'Cuarto frío'], ['ambos', 'Ambos']];
 const areaNomP = a => (AREAS_P.filter(x => x[0] === a)[0] || [0, ''])[1];
 const areaDe = id => ((F.dat || {})[id] || {}).area || '';
+/* Procesado lo decide Inventario: cada producto lleva proc:'si' (o 'no' si se eliminó). Los que ya existen en Producción se marcan solos una vez. */
+const procSi = id => ((F.dat || {})[id] || {}).proc === 'si';
+let procBusy = false;
+function procMarcar(){
+  if(procBusy || !F.datOk || !window.PR || !PR.crudo) return; const dat = F.dat || {}, falt = PR.crudo().filter(p => { const d = dat[p.id] || {}; return !d.proc || (d.proc === 'si' && d.pn == null); }); if(!falt.length) return; procBusy = true;
+  const items = Object.assign({}, dat), upd = {}; falt.forEach(p => { const d = {proc:(dat[p.id] || {}).proc || 'si', pn:p.nombre, pb:p.batch, ps:p.seccion, pu:p.unidad, pq:p.uni}; items[p.id] = Object.assign({}, items[p.id] || {}, d); upd[p.id] = d; }); F.dat = items;
+  db.collection('config_facility').doc('inventario_datos').set({items:upd, actualizado:SV()}, {merge:true}).catch(er => console.error(er)).then(() => { procBusy = false; });
+}
+/* Inventario le dice a Producción qué Procesados existen: los eliminados se quitan y los creados en Inventario se agregan */
+function procEmpujar(){
+  try { if(!F.datOk || !window.PR || !PR.sincInv) return; const leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, P = prodIds(), no = [], nuevos = [];
+    Object.keys(F.dat).forEach(id => { const d = F.dat[id] || {}; if(d.proc === 'no') no.push(id); else if(d.proc === 'si' && !P[id] && d.pn) nuevos.push({id:id, nombre:d.pn, unidad:d.pu || '', uni:d.pq || 'unidades', batch:d.pb || 10, seccion:d.ps || 'PROCESADO'}); });
+    Object.keys(leg).forEach(id => { if(!P[id] && procSi(id) && !(F.dat[id] || {}).pn) nuevos.push({id:id, nombre:F.mpn[id] || leg[id].producto_nombre || id, unidad:'', uni:'unidades', batch:10, seccion:'PROCESADO'}); });
+    PR.sincInv({no:no, nuevos:nuevos}); } catch(e){ console.error(e); }
+}
 const SECS = [['mp', 'Materia prima', '🥩'], ['terminado', 'Procesado', '✅'], ['directo', 'Bodega', '📦']];
 function prodIds(){ const m = {}; try { window.PR.productos().forEach(p => { m[p.id] = p; }); } catch(e){} return m; }
 /* Un producto Procesado se maneja SOLO en Producción. Si en Bodega hay otro registro con el mismo nombre (otro código), se oculta de Bodega y se avisa. */
@@ -8604,10 +8601,11 @@ function filasInvTodo(sec){
   const P = prodIds(), out = [], leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, U = uniMapa();
   const meta = id => catPor(id) || {};
   if(sec === 'terminado'){
-    Object.keys(P).forEach(id => { const p = P[id], l = leg[id] || {}, m = meta(id); out.push({id:id, nombre:p.nombre, stock:(l.cantidad_actual || 0) + (U.ex[id] || 0), uni:p.unidad || '', pres:p.presentacion || '', min:m.min || 0}); });
+    Object.keys(P).filter(procSi).forEach(id => { const p = P[id], l = leg[id] || {}, m = meta(id); out.push({id:id, nombre:p.nombre, stock:(l.cantidad_actual || 0) + (U.ex[id] || 0), uni:p.unidad || '', pres:p.presentacion || '', min:m.min || 0}); });
+    Object.keys(leg).filter(id => !P[id] && procSi(id) && !U.hid[id]).forEach(id => { const l = leg[id], m = meta(id); out.push({id:id, nombre:F.mpn[id] || l.producto_nombre || m.nombre || id, stock:(l.cantidad_actual || 0) + (U.ex[id] || 0), uni:l.unidad_medida || m.uAlmacen || m.unidad || '', pres:m.presentacion || '', min:m.min || 0}); });
   } else if(sec === 'directo'){
     const nomP = nombresProc(P);
-    Object.keys(leg).filter(id => !P[id] && !U.hid[id] && !nomP[norm(F.mpn[id] || leg[id].producto_nombre || (meta(id) || {}).nombre || id)]).forEach(id => { const l = leg[id], m = meta(id); out.push({id:id, nombre:F.mpn[id] || l.producto_nombre || m.nombre || id, stock:(l.cantidad_actual || 0) + (U.ex[id] || 0), uni:l.unidad_medida || m.uAlmacen || m.unidad || '', pres:m.presentacion || '', min:m.min || 0}); });
+    Object.keys(leg).filter(id => !P[id] && !procSi(id) && !U.hid[id] && !nomP[norm(F.mpn[id] || leg[id].producto_nombre || (meta(id) || {}).nombre || id)]).forEach(id => { const l = leg[id], m = meta(id); out.push({id:id, nombre:F.mpn[id] || l.producto_nombre || m.nombre || id, stock:(l.cantidad_actual || 0) + (U.ex[id] || 0), uni:l.unidad_medida || m.uAlmacen || m.unidad || '', pres:m.presentacion || '', min:m.min || 0}); });
   } else {
     let mp = []; try { mp = window.BGS.mp || []; } catch(e){}
     mp.forEach(l => { if(U.hid[l.id]) return; const m = meta(l.id); out.push({id:l.id, nombre:F.mpn[l.id] || l.producto_nombre || l.id, stock:(l.cantidad_actual || 0) + (U.ex[l.id] || 0), uni:l.unidad_medida || '', pres:'', min:m.min || 0}); });
@@ -8743,8 +8741,8 @@ function vInv(){
   const aTag = r => '<span class="fx-ar ' + r.sec + '">' + esc((SECS.find(x => x[0] === r.sec) || [0,''])[1]) + '</span>';
   const fila = (r, i) => { const e = estadoInv(r), pk = btnPedir(r);
     return '<div class="iv2-r' + (F.sel[r.id] ? ' sel' : '') + '" role="button" tabindex="0" data-fx="ed" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '"><div class="iv2-no">' + (i + 1) + '</div><div class="iv2-th">' + phInv(r) + '</div>' +
-      '<div class="iv2-m"><b>' + esc(r.nombre) + '</b>' + (r.pres && !r.est ? '<div class="fx-pre">' + esc(r.pres) + '</div>' : '') + '<div class="iv2-tg">' + (F.loc.length === 1 ? '' : aTag(r)) + (catDe(r.id) ? '<span class="iv2-cm">' + esc(catNom(catDe(r.id))) + '</span>' : '') + (r.est ? '' : '<span class="fx-pd">Configuración pendiente</span>') + (F.prod[r.id] && bajo(r) ? '<span class="fx-pd">Por producir</span>' : '') + (pend[r.id] ? '<span class="fx-pd">Pedido pendiente</span>' : '') + '</div></div>' +
-      '<div class="iv2-s"><span class="iv2-st">' + ingTag(r) + '<span class="fx-es ' + e[0] + '">' + e[1] + '</span></span><span class="iv2-big"><b class="iv2-n">' + fmt(r3(r.stock)) + '</b><small class="iv2-u">' + esc(unTxt(r)) + '</small></span></div><div class="iv2-ct">' + (catDe(r.id) ? esc(catNom(catDe(r.id))) : '—') + '</div><div class="iv2-ac">' + pk + '</div>' +
+      '<div class="iv2-m"><b>' + esc(r.nombre) + '</b>' + (r.pres && !r.est ? '<div class="fx-pre">' + esc(r.pres) + '</div>' : '') + '<div class="iv2-tg">' + (F.loc.length === 1 ? '' : aTag(r)) + (catDe(r.id) ? '<span class="iv2-cm">' + esc(catNom(catDe(r.id))) + '</span>' : '') + (r.sec === 'mp' && areaDe(r.id) ? '<span class="iv2-cm iv2-cma">' + esc(areaNomP(areaDe(r.id))) + '</span>' : '') + (r.est ? '' : '<span class="fx-pd">Configuración pendiente</span>') + (F.prod[r.id] && bajo(r) ? '<span class="fx-pd">Por producir</span>' : '') + (pend[r.id] ? '<span class="fx-pd">Pedido pendiente</span>' : '') + '</div></div>' +
+      '<div class="iv2-s"><span class="iv2-st">' + ingTag(r) + '<span class="fx-es ' + e[0] + '">' + e[1] + '</span></span><span class="iv2-big"><b class="iv2-n">' + fmt(r3(r.stock)) + '</b><small class="iv2-u">' + esc(unTxt(r)) + '</small></span></div><div class="iv2-ct">' + (catDe(r.id) ? esc(catNom(catDe(r.id))) : '—') + '</div><div class="iv2-ac">' + pk + '</div>' + (soloMp ? '<div class="iv2-ar">' + (areaDe(r.id) ? esc(areaNomP(areaDe(r.id))) : '<span style="color:#9a988f">—</span>') + '</div>' : '') +
       '</div>'; };
   const pend = pendDe(), nSel = Object.keys(F.sel).length;
   const bajoN = idsParaPedir().length, prodN = idsParaProducir().length;
@@ -8769,15 +8767,15 @@ function vInv(){
   let l = enCat(catAct);
   l.sort(ordInv());
   const cAct = catsL.filter(c => c[0] === catAct)[0] || catsL[0];
-  let h = '<div class="iv2"><aside class="iv2-l"><div class="iv2-secs">' +
+  let h = '<div class="iv2' + (soloMp ? ' ar' : '') + '"><aside class="iv2-l"><div class="iv2-secs">' +
     SECS.map(sc => { const n = todas[sc[0]].filter(r => bajo(r) && !pend[r.id]).length, on = F.loc.indexOf(sc[0]) >= 0;
       return '<button class="iv2-sec' + (on ? ' on' : '') + '" data-fx="area-t" data-v="' + sc[0] + '">' + esc(sc[1]) + (n ? '<i>' + n + '</i>' : '') + '</button>'; }).join('') + '</div>' +
-    (F.loc.length === 1 && F.loc[0] === 'mp' ? '<div class="iv2-secs" style="margin-top:6px;grid-template-columns:repeat(2,1fr)">' + AREAS_P.slice(0, 2).map(x => '<button class="iv2-sec' + (F.ar === x[0] ? ' on' : '') + '" data-fx="ar-t" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '') +
+    (F.loc.length === 1 && F.loc[0] === 'mp' ? '<div class="iv2-secs iv2-arb" style="margin-top:6px;grid-template-columns:repeat(2,1fr)">' + AREAS_P.slice(0, 2).map(x => '<button class="iv2-sec' + (F.ar === x[0] ? ' on' : '') + '" data-fx="ar-t" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '') +
     '<div class="iv2-bq"><input class="iv2-q" id="fx-q" data-focus type="search" placeholder="🔍 Buscar…" autocomplete="off" value="' + esc(F.q) + '">' +
     '<button class="fx-fbtn" data-fx="fil-abrir" aria-label="Filtros"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>' + (nFil ? '<span class="fx-dot">' + nFil + '</span>' : '') + '</button><button class="iv2-cb" data-fx="cf-abrir">Conteo</button></div>' +
     '<select class="iv2-sel" id="fx-fcat" aria-label="Categoría">' + catsL.map(c => { return '<option value="' + esc(c[0]) + '"' + (c[0] === catAct ? ' selected' : '') + '>' + esc(c[1]) + ' · ' + enCat(c[0]).length + '</option>'; }).join('') + '</select></aside>' +
     '<section class="iv2-rt"><div class="iv2-hd">' + esc(cAct[1]).toUpperCase() + '<small>' + l.length + (l.length === 1 ? ' producto' : ' productos') + '</small></div>' +
-    '<div class="iv2-hr"><div></div><div></div><div>Producto</div><div class="iv2-s"><span style="text-align:right">Stock</span><span></span><span>Estado</span></div><button class="iv2-hb' + (F.cat === 'todas' ? ' on' : '') + '" data-fx="cat-todas">Categoría ▾</button><button class="iv2-hb' + (F.rap === 'pedir' || F.rap === 'producir' ? ' on' : '') + '" data-fx="rap-c">' + (F.rap === 'pedir' ? 'Solo pedir ✓' : F.rap === 'producir' ? 'Solo procesar ✓' : 'Pedir / Procesar ▾') + '</button></div>' +
+    '<div class="iv2-hr' + (soloMp ? ' ar' : '') + '"><div></div><div></div><div>Producto</div><div class="iv2-s"><span style="text-align:right">Stock</span><span></span><span>Estado</span></div><button class="iv2-hb' + (F.cat === 'todas' ? ' on' : '') + '" data-fx="cat-todas">Categoría ▾</button><button class="iv2-hb' + (F.rap === 'pedir' || F.rap === 'producir' ? ' on' : '') + '" data-fx="rap-c">' + (F.rap === 'pedir' ? 'Solo pedir ✓' : F.rap === 'producir' ? 'Solo procesar ✓' : soloMp ? 'Pedir ▾' : 'Pedir / Procesar ▾') + '</button>' + (soloMp ? '<button class="iv2-hb' + (F.ar ? ' on' : '') + '" data-fx="ar-c">' + (F.ar ? 'Solo ' + esc(areaNomP(F.ar)) + ' ✓' : 'Área ▾') + '</button>' : '') + '</div>' +
     (F.rap === 'ing' ? '<div class="fx-rapido">Ingresó · ' + esc(igTitulo(F.ing)) + (F.ing.cargando ? ' · cargando…' : '') + ' <button class="rx-b sm" data-fx="rap-x">✕ Ver todo</button></div>' : '') +
     ((F.rap === 'pedir' || F.rap === 'producir') ? '<div class="fx-rapido">' + (F.rap === 'pedir' ? 'Por pedir' : 'Por producir') + ' <button class="rx-b sm" data-fx="rap-x">✕ Ver todo</button></div>' : '') +
     (l.length ? l.map(fila).join('') : '<div class="iv2-vacio">' + (F.rap === 'ing' ? (F.ing.cargando ? 'Cargando…' : 'No entró nada en estas fechas.') : q ? 'Sin resultados' : 'Aquí aparecen los productos de Producción y lo que entra por Recepción.') + '</div>') + '</section></div>';
@@ -8892,7 +8890,7 @@ function ordenarModal(){
 function nuevoModal(){
   const N = F.nu; if(!N) return;
   const chip = (a, v, t, on) => '<button class="rx-chip' + (on ? ' on' : '') + '" data-fx="' + a + '" data-v="' + esc(v) + '">' + esc(t) + '</button>';
-  modal('<h3>Producto nuevo</h3><div class="rx-chips sm">' + chip('nu-sec', 'mp', 'Materia prima', N.sec === 'mp') + chip('nu-sec', 'directo', 'Bodega', N.sec === 'directo') + '</div>' +
+  modal('<h3>Producto nuevo</h3><div class="rx-chips sm">' + chip('nu-sec', 'mp', 'Materia prima', N.sec === 'mp') + chip('nu-sec', 'terminado', 'Procesado', N.sec === 'terminado') + chip('nu-sec', 'directo', 'Bodega', N.sec === 'directo') + '</div>' +
     '<input class="rx-in" id="fx-nu-n" placeholder="Nombre" autocomplete="off" value="' + esc(N.nombre) + '"><div class="rx-mu" id="fx-nu-e"></div>' +
     '<div class="rx-mu">Unidad</div><div class="rx-chips sm">' + NU_UNI.map(u => chip('nu-uni', u, u, N.uni === u)).join('') + '</div>' +
     (F.cats.length ? '<select class="iv2-sel" id="fx-nu-cat" aria-label="Categoría"><option value="">Sin categoría</option>' + F.cats.map(c => '<option value="' + esc(c.id) + '"' + (N.cat === c.id ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '</select>' : '') +
@@ -8905,6 +8903,7 @@ async function nuevoCrear(){
   F.busy = true;
   try {
     const ref = db.collection(N.sec === 'mp' ? 'inventario_materia_prima' : 'inventario_bodega').doc();
+    if(N.sec === 'terminado'){ F.dat = Object.assign({}, F.dat, {[ref.id]:Object.assign({}, (F.dat || {})[ref.id] || {}, {proc:'si'})}); await db.collection('config_facility').doc('inventario_datos').set({items:{[ref.id]:{proc:'si'}}, actualizado:SV()}, {merge:true}); }
     await ref.set({producto_nombre:nm, unidad_medida:N.uni, cantidad_actual:0, ultima_actualizacion:SV(), empresa:EMPRESA, bodega:BODEGA});
     if(N.cat){ const asig = Object.assign({}, F.asig); asig[ref.id] = N.cat; guardarCats(F.cats, asig); }
     F.nu = null; toast('Producto creado');
@@ -8961,26 +8960,28 @@ function editarProd(pid, sec){
   const r0 = filasInvTodo(sec).filter(x => x.id === pid)[0]; if(!r0) return; const r = conDatos(Object.assign(r0, {sec:sec})), e = estadoInv(r);
   const cid = catDe(pid), b = (k, t, v) => '<button class="fx-er" data-fx="ed-f" data-v="' + k + '" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>' + t + '</span><b>' + esc(v === '' || v == null ? 'Agregar ›' : v + ' ›') + '</b></button>';
   modalCen('<div class="fx-dh" data-id="' + esc(pid) + '">' + phInv(r, true) + '<div style="min-width:0"><h3 style="margin:0">' + esc(r.nombre) + '</h3><div class="fx-dq" style="margin:4px 0 2px"><span class="fx-big lg">' + fmt(r3(r.stock)) + '<small>' + esc(unTxt(r)) + '</small></span><span class="fx-es ' + e[0] + '">' + e[1] + '</span></div><div class="rx-mu fx-cod">Código: ' + esc(pid) + '</div>' + (F.fotoTmp && F.fotoTmp.pid === pid ? '<div class="fx-fl"><button class="fx-fok" data-fx="foto-ok">Guardar foto</button> <button data-fx="foto-no">Quitar</button></div>' : (fotoDe(pid) ? '<div class="fx-fl"><label class="fx-fb">Cambiar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label> <button data-fx="ed-foto-del" data-id="' + esc(pid) + '" data-sec="' + sec + '">Quitar foto</button></div>' : '<div class="fx-fl"><label class="fx-fb">Agregar foto<input type="file" id="fx-foto-in" accept="image/*" data-id="' + esc(pid) + '" data-sec="' + sec + '"></label></div>')) + '</div></div>' +
-    '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div><button class="rx-b" data-fx="audit" data-id="' + esc(pid) + '" data-sec="' + sec + '">🔍 Revisar movimientos</button>' + (sec === 'mp' ? '<div class="fx-subh">Lo pide</div><div class="rx-chips sm">' + AREAS_P.map(x => '<button class="rx-chip' + (areaDe(pid) === x[0] ? ' on' : '') + '" data-fx="ed-area" data-id="' + esc(pid) + '" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '') + cfgHtml(r, pid, sec) +
+    '<div class="rx-mu">El stock lo mueven Producción, Recepción y Despacho. Aquí no se edita.</div><button class="rx-b" data-fx="audit" data-id="' + esc(pid) + '" data-sec="' + sec + '">🔍 Revisar movimientos</button>' + cfgHtml(r, pid, sec) +
     '<div class="fx-g">' + (sec === 'terminado' ? '<div class="fx-er" style="cursor:default"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + '</b></div>' : '<button class="fx-er" data-fx="area-ed" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Área</span><b>' + esc((SECS.filter(x => x[0] === sec)[0] || [0, ''])[1]) + ' ›</b></button>') +
     '<button class="fx-er" data-fx="cat-prod" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Categoría</span><b>' + esc(cid ? catNom(cid) : 'Elegir ›') + '</b></button>' +
     '<button class="fx-er" data-fx="ed-ff" data-v="proveedor" data-id="' + esc(pid) + '" data-sec="' + sec + '"><span>Proveedor</span><b>' + esc(provDeProd(pid) ? provDeProd(pid) + ' ›' : 'Agregar ›') + '</b></button>' +
     b('costo', 'Costo unitario', r.costo != null ? '$' + fmt(r.costo) + ' por ' + (r.uniS || r.uni) : '') + b('min', 'Stock mínimo', r.min ? fmt(r.min) : '') + b('ini', 'Inventario inicial', r.ini != null ? fmt(r.ini) : '') + '</div>' +
-    '<details class="fx-mas"><summary>Más datos (conservación, ubicación, compras, visibilidad, movimientos)</summary>' +
+    '<details class="fx-mas"><summary>Más datos (área que lo pide, conservación, ubicación, compras, visibilidad, movimientos)</summary>' +
+    (sec === 'mp' ? '<div class="fx-subh">Lo pide</div><div class="rx-chips sm">' + AREAS_P.map(x => '<button class="rx-chip' + (areaDe(pid) === x[0] ? ' on' : '') + '" data-fx="ed-area" data-id="' + esc(pid) + '" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '') +
     (sec === 'terminado' ? (() => { const rc = (window.PR && window.PR.receta) ? window.PR.receta(pid) : []; if(!rc.length) return '<div class="fx-subh">Para producir más</div><div class="rx-mu">Este producto todavía no tiene receta.</div>';
       const mps = filasInv('mp').map(conDatosS('mp')); const falta = [];
       const filas = rc.map(l => { const m = mps.filter(x => x.id === l.mp_id)[0], tiene = m ? m.stock : null, ok = tiene != null && tiene + 1e-9 >= (l.cantidad || 0); if(!ok && m) falta.push(m.id);
         return '<div class="fx-er" style="cursor:default"><span>' + esc(l.nombre) + ' · lleva ' + fmt(r3(l.cantidad || 0)) + ' ' + esc(l.unidad || '') + '</span><b>' + (tiene == null ? 'sin registro' : (ok ? '✓ ' : '⚠ falta · ') + 'hay ' + fmt(r3(tiene)) + ' ' + esc(m.uni)) + '</b></div>'; }).join('');
       return '<div class="fx-subh">Para producir más (por batch)</div>' + filas + (falta.length ? '<button class="rx-b ac" data-fx="prod-falta" data-v="' + falta.join(',') + '">Pedir al proveedor lo que falta</button>' : '<div class="rx-mu">La materia prima registrada alcanza para un batch.</div>'); })() : '') +
     (catPor(pid) ? fichaBloque(pid, sec) : '') +
-    (() => { const est = estProd(pid); return '<div class="fx-subh">Visibilidad</div>' + (est ? '<div class="rx-mu">Este producto está ' + (est === 'oculto' ? 'oculto (de temporada)' : 'archivado') + '. No sale en Inventario ni en el conteo.</div><button class="rx-b ac big" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="">↩ ' + (est === 'oculto' ? 'Mostrar de nuevo' : 'Restaurar') + '</button>' : '<div class="rx-mu">Oculta los de temporada y archiva los que ya no usas. Su historial se conserva.</div><div class="fx-vis"><button class="rx-b" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="oculto">🙈 Ocultar (de temporada)</button><button class="rx-b er" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="archivado">🗄 Archivar</button></div>') + (sec === 'terminado' ? '' : '<button class="rx-b er" style="margin-top:8px;width:100%" data-fx="ed-del" data-id="' + esc(pid) + '" data-sec="' + sec + '">🗑 Eliminar completamente</button>'); })() +
+    (() => { const est = estProd(pid); return '<div class="fx-subh">Visibilidad</div>' + (est ? '<div class="rx-mu">Este producto está ' + (est === 'oculto' ? 'oculto (de temporada)' : 'archivado') + '. No sale en Inventario ni en el conteo.</div><button class="rx-b ac big" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="">↩ ' + (est === 'oculto' ? 'Mostrar de nuevo' : 'Restaurar') + '</button>' : '<div class="rx-mu">Oculta los de temporada y archiva los que ya no usas. Su historial se conserva.</div><div class="fx-vis"><button class="rx-b" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="oculto">🙈 Ocultar (de temporada)</button><button class="rx-b er" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="archivado">🗄 Archivar</button></div>') + '<button class="rx-b er" style="margin-top:8px;width:100%" data-fx="ed-del" data-id="' + esc(pid) + '" data-sec="' + sec + '">🗑 Eliminar completamente</button>'; })() +
     (() => { const mv = F.movs.filter(x => x.producto_id === pid && ms(x.fecha)).sort((a, b) => ms(b.fecha) - ms(a.fecha)).slice(0, 5); if(!mv.length) return '<div class="fx-subh">Últimos movimientos</div><div class="rx-mu">Todavía no hay movimientos.</div>'; return '<div class="fx-subh">Últimos movimientos</div>' + mv.map(x => '<div class="fx-er" style="cursor:default"><span>' + esc(x.tipo || '') + ' · ' + new Date(ms(x.fecha)).toLocaleDateString() + '</span><b>' + fmt(r3(x.cantidad || 0)) + ' ' + esc(unidadDe({producto_id:pid, unidad:x.unidad})) + '</b></div>').join(''); })() +
     '</details>');
   cfgPintar();
 }
 function elimProd(pid, sec){
-  const r = filasInvTodo(sec).filter(x => x.id === pid)[0]; if(!r || sec === 'terminado') return;
-  modal('<h3>¿Eliminar «' + esc(r.nombre) + '»?</h3><div class="rx-mu">Se quita del inventario' + (sec === 'mp' ? ' y de la lista de materia prima' : '') + ', con su stock (' + fmt(r3(r.stock)) + ' ' + esc(r.uni) + '), su categoría y su ficha. El historial de movimientos se conserva. <b>No se puede deshacer.</b></div>' +
+  const r = filasInvTodo(sec).filter(x => x.id === pid)[0]; if(!r) return;
+  let rec = []; try { const P = prodIds(); rec = Object.keys(PR.S.fichas).filter(k => ((PR.S.fichas[k] || {}).receta || []).some(l => l.mp_id === pid)).map(k => (P[k] || {}).nombre || k); } catch(e){}
+  modal('<h3>¿Eliminar «' + esc(r.nombre) + '»?</h3>' + (rec.length ? '<div class="aviso">⚠ Lo usan estas recetas: <b>' + rec.map(esc).join(', ') + '</b>. Quedarán sin este ingrediente.</div>' : '') + '<div class="rx-mu">Se quita del inventario' + (sec === 'mp' ? ' y de la lista de materia prima' : '') + ', con su stock (' + fmt(r3(r.stock)) + ' ' + esc(r.uni) + '), su categoría y su ficha. El historial de movimientos se conserva. <b>No se puede deshacer.</b></div>' +
     '<div class="fx-vis"><button class="rx-b" data-fx="m-x">Cancelar</button><button class="rx-b er" data-fx="ed-del-ok" data-id="' + esc(pid) + '" data-sec="' + sec + '">Sí, eliminar</button></div>');
 }
 async function elimProdOk(pid, sec){
@@ -8992,7 +8993,7 @@ async function elimProdOk(pid, sec){
     if(sec === 'mp' && F.mpn[pid]) b.delete(db.collection('catalogo_materia_prima').doc(pid));
     b.delete(db.collection('inventario_fichas').doc(pid));
     await b.commit();
-    const items = Object.assign({}, F.dat); if(items[pid]){ delete items[pid]; F.dat = items; db.collection('config_facility').doc('inventario_datos').set({items:items, actualizado:SV()}).catch(er => console.error(er)); }
+    const items = Object.assign({}, F.dat); if(sec === 'terminado'){ items[pid] = {proc:'no'}; F.dat = items; db.collection('config_facility').doc('inventario_datos').set({items:items, actualizado:SV()}).catch(er => console.error(er)); } else if(items[pid]){ delete items[pid]; F.dat = items; db.collection('config_facility').doc('inventario_datos').set({items:items, actualizado:SV()}).catch(er => console.error(er)); }
     if(F.asig && F.asig[pid]){ const asig = Object.assign({}, F.asig); delete asig[pid]; guardarCats(F.cats, asig); }
     toast('Producto eliminado');
   } catch(e){ console.error(e); toast(errTxt(e)); }
@@ -9089,10 +9090,6 @@ function catProducto(pid, sec){
       : '<button class="rx-b ' + (cur === c.id ? 'ac' : '') + '" data-fx="cat-set" data-id="' + esc(pid) + '" data-v="' + esc(c.id) + '">' + esc(c.nombre) + '</button>').join('') + '</div>' +
     '<div class="fx-cg fx-ca"><button class="rx-b" data-fx="cat-nueva-p" data-id="' + esc(pid) + '">＋ Nueva categoría</button>' + (F.cats.length ? '<button class="rx-b" data-fx="cat-ed">' + (ed ? '✓ Listo' : '✎ Editar categorías') + '</button>' : '') + (!ed && cur ? '<button class="rx-b" data-fx="cat-set" data-id="' + esc(pid) + '" data-v="">Quitar categoría</button>' : '') + '</div>');
 }
-function catGestion(){
-  modal('<h3>Mis categorías</h3><div class="rx-mu">Cambia el nombre o elimina. Al eliminar, sus productos quedan sin categoría.</div>' +
-    F.cats.map(c => '<div class="fx-er"><span>' + esc(c.nombre) + '</span><span><button class="rx-b sm" data-fx="cat-ren" data-v="' + esc(c.id) + '">✎</button> <button class="rx-b sm er" data-fx="cat-del" data-v="' + esc(c.id) + '">🗑</button></span></div>').join(''));
-}
 async function reiniciarConservandoProduccion(){
   if(!confirm('¿Reiniciar el inventario?\n\nSe conservan los terminados de Producción con su cantidad. Materia prima e insumos directos se borran de la lista para cargarlos de nuevo desde Recepción. El historial NO se borra y se guarda una copia.')) return;
   F.busy = true;
@@ -9111,11 +9108,6 @@ async function reiniciarConservandoProduccion(){
   F.busy = false; modal(null);
 }
 
-function verNoCuadran(){
-  const l = noCuadran(); const nom = id => { const c = catPor(id); return c ? c.nombre : id; };
-  modal('<h3>No cuadran con el total</h3><div class="rx-mu">El total del Facility y la suma por estaciones deberían ser iguales. La diferencia viene de movimientos anteriores al nuevo inventario: se corrige con un conteo en la estación.</div>' +
-    l.slice(0, 40).map(x => { const [id, tp] = x.k.split('|'); return '<div class="rx-sr"><div class="rx-sn"><b>' + esc(nom(id)) + '</b><div class="rx-mu">' + (tp === 'mp' ? 'Materia prima' : 'Terminado / directo') + ' · total ' + fmt(x.total) + ' · estaciones ' + fmt(x.est) + '</div></div></div>'; }).join(''));
-}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click', e => {
@@ -9131,12 +9123,10 @@ document.addEventListener('click', e => {
       break; }
     case 'kp': if(v === 'total'){ F.rap = ''; F.loc = []; F.cat = 'todas'; F.q = ''; render(); } else if(v === 'pedir' || v === 'producir'){ F.rap = F.rap === v ? '' : v; render(); } else detalleTile(v); break;
     case 'rap-x': F.rap = ''; render(); break;
-    case 'rap-c': F.rap = F.rap === 'pedir' ? 'producir' : F.rap === 'producir' ? '' : 'pedir'; render(); break;
+    case 'ar-c': F.ar = !F.ar ? 'cocina' : F.ar === 'cocina' ? 'frio' : ''; render(); break;
+    case 'rap-c': if(F.loc.length === 1 && F.loc[0] === 'mp'){ F.rap = F.rap === 'pedir' ? '' : 'pedir'; render(); break; } F.rap = F.rap === 'pedir' ? 'producir' : F.rap === 'producir' ? '' : 'pedir'; render(); break;
     case 'cat-todas': F.cat = 'todas'; render(); break;
     case 'sel-p': if(F.sel[id]) delete F.sel[id]; else F.sel[id] = true; render(); break;
-    case 'ed-pedir': if(F.sel[id]) delete F.sel[id]; else F.sel[id] = true; modal(null); render(); break;
-    case 'ed-salida': modal(null); window.bgSalida(id); break;
-    case 'ed-conteo': modal(null); window.bgAjuste(id); break;
     case 'ord-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.ordAb = true; ordenarModal(); break;
     case 'ord-f': F.ordF = v; ordenarModal(); break;
     case 'ord-a': F.ordA = v; ordenarModal(); break;
@@ -9161,7 +9151,6 @@ document.addEventListener('click', e => {
     case 'sec': F.sec = v; F.cat = 'todas'; render(); break;
     case 'cat': F.cat = v; render(); break;
     case 'area-t': F.loc = F.loc.length === 1 && F.loc[0] === v ? [] : [v]; F.cat = 'todas'; F.ar = ''; render(); break;
-    case 'cat-nueva': catNueva(null); break;
     case 'cat-nueva-p': catNueva(id); break;
     case 'prov-set': provSet(id, v); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
     case 'prov-nuevo': provNuevo(id, t.getAttribute('data-sec')); break;
@@ -9185,7 +9174,6 @@ document.addEventListener('click', e => {
     case 'foto-no': { const ft = F.fotoTmp; F.fotoTmp = null; if(ft){ render(); reabrirFicha(ft.pid, ft.sec); } break; }
     case 'ed-foto-del': window.PR.setFicha(id, {foto:null}); fotoAuto(id, true); editarProd(id, t.getAttribute('data-sec')); break;
     case 'cat-set': { const asig = Object.assign({}, F.asig); if(v) asig[id] = v; else delete asig[id]; guardarCats(F.cats, asig); modal(null); if(F.ordAb){ F.asig = asig; ordenarModal(); } break; }
-    case 'cat-gest': catGestion(); break;
     case 'cat-ed': F.catEd = !F.catEd; if(F.catCtx) catProducto(F.catCtx.pid, F.catCtx.sec); break;
     case 'cat-ren': { const c = F.cats.filter(x => x.id === v)[0]; const n = c && prompt('Nuevo nombre', c.nombre); if(n && n.trim()){ guardarCats(F.cats.map(x => x.id === v ? {id:x.id, nombre:n.trim()} : x), F.asig); setTimeout(() => { if(F.catCtx) catProducto(F.catCtx.pid, F.catCtx.sec); else modal(null); }, 120); } break; }
     case 'cat-del': { if(!confirm('¿Eliminar esta categoría? Sus productos quedan sin categoría.')) break; const asig = {}; Object.keys(F.asig).forEach(k => { if(F.asig[k] !== v) asig[k] = F.asig[k]; }); if(F.cat === v) F.cat = 'todas'; guardarCats(F.cats.filter(x => x.id !== v), asig); setTimeout(() => { if(F.catCtx) catProducto(F.catCtx.pid, F.catCtx.sec); else modal(null); }, 120); break; }
@@ -9245,9 +9233,7 @@ document.addEventListener('click', e => {
     case 'ing-m': { const G = F.ing, p = G.mes.split('-'), d = new Date(+p[0], +p[1] - 1 + (+v), 1); G.mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); render(); break; }
     case 'tab': F.tab = v; render(); break;
     case 'est': F.est = v; render(); break;
-    case 'est-ir': F.est = v; F.tab = 'est'; render(); window.scrollTo(0, 0); break;
     case 'estado': F.estado = v; render(); break;
-    case 'mf': F.mf = v; render(); break;
     case 'tr': case 'baja': case 'cont': abrirAccion(a); break;
     case 'pick': F.m.doc = id; F.m.qty = null; formAccion(); break;
     case 'dest': F.m.dest = v; formAccion(); break;
@@ -9257,10 +9243,6 @@ document.addEventListener('click', e => {
     case 'resp-otro': { const n = prompt('Nombre de quien lo hace'); if(n && n.trim()){ respSet(n.trim()); if(F.m) formAccion(); else if(F.cf) render(); } break; }
     case 'go': ejecutar(); break;
     case 'm-x': { const enOrd = !!document.querySelector('#fx-modal .ord-root'); modal(null); if(F.fotoTmp){ F.fotoTmp = null; render(); } if(enOrd) F.ordAb = false; else if(F.ordAb) ordenarModal(); break; }
-    case 'nc': verNoCuadran(); break;
-    case 'viejo': cambiarVista('bodega'); setTimeout(() => { if(window.bgIr) bgIr('inventario'); }, 120); break;
-    case 'est-nueva': { if(!window.lcPedirCodigo) break; window.lcPedirCodigo(() => { const n = prompt('Nombre de la estación'); if(!n || !n.trim()) return; const idn = norm(n).replace(/ /g, '_'); if(!idn || estaciones().some(x => x.id === idn)){ toast('Esa estación ya existe'); return; }
-      db.collection('config_facility').doc('estaciones').set({lista:F.extra.concat([{id:idn, nombre:n.trim(), ic:'📍'}]), actualizado:SV()}, {merge:true}).catch(er => { console.error(er); toast(errTxt(er)); }); }); break; }
     case 'menu': { modal('<h3>Más opciones</h3><button class="rx-b big er" data-fx="reini">Reiniciar (conserva los terminados de Producción)</button><button class="rx-b big er" data-fx="cero">Poner TODO en 0 (incluye terminados)</button>'); break; }
     case 'reini': { if(!window.lcPedirCodigo) break; modal(null); window.lcPedirCodigo(reiniciarConservandoProduccion); break; }
     case 'cero': { if(!window.lcPedirCodigo) break; modal(null); window.lcPedirCodigo(empezarDeCero); break; }
