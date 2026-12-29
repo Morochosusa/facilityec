@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 29 dic 18:25</title>
+<title>Morochos Facility OS EC · 29 dic 18:35</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -8149,7 +8149,7 @@ const TIPOS = {recepcion:'Recepción', anulacion_recepcion:'Anulación de recepc
   anulacion_baja:'Anulación de baja', procesamiento:'Procesado', baja:'Baja', salida:'Salida', despacho:'Despacho', ajuste_conteo:'Ajuste por conteo', traslado_sale:'Traslado (sale)', traslado_entra:'Traslado (entra)', reinicio:'Inicio desde cero'};
 const MOT_BAJA = ['Caducado', 'Mal estado', 'Derrame / daño', 'Merma', 'Otro'];
 
-const F = {prod:{}, stock:{}, mpn:{}, movs:[], extra:[], cats:[], asig:{}, dat:{}, abierto:{terminado:true, mp:true, directo:true}, sel:{}, ped:null, rap:'', loc:[], sec:'terminado', cat:'todas', tab:'inv', est:'todas', estado:'todos', q:'', mq:'', mf:'todos', m:null, busy:false, ready:false};
+const F = {prod:{}, stock:{}, mpn:{}, movs:[], extra:[], cats:[], asig:{}, dat:{}, abierto:{terminado:true, mp:true, directo:true}, sel:{}, ped:null, rap:'', loc:[], sec:'mp', cat:'todas', tab:'inv', est:'todas', estado:'todos', q:'', mq:'', mf:'todos', m:null, busy:false, ready:false};
 const estaciones = () => ESTS0.concat(F.extra.filter(e => !ESTS0.some(x => x.id === e.id)));
 const estNom = id => (estaciones().filter(e => e.id === id)[0] || {nombre:id}).nombre;
 const estIc = id => (estaciones().filter(e => e.id === id)[0] || {ic:'📍'}).ic;
@@ -8347,7 +8347,7 @@ async function empezarDeCero(){
 }
 
 /* ---------- EXISTENCIAS: 3 secciones + categorías propias (se crean al gusto) ---------- */
-const SECS = [['terminado', 'Procesado', '✅'], ['mp', 'Materia prima', '🥩'], ['directo', 'Bodega', '📦']];
+const SECS = [['mp', 'Materia prima', '🥩'], ['terminado', 'Procesado', '✅'], ['directo', 'Bodega', '📦']];
 function prodIds(){ const m = {}; try { window.PR.productos().forEach(p => { m[p.id] = p; }); } catch(e){} return m; }
 /* Un producto Procesado se maneja SOLO en Producción. Si en Bodega hay otro registro con el mismo nombre (otro código), se oculta de Bodega y se avisa. */
 window.fxReiniciar = () => { if(window.lcPedirCodigo) window.lcPedirCodigo(reiniciarConservandoProduccion); };
