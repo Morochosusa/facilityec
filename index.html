@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 29 dic 17:40</title>
+<title>Morochos Facility OS EC · 29 dic 18:05</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -8351,8 +8351,8 @@ function prodIds(){ const m = {}; try { window.PR.productos().forEach(p => { m[p
 window.fxReiniciar = () => { if(window.lcPedirCodigo) window.lcPedirCodigo(reiniciarConservandoProduccion); };
 const nombresProc = P => { const m = {}; Object.keys(P).forEach(id => { m[norm(P[id].nombre)] = id; }); return m; };
 function dupDirectos(){
-  const P = prodIds(), nomP = nombresProc(P), leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, out = [];
-  Object.keys(leg).forEach(id => { if(P[id]) return; const l = leg[id], m = catPor(id) || {}, nom = F.mpn[id] || l.producto_nombre || m.nombre || id, pid = nomP[norm(nom)];
+  const P = prodIds(), nomP = nombresProc(P), leg = (typeof inventarioActual !== 'undefined') ? inventarioActual : {}, out = [], hid = uniMapa().hid;
+  Object.keys(leg).forEach(id => { if(P[id] || hid[id]) return; const l = leg[id], m = catPor(id) || {}, nom = F.mpn[id] || l.producto_nombre || m.nombre || id, pid = nomP[norm(nom)];
     if(pid) out.push({id:id, nombre:nom, stock:l.cantidad_actual || 0, uni:l.unidad_medida || m.uAlmacen || m.unidad || '', pid:pid}); });
   return out;
 }
@@ -8363,7 +8363,7 @@ function uniDocs(){
   mp.forEach(l => { if(l.unido_a) out.push({id:l.id, col:'inventario_materia_prima', a:l.unido_a, nombre:F.mpn[l.id] || l.producto_nombre || l.id, stock:l.cantidad_actual || 0, uni:l.unidad_medida || ''}); });
   return out;
 }
-function uniMapa(){ const hid = {}, ex = {}; uniDocs().forEach(d => { hid[d.id] = d.a; ex[d.a] = (ex[d.a] || 0) + d.stock; }); return {hid:hid, ex:ex}; }
+function uniMapa(){ const hid = {}, ex = {}, P = prodIds(); uniDocs().forEach(d => { hid[d.id] = d.a; if(!P[d.a]) ex[d.a] = (ex[d.a] || 0) + d.stock; }); return {hid:hid, ex:ex}; }   /* al Procesado no se le suma: su stock lo lleva Producción y el de Bodega es viejo */
 async function uniSep(id){
   const d = uniDocs().filter(x => x.id === id)[0]; if(!d) return;
   try { await db.collection(d.col).doc(id).set({unido_a:firebase.firestore.FieldValue.delete(), unido_fecha:firebase.firestore.FieldValue.delete()}, {merge:true}); toast('Separado'); setTimeout(limpiarModal, 250); } catch(e){ console.error(e); toast(errTxt(e)); }
