@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 29 dic 18:50</title>
+<title>Morochos Facility OS EC · 29 dic 19:05</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -9148,7 +9148,7 @@ document.addEventListener('click', e => {
     case 'ped-enviar': enviarPedido(); break;
     case 'sec': F.sec = v; F.cat = 'todas'; render(); break;
     case 'cat': F.cat = v; render(); break;
-    case 'area-t': { const k = F.loc.indexOf(v); if(k >= 0) F.loc.splice(k, 1); else F.loc.push(v); render(); break; }
+    case 'area-t': F.loc = F.loc.length === 1 && F.loc[0] === v ? [] : [v]; F.cat = 'todas'; render(); break;
     case 'cat-nueva': catNueva(null); break;
     case 'cat-nueva-p': catNueva(id); break;
     case 'prov-set': provSet(id, v); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
