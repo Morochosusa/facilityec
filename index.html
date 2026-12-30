@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 30 dic 11:15</title>
+<title>Morochos Facility OS EC · 30 dic 11:30</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -9023,7 +9023,6 @@ function editarProd(pid, sec){
       return '<div class="fx-subh">Para producir más (por batch)</div>' + filas + (falta.length ? '<button class="rx-b ac" data-fx="prod-falta" data-v="' + falta.join(',') + '">Pedir al proveedor lo que falta</button>' : '<div class="rx-mu">La materia prima registrada alcanza para un batch.</div>'); })() : '') +
     (catPor(pid) ? fichaBloque(pid, sec) : '') +
     (() => { const est = estProd(pid); return '<div class="fx-subh">Visibilidad</div>' + (est ? '<div class="rx-mu">Este producto está ' + (est === 'oculto' ? 'oculto (de temporada)' : 'archivado') + '. No sale en Inventario ni en el conteo.</div><button class="rx-b ac big" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="">↩ ' + (est === 'oculto' ? 'Mostrar de nuevo' : 'Restaurar') + '</button>' : '<div class="rx-mu">Oculta los de temporada y archiva los que ya no usas. Su historial se conserva.</div><div class="fx-vis"><button class="rx-b" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="oculto">🙈 Ocultar (de temporada)</button><button class="rx-b er" data-fx="ed-est" data-id="' + esc(pid) + '" data-v="archivado">🗄 Archivar</button></div>') + '<button class="rx-b er" style="margin-top:8px;width:100%" data-fx="ed-del" data-id="' + esc(pid) + '" data-sec="' + sec + '">🗑 Eliminar completamente</button>'; })() +
-    (() => { const mv = F.movs.filter(x => x.producto_id === pid && ms(x.fecha)).sort((a, b) => ms(b.fecha) - ms(a.fecha)).slice(0, 5); if(!mv.length) return '<div class="fx-subh">Últimos movimientos</div><div class="rx-mu">Todavía no hay movimientos.</div>'; return '<div class="fx-subh">Últimos movimientos</div>' + mv.map(x => '<div class="fx-er" style="cursor:default"><span>' + esc(x.tipo || '') + ' · ' + new Date(ms(x.fecha)).toLocaleDateString() + '</span><b>' + fmt(r3(x.cantidad || 0)) + ' ' + esc(unidadDe({producto_id:pid, unidad:x.unidad})) + '</b></div>').join(''); })() +
     '</details>');
   cfgPintar();
 }
