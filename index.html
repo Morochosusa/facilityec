@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 30 dic 11:30</title>
+<title>Morochos Facility OS EC · 30 dic 11:50</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -7453,6 +7453,7 @@ window.bgEsMp = id => { try { return B.mp.some(m => m.id === id); } catch(e){ re
 window.bgPedidos = function(){ try { return porRecibir().sort((a, b) => ms(b.fecha_compra_realizada) - ms(a.fecha_compra_realizada)).map(l => ({id:l.id, prov:provTxt(l), fecha:l.fecha_compra_realizada, para:l.fecha_necesaria, num:l.pedido_numero || null, origen:l.origen_estacion || null, merc:!!l.desde_inventario,
   items:pendItems(l).map(it => ({producto_id:it.producto_id, nombre:it.producto_nombre, unidad:it.unidad_medida || '', esperado:espDe(l, it), dest:destDe(it.producto_id)}))})); } catch(e){ return []; } };
 window.bgView = function(n){ B.coOn = false; B.coTab = null; if(n === 'bodega'){ bgInit(); render(); } };
+window.bgPedViejos = () => { try { return listasPend().map(l => ({id:l.id, n:(l.items || []).length})); } catch(e){ return []; } };
 window.bgPend = pedidosPend; window.bgSalida = salida; window.bgAjuste = ajuste;
 window.bgIr = function(t){ B.tab = t; B.abierta = null; B.cont = null; B.reqEd = null; if(t !== 'prov' && t !== 'conteo') LSs('tab', t); render(); window.scrollTo(0, 0); if(window.navSync) navSync(t); };
 window.bgRefresh = refrescar;
@@ -8438,6 +8439,9 @@ const limSecNom = sec => sec === 'oculto' ? 'Bodega (oculto: ya está en Procesa
 function limpiarModal(){
   const old = document.querySelector('#fx-modal .rq-b'), st = old ? old.scrollTop : 0, G = limGrupos(), U = uniDocs(), C = F.limC, pill = (t, x) => '<span class="fx-pill"' + (x ? ' style="' + x + '"' : '') + '>' + t + '</span> ';
   const html = '<div class="rq-h ord-root"><div><div class="rq-t">LIMPIAR INVENTARIO · REPETIDOS</div><div class="rx-mu">' + G.length + ' grupo' + (G.length === 1 ? '' : 's') + ' de nombres parecidos. Toca «Se queda este» en el que quieres conservar: el stock de los otros se suma a ese. No se borra nada.</div></div></div><div class="rq-b">' + (F.limMsg ? '<div class="aviso" style="margin:8px 0">' + esc(F.limMsg) + '</div>' : '') +
+    (() => { const V = window.bgPedViejos ? bgPedViejos() : []; if(!V.length) return ''; const np = V.reduce((t, x) => t + x.n, 0);
+      return '<div class="aviso" style="margin:8px 0"><b>' + V.length + ' pedido' + (V.length === 1 ? '' : 's') + ' sin recibir</b> (' + np + ' producto' + (np === 1 ? '' : 's') + '). Mientras estén ahí, esos productos no dejan pedir. Si son pedidos viejos, bórralos.' +
+        (F.limPedC ? '<div class="rx-mu">Se borran de Lista de compras y Recepción. No se puede deshacer.</div><div class="fx-vis"><button class="rx-b" data-fx="lim-ped-no">Cancelar</button><button class="rx-b ok" data-fx="lim-ped-ok">Sí, borrar los ' + V.length + '</button></div>' : '<div class="fx-vis"><button class="rx-b ac" data-fx="lim-ped">Borrar los ' + V.length + ' pedidos</button></div>') + '</div>'; })() +
     (() => { const A = limIguales(); if(!A.ops.length) return ''; return '<div class="aviso" style="margin:8px 0"><b>' + A.ops.length + ' producto' + (A.ops.length === 1 ? '' : 's') + ' con nombre idéntico</b> (' + A.n + ' grupo' + (A.n === 1 ? '' : 's') + ').' + (F.limA ? '<div class="rx-mu">Se queda el de Procesado; si no hay, el que está en una receta, lo piden los locales o tiene más stock. Su stock se suma. Se puede separar después.</div><div class="fx-vis"><button class="rx-b" data-fx="lim-no">Cancelar</button><button class="rx-b ok" data-fx="lim-auto-ok">Unir los ' + A.ops.length + '</button></div>' : '<div class="fx-vis"><button class="rx-b ac" data-fx="lim-auto">Unir todos los idénticos</button></div>') + '</div>'; })() +
     (G.length ? G.map(g => { const tr = g.m.some(m => m.sec === 'terminado'), conf = C && C.k === g.k ? g.m.filter(m => m.id === C.id)[0] : null;
       return '<div class="fx-er" style="cursor:default;display:block;margin:8px 0"><b>' + esc(g.k) + '</b>' + g.m.map(m => { const puede = tr ? m.sec === 'terminado' : true, sinUso = Math.abs(m.stock) < 0.0001 && !m.loc && !m.rec;
@@ -8454,6 +8458,14 @@ async function limEscribir(ops, txt){
   try { for(let i = 0; i < ops.length; i += 400){ const b = db.batch(); ops.slice(i, i + 400).forEach(o => b.set(db.collection(o.m.sec === 'mp' ? 'inventario_materia_prima' : 'inventario_bodega').doc(o.m.id), {unido_a:o.a, unido_fecha:SV()}, {merge:true})); await limEsp(b.commit(), 20000); } F.limMsg = '✅ ' + ops.length + ' unido' + (ops.length === 1 ? '' : 's'); }
   catch(e){ console.error(e); F.limMsg = '❌ No se pudo: ' + errTxt(e); }
   F.limB = false; setTimeout(limpiarModal, 400);
+}
+function limPedBorrar(){
+  const L = window.bgPedViejos ? bgPedViejos() : []; F.limPedC = false; if(!L.length || !window.lcPedirCodigo){ limpiarModal(); return; }
+  window.lcPedirCodigo(async () => {
+    if(F.limB) return; F.limB = true; F.limMsg = '⏳ Borrando ' + L.length + '…'; limpiarModal();
+    try { for(let i = 0; i < L.length; i += 400){ const b = db.batch(); L.slice(i, i + 400).forEach(x => b.delete(db.collection('listas_compra').doc(x.id))); await limEsp(b.commit(), 20000); } F.limMsg = '✅ ' + L.length + ' pedido' + (L.length === 1 ? '' : 's') + ' borrado' + (L.length === 1 ? '' : 's'); }
+    catch(e){ console.error(e); F.limMsg = '❌ No se pudo: ' + errTxt(e); }
+    F.limB = false; setTimeout(limpiarModal, 400); });
 }
 function limAuto(){ const ops = limIguales().ops; if(ops.length) limEscribir(ops); }
 function limUnir(){
@@ -9232,11 +9244,14 @@ document.addEventListener('click', e => {
     case 'fil-x': F.fo = false; render(); document.body.classList.remove('fx-sh-on'); break;
     case 'ver': F.ver = t.getAttribute('data-v'); render(); break;
     case 'fil-reset': F.loc = []; F.cat = 'todas'; F.rap = ''; F.ver = 'activos'; render(); break;
-    case 'lim-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.limC = null; F.limMsg = ''; limpiarModal(); break;
+    case 'lim-abrir': F.fo = false; document.body.classList.remove('fx-sh-on'); F.limC = null; F.limPedC = false; F.limMsg = ''; limpiarModal(); break;
     case 'lim-q': F.limC = {k:t.getAttribute('data-k'), id:id}; limpiarModal(); break;
     case 'lim-no': F.limC = null; F.limA = false; limpiarModal(); break;
     case 'lim-auto': F.limA = true; limpiarModal(); break;
     case 'lim-auto-ok': limAuto(); break;
+    case 'lim-ped': F.limPedC = true; limpiarModal(); break;
+    case 'lim-ped-no': F.limPedC = false; limpiarModal(); break;
+    case 'lim-ped-ok': limPedBorrar(); break;
     case 'lim-ok': limUnir(); break;
     case 'uni-sep': uniSep(id); break;
     case 'cf-abrir': F.cf = {vista:'home'}; render(); window.scrollTo(0, 0); break;
