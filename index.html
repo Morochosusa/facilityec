@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 29 dic 22:10</title>
+<title>Morochos Facility OS EC · 30 dic 11:15</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -706,6 +706,45 @@
     .sidebar, .topbar, .barra-inferior, .panel, .clock-fab, #lista-productos-compra { display: none !important; }
   }
 
+  #hm-root{max-width:1280px;margin:0 auto;padding:16px 16px 40px;color:#1f1b16}
+  #hm-root button{font-family:inherit;cursor:pointer}
+  #hm-root .hm-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  #hm-root .hm-fe{font-size:15px;font-weight:600;color:#6b6257}
+  #hm-root .hm-seg{display:flex;background:#ebe5db;border-radius:999px;padding:4px;gap:4px}
+  #hm-root .hm-seg button{border:0;background:transparent;min-height:44px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:600;color:#1f1b16}
+  #hm-root .hm-seg button.on{background:#1f1b16;color:#fff}
+  #hm-root .hm-h{margin:16px 0 10px;font-size:16px;font-weight:600}
+  #hm-root .hm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+  #hm-root .hm-at{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:1px solid #e2dacd;border-radius:16px;padding:16px 18px;min-height:44px}
+  #hm-root .hm-at .hm-n{font-size:36px;line-height:1;font-weight:700;color:#7a4b2a}
+  #hm-root .hm-at:not(.on) .hm-n{color:#6b6257}
+  #hm-root .hm-at .hm-t{font-size:15px;font-weight:600}
+  #hm-root .hm-s,#hm-root .hm-ks{font-size:13px;color:#6b6257}
+  #hm-root .hm-k{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #e2dacd;border-radius:16px;padding:16px 18px}
+  #hm-root .hm-k b{font-size:28px;line-height:1.1;font-weight:700}
+  #hm-root .hm-cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+  #hm-root .hm-c1{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px}
+  #hm-root .hm-c2{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px}
+  #hm-root .hm-box{background:#fff;border:1px solid #e2dacd;border-radius:16px;padding:16px 18px 8px}
+  #hm-root .hm-bh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  #hm-root .hm-bh h2{margin:0;font-size:16px;font-weight:600}
+  #hm-root .hm-lk{border:0;background:transparent;color:#7a4b2a;font-size:13px;font-weight:600;min-height:44px;padding:0 4px}
+  #hm-root .hm-r{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;border:0;border-top:1px solid #efe9df;padding:12px 0;min-height:44px}
+  #hm-root .hm-rt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  #hm-root .hm-rt b,#hm-root .hm-r2 b{font-size:15px;font-weight:600}
+  #hm-root .hm-rt span,#hm-root .hm-r2 span{font-size:13px;color:#6b6257}
+  #hm-root .hm-pl{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap}
+  #hm-root .hm-pl.a{background:#fbe5c8;color:#6b3600} #hm-root .hm-pl.b{background:#d9e7f5;color:#12426f}
+  #hm-root .hm-r2{display:flex;flex-direction:column;gap:6px;border-top:1px solid #efe9df;padding:12px 0}
+  #hm-root .hm-r2.f{flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
+  #hm-root .hm-r2 > div{display:flex;flex-direction:column;gap:2px}
+  #hm-root .hm-q{white-space:nowrap}
+  #hm-root .hm-m{height:8px;border-radius:999px;background:#efe9df;overflow:hidden} #hm-root .hm-m i{display:block;height:100%;background:#7a4b2a;border-radius:999px}
+  #hm-root .hm-vac{padding:14px 0;border-top:1px solid #efe9df;font-size:14px;color:#6b6257}
+  #hm-root .hm-bar{display:flex;align-items:flex-end;gap:10px;height:170px;margin-top:10px}
+  #hm-root .hm-bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+  #hm-root .hm-bc span{font-size:12px;font-weight:600} #hm-root .hm-bc i{display:block;width:100%;max-width:52px;border-radius:8px 8px 0 0;background:#d9c3ae;min-height:2px} #hm-root .hm-bc i.hoy{background:#7a4b2a}
+  #hm-root .hm-bl{display:flex;gap:10px;border-top:1px solid #efe9df;margin:6px 0 8px;padding-top:6px} #hm-root .hm-bl span{flex:1;text-align:center;font-size:12px;color:#6b6257}
   .vista { display: none; }
   .vista.activa { display: block; }
 
@@ -2085,8 +2124,9 @@ body:not(.touch) #pg-root .pg-top .marca small{font-size:16px;color:var(--tx)}
     </div>
     </button>
 
+    <button class="nav-item activo" id="nav-home" onclick="cambiarVista('home')"><span class="nav-ic">🏠</span><span class="nav-tx">Inicio</span></button>
     <button class="nav-item" id="nav-pedidos" onclick="cambiarVista('pedidos')"><span class="nav-ic">📨</span><span class="nav-tx">Pedidos locales</span></button>
-    <button class="nav-item activo" id="nav-compra" onclick="cambiarVista('compra')"><span class="nav-ic">🛒</span><span class="nav-tx">Lista de compras</span></button>
+    <button class="nav-item" id="nav-compra" onclick="cambiarVista('compra')"><span class="nav-ic">🛒</span><span class="nav-tx">Lista de compras</span></button>
     <div class="nav-grupo"><span class="nav-ic">📥</span><span class="nav-tx">Recepción</span></div>
     <button class="nav-item nav-sub" id="nav-recepcion" onclick="cambiarVista('recepcion')"><span class="nav-ic">📦</span><span class="nav-tx">Recepción</span></button>
     <button class="nav-item nav-sub" id="nav-provs" onclick="cambiarVista('provs')"><span class="nav-ic">👥</span><span class="nav-tx">Proveedores</span></button>
@@ -2104,12 +2144,17 @@ body:not(.touch) #pg-root .pg-top .marca small{font-size:16px;color:var(--tx)}
 
   <main class="content">
     <header class="topbar">
-      <h1 id="topbar-title">Lista de compras</h1>
-      <p id="topbar-subtitle">Transcribe el pedido del local: lo que se compra en el mercado</p>
+      <h1 id="topbar-title">Inicio</h1>
+      <p id="topbar-subtitle">Lo importante de hoy en un vistazo</p>
     </header>
     <div id="mp-banner" style="display:none"><span>🧪 <b>MODO PRUEBA</b> · puedes borrar listas y datos de ejemplo</span><button onclick="mpAbrir()">🧹 Borrar datos de prueba</button><button onclick="mpAlternar()">Salir</button></div>
 
     <div id="aviso-container"></div>
+
+<!-- VISTA: INICIO -->
+<div class="vista activa" id="vista-home">
+  <div id="hm-root"></div>
+</div>
 
 <!-- VISTA: PEDIDOS DE LOS LOCALES -->
 <div class="vista" id="vista-pedidos">
@@ -2117,7 +2162,7 @@ body:not(.touch) #pg-root .pg-top .marca small{font-size:16px;color:var(--tx)}
 </div>
 
 <!-- VISTA: LISTA DE COMPRAS -->
-<div class="vista activa" id="vista-compra">
+<div class="vista" id="vista-compra">
   <div id="lc-root"></div>
   <div id="lc-listas" style="display:none">
     <div class="compra-modo-tabs">
@@ -2571,6 +2616,7 @@ function mostrarAviso(mensaje, tipo) {
    PESTANAS
    ============================================================ */
 const TITULOS_VISTA = {
+  home: ["Inicio", "Lo importante de hoy en un vistazo"],
   pedidos: ["Pedidos de locales", "Acepta el pedido: el mercado va a Guardadas y la bodega a Despacho"],
   compra: ["Lista de compras", ""],
   provs: ["Proveedores", "Los proveedores que nos entregan: nombre, teléfono y qué nos venden"],
@@ -2699,6 +2745,7 @@ function cambiarVista(nombre) {
   if (typeof bgView === 'function') bgView(nombre);
   if (typeof rxView === 'function') rxView(nombre);
   if (typeof fxView === 'function') fxView(nombre);
+  if (typeof hmView === 'function') hmView(nombre);
   if (typeof stView === 'function') stView(nombre);
   if (hubTab && typeof bgIr === 'function') bgIr(hubTab);
   try { localStorage.setItem('ultima_vista', nombre); } catch (e) {}
@@ -5147,6 +5194,7 @@ function init(){
   escuchar();
   render(); renderTop();
 }
+window.prHoy = () => { const o = []; ['producciones_facility'].forEach(c => (S.regsPor[c] || []).forEach(r => { if(!r.anulado && !r.prueba && r.ts) o.push({nombre:r.nombre, cant:r.cant, unidad:r.unidad, ts:r.ts}); })); return o; };
 window.prView = nombre => { if(nombre === 'produccion') onEnter(); else if(document.body.classList.contains('pr-on')) onLeave(); };
 window.prInit = init;
 window.prActualizarStock = actualizarStock;
@@ -8659,14 +8707,15 @@ function cfgGuardar(){ const c = F.cfg; if(!c) return; if(Object.keys(cfgErrores
     const txt = baseNueva === 'uni' ? fmt(r3(r.stock)) + ' unidades · ' + fmt(r3(r.stock / parseFloat(c.cant))) + ' ' + presPl(c.tipo) : c.tipo === 'granel' ? fmt(r3(r.stock)) + ' ' + c.uni : fmt(r3(r.stock)) + ' ' + (r3(r.stock) === 1 ? c.tipo : presPl(c.tipo)) + ' × ' + fmt(parseFloat(c.cant)) + ' ' + c.uni;
     if(!confirm('Hoy hay ' + fmt(r3(r.stock)) + ' ' + r.uni + ' en inventario.\n\nAl guardar, el mismo número se leerá como:\n' + txt + '\n\n¿Es correcto? Si no, toca Cancelar y corrige antes de guardar.')) return; }
   window.PR.setFicha(c.pid, {nombre:String(c.nombre).trim(), presentacion:cfgDerivada(c), pres_tipo:c.tipo, pres_cant:c.tipo === 'granel' ? null : parseFloat(c.cant), pres_uni:c.uni, stock_en:baseNueva});
-  const dd = F.dat[c.pid] || {}; if(dd.pres != null) guardarDato(c.pid, 'pres', ''); if(dd.uni != null) guardarDato(c.pid, 'uni', '');
+  const dd = F.dat[c.pid] || {}; if(String(c.cod || '').trim() !== (dd.cod || '')) guardarDato(c.pid, 'cod', String(c.cod || '').trim());
+  if(dd.pres != null) guardarDato(c.pid, 'pres', ''); if(dd.uni != null) guardarDato(c.pid, 'uni', '');
   modal(null); render(); toast('Ficha guardada'); }
 const baseVisible = c => c.tipo && c.tipo !== 'granel' && c.tipo !== 'unidad' && c.uni === 'unidades';
 function cfgHtml(r, pid, sec){
-  F.cfg = {pid:pid, sec:sec, nombre:r.nombre || '', tipo:r.est ? r.ptipo : '', cant:r.est && !r.granel ? String(r.pcant) : '', uni:r.est ? r.puni : '', base:r.base || 'pres', stock:r3(r.stock), t:{}};
+  F.cfg = {pid:pid, sec:sec, nombre:r.nombre || '', cod:(F.dat[pid] || {}).cod || '', tipo:r.est ? r.ptipo : '', cant:r.est && !r.granel ? String(r.pcant) : '', uni:r.est ? r.puni : '', base:r.base || 'pres', stock:r3(r.stock), t:{}};
   const c = F.cfg, op = (v, l, sel) => '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(l) + '</option>';
   return '<div class="fx-subh">Configuración de inventario' + (r.est ? '' : ' · <span class="fx-pd">pendiente</span>') + '</div>' +
-    '<div class="fx-cf"><label>Nombre del producto</label><input class="rx-in" id="fx-nom" maxlength="100" autocomplete="off" placeholder="Ej. Contenedor 5x5 ensaladas" value="' + esc(c.nombre) + '"><div class="fx-e2" id="fx-e-nom"></div>' +
+    '<div class="fx-cf"><label>Nombre del producto</label><input class="rx-in" id="fx-nom" maxlength="100" autocomplete="off" placeholder="Ej. Contenedor 5x5 ensaladas" value="' + esc(c.nombre) + '"><div class="fx-e2" id="fx-e-nom"></div><label>Código del proveedor</label><input class="rx-in" id="fx-cod" maxlength="40" autocomplete="off" placeholder="Opcional. Ej. 40714905" value="' + esc(c.cod) + '">' +
     '<div class="fx-g3"><div><label>Presentación</label><select class="rx-in" id="fx-ptipo">' + op('', 'Elegir…', !c.tipo) + op('granel', 'A granel', c.tipo === 'granel') + PRES_T.map(x => op(x[0], x[0].charAt(0).toUpperCase() + x[0].slice(1), c.tipo === x[0])).join('') + '</select></div>' +
     '<div id="fx-w-cant"' + (c.tipo === 'granel' ? ' style="display:none"' : '') + '><label>Cantidad</label><input class="rx-in" id="fx-pcant" inputmode="decimal" autocomplete="off" placeholder="Ej. 25" value="' + esc(c.cant) + '"></div>' +
     '<div><label>Unidad</label><select class="rx-in" id="fx-puni">' + op('', 'Elegir…', !c.uni) + CONT_U.map(u => op(u, u, c.uni === u)).join('') + '</select></div></div>' +
@@ -8741,7 +8790,7 @@ function vInv(){
   const aTag = r => '<span class="fx-ar ' + r.sec + '">' + esc((SECS.find(x => x[0] === r.sec) || [0,''])[1]) + '</span>';
   const fila = (r, i) => { const e = estadoInv(r), pk = btnPedir(r);
     return '<div class="iv2-r' + (F.sel[r.id] ? ' sel' : '') + '" role="button" tabindex="0" data-fx="ed" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '"><div class="iv2-no">' + (i + 1) + '</div><div class="iv2-th">' + phInv(r) + '</div>' +
-      '<div class="iv2-m"><b>' + esc(r.nombre) + '</b>' + (r.pres && !r.est ? '<div class="fx-pre">' + esc(r.pres) + '</div>' : '') + '<div class="iv2-tg">' + (F.loc.length === 1 ? '' : aTag(r)) + (catDe(r.id) ? '<span class="iv2-cm">' + esc(catNom(catDe(r.id))) + '</span>' : '') + (r.sec === 'mp' && areaDe(r.id) ? '<span class="iv2-cm iv2-cma">' + esc(areaNomP(areaDe(r.id))) + '</span>' : '') + (r.est ? '' : '<span class="fx-pd">Configuración pendiente</span>') + (F.prod[r.id] && bajo(r) ? '<span class="fx-pd">Por producir</span>' : '') + (pend[r.id] ? '<span class="fx-pd">Pedido pendiente</span>' : '') + '</div></div>' +
+      '<div class="iv2-m"><b>' + esc(r.nombre) + '</b>' + ((F.dat[r.id] || {}).cod ? '<div class="fx-pre">Cód. ' + esc(F.dat[r.id].cod) + '</div>' : '') + (r.pres && !r.est ? '<div class="fx-pre">' + esc(r.pres) + '</div>' : '') + '<div class="iv2-tg">' + (F.loc.length === 1 ? '' : aTag(r)) + (catDe(r.id) ? '<span class="iv2-cm">' + esc(catNom(catDe(r.id))) + '</span>' : '') + (r.sec === 'mp' && areaDe(r.id) ? '<span class="iv2-cm iv2-cma">' + esc(areaNomP(areaDe(r.id))) + '</span>' : '') + (r.est ? '' : '<span class="fx-pd">Configuración pendiente</span>') + (F.prod[r.id] && bajo(r) ? '<span class="fx-pd">Por producir</span>' : '') + (pend[r.id] ? '<span class="fx-pd">Pedido pendiente</span>' : '') + '</div></div>' +
       '<div class="iv2-s"><span class="iv2-st">' + ingTag(r) + '<span class="fx-es ' + e[0] + '">' + e[1] + '</span></span><span class="iv2-big"><b class="iv2-n">' + fmt(r3(r.stock)) + '</b><small class="iv2-u">' + esc(unTxt(r)) + '</small></span></div><div class="iv2-ct">' + (catDe(r.id) ? esc(catNom(catDe(r.id))) : '—') + '</div><div class="iv2-ac">' + pk + '</div>' + (soloMp ? '<div class="iv2-ar">' + (areaDe(r.id) ? esc(areaNomP(areaDe(r.id))) : '<span style="color:#9a988f">—</span>') + '</div>' : '') +
       '</div>'; };
   const pend = pendDe(), nSel = Object.keys(F.sel).length;
@@ -9250,6 +9299,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target; if(!t || !t.id) return;
+  if(t.id === 'fx-cod' && F.cfg){ F.cfg.cod = t.value; return; }
   if(t.id === 'fx-nom' && F.cfg){ F.cfg.nombre = t.value; F.cfg.t.nom = 1; cfgPintar(); return; }
   if(t.id === 'fx-pcant' && F.cfg){ const dec = DEC_U.indexOf(F.cfg.uni) >= 0; let v = t.value.replace(',', '.'); v = dec ? v.replace(/[^0-9.]/g, '').replace(/^(\d*\.\d*)\./, '$1') : v.split('.')[0].replace(/[^0-9]/g, ''); if(v !== t.value) t.value = v; F.cfg.cant = v; F.cfg.t.cant = 1; cfgPintar(); return; }
   if(t.id === 'fx-nu-n' && F.nu){ F.nu.nombre = t.value; const er = document.getElementById('fx-nu-e'); if(er) er.textContent = ''; return; }
@@ -9299,11 +9349,92 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') cerrarVisor()
 document.addEventListener('change', e => { const t = e.target; if(!t || !t.id) return; if(t.id === 'fx-fcat'){ F.cat = t.value === '__sin' ? '' : t.value; render(); } else if(t.id === 'fx-nu-cat' && F.nu){ F.nu.cat = t.value; } else if(t.id === 'fx-elcat' && F.cf){ F.cf.ecat = t.value; render(); } else if(t.id === 'fx-cfcat' && F.cf){ F.cf.cat = t.value === 'todas' ? undefined : t.value; render(); } else if(t.id === 'fx-base' && F.cfg){ F.cfg.base = t.value; cfgPintar(); } else if(t.id === 'fx-ptipo' && F.cfg){ F.cfg.tipo = t.value; F.cfg.t.tipo = 1; cfgPintar(); } else if(t.id === 'fx-puni' && F.cfg){ F.cfg.uni = t.value; F.cfg.t.uni = 1; if(DEC_U.indexOf(t.value) < 0){ F.cfg.cant = String(F.cfg.cant).split('.')[0].replace(/[^0-9]/g, ''); const pc = document.getElementById('fx-pcant'); if(pc) pc.value = F.cfg.cant; } cfgPintar(); } else if(t.id === 'fx-foto-in' && t.files && t.files[0]){ const pid = t.getAttribute('data-id'), sec = t.getAttribute('data-sec'); window.PR.fotoLeer(t.files[0], d => { F.fotoTmp = {pid:pid, sec:sec, d:d}; t.value = ''; reabrirFicha(pid, sec); }); } });
 window.fxRefresh = () => { try { if(document.getElementById('fx-root') && document.getElementById('vista-fx') && document.getElementById('vista-fx').classList.contains('activa')) render(); } catch(e){} };
 window.fxView = function(n){ if(n === 'fx'){ escuchar(); render(); } };
+window.fxResumen = function(){ const L = window.fxLocales(), ag = [], bj = []; SECS.forEach(sc => filasInv(sc[0]).forEach(r => { if(!L[r.id]) return; const e = estadoInv(r)[0]; if(e === 'ag') ag.push(r); else if(e === 'bj') bj.push(r); })); bj.sort((a, b) => a.stock / a.min - b.stock / b.min); return {agotados:ag.length, bajos:bj.slice(0, 5)}; };
 window.FXS = F;
 /* Lo que necesita Producción guiada del inventario: cada artículo con su unidad, existencia y costo */
 window.FXP = () => { const o = []; filasInv('terminado').map(conDatosS('terminado')).forEach(r => { if(F.prod[r.id] && (r.stock <= 0.0001 || (r.min > 0 && r.stock < r.min))) o.push({id:r.id, nombre:r.nombre, stock:r.stock || 0, min:r.min || 0, uni:r.uni || ''}); }); return o; };
 window.FXI = {items:() => { const o = []; SECS.forEach(sc => filasInvTodo(sc[0]).forEach(r => { const c = conDatos(Object.assign({}, r, {sec:sc[0]})); o.push({id:r.id, sec:sc[0], nombre:c.nombre, stock:r.stock || 0, uni:c.uni || '', uniS:c.uniS || c.uni || '', est:!!c.est, granel:!!c.granel, pcant:c.pcant || 0, puni:c.puni || '', costo:c.costo, min:c.min || 0}); })); return o; }};
 setTimeout(() => { if(window.firebase && typeof db !== 'undefined') escuchar(); }, 900);
+})();
+
+/* ============================================================
+   INICIO (Home): resumen con datos en vivo. Solo lee, no escribe.
+   ============================================================ */
+(function(){
+const H = {per:'hoy', t:0};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msDe = t => !t ? 0 : (t.toMillis ? t.toMillis() : (t.seconds ? t.seconds * 1000 : (t instanceof Date ? t.getTime() : (typeof t === 'number' ? t : 0))));
+const dia0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+const nf = n => (Math.round(n * 100) / 100).toLocaleString('es-EC');
+const loc = k => { try { return NOMBRES_LOCAL[k] || k || 'Local'; } catch(e){ return k || 'Local'; } };
+const desde = () => H.per === 'hoy' ? dia0(Date.now()) : dia0(Date.now()) - 6 * 864e5;
+const hace = ms => { if(!ms) return ''; const m = Math.round((Date.now() - ms) / 6e4); if(m < 1) return 'ahora'; if(m < 60) return 'hace ' + m + ' min'; const h = Math.round(m / 60); if(h < 24) return 'hace ' + h + ' h'; const d = Math.round(h / 24); return 'hace ' + d + (d === 1 ? ' día' : ' días'); };
+const pedidos = () => { try { return (window.PDS && PDS.lista) || []; } catch(e){ return []; } };
+const guias = () => { try { return guiasCache || []; } catch(e){ return []; } };
+const recs = () => { try { return (window.BGS && BGS.recs) || []; } catch(e){ return []; } };
+const pedMs = p => { try { return window.pdFecha ? window.pdFecha(p) : 0; } catch(e){ return 0; } };
+const abiertos = () => pedidos().filter(p => p.estado !== 'procesado');
+const gDesp = () => guias().filter(g => g.estado === 'despachado');
+const recOk = r => r.estado !== 'borrador' && r.estado !== 'anulada';
+
+function datos(){
+  const d0 = desde(), hoy0 = dia0(Date.now());
+  const ab = abiertos();
+  const nuevos = ab.filter(p => p.estado === 'enviado').length;
+  const porDesp = guias().filter(g => g.estado === 'por_despachar').length;
+  let porRec = 0; try { porRec = window.bgPorRecibirN ? bgPorRecibirN() : 0; } catch(e){}
+  let res = {agotados:0, bajos:[]}; try { if(window.fxResumen) res = fxResumen(); } catch(e){}
+  let prod = []; try { if(window.prHoy) prod = prHoy(); } catch(e){}
+  const pedP = pedidos().filter(p => pedMs(p) >= d0).length;
+  const desP = gDesp().filter(g => msDe(g.fecha_despacho) >= d0).length;
+  const recP = recs().filter(r => recOk(r) && msDe(r.fecha) >= d0).length;
+  const prodP = prod.filter(x => x.ts >= d0);
+  const barras = []; for(let i = 6; i >= 0; i--){ const a = hoy0 - i * 864e5, b = a + 864e5, n = gDesp().filter(g => { const m = msDe(g.fecha_despacho); return m >= a && m < b; }).length; barras.push({d:new Date(a).toLocaleDateString('es-EC', {weekday:'short'}).replace('.', ''), v:n, hoy:i === 0}); }
+  const pp = {}; prodP.forEach(x => { const k = x.nombre || '—'; (pp[k] = pp[k] || {nombre:k, cant:0, uni:x.unidad || '', n:0, ts:0}); pp[k].cant += (x.cant || 0); pp[k].n++; pp[k].ts = Math.max(pp[k].ts, x.ts); });
+  return {nuevos, porDesp, porRec, res, ab, pedP, desP, recP, prodN:prodP.length, barras, prodLista:Object.keys(pp).map(k => pp[k]).sort((a, b) => b.ts - a.ts)};
+}
+
+function vista(){
+  const D = datos(), per = H.per === 'hoy' ? 'hoy' : 'en 7 días';
+  const hoyTxt = new Date().toLocaleDateString('es-EC', {weekday:'long', day:'numeric', month:'long'});
+  const card = (n, t, sub, v) => '<button class="hm-at ' + (n ? 'on' : '') + '" data-hm="ir" data-v="' + v + '"><span class="hm-n">' + n + '</span><span class="hm-t">' + esc(t) + '</span><span class="hm-s">' + esc(sub) + '</span></button>';
+  const kpi = (t, v, s) => '<div class="hm-k"><span class="hm-ks">' + esc(t) + '</span><b>' + v + '</b><span class="hm-ks">' + esc(s) + '</span></div>';
+  const max = Math.max.apply(null, D.barras.map(b => b.v).concat([1]));
+  const pill = p => p.estado === 'enviado' ? '<span class="hm-pl a">Nuevo</span>' : '<span class="hm-pl b">En proceso</span>';
+  const ped = D.ab.slice().sort((a, b) => pedMs(b) - pedMs(a)).slice(0, 6);
+  let h = '<div class="hm-top"><div><div class="hm-fe">' + esc(hoyTxt.charAt(0).toUpperCase() + hoyTxt.slice(1)) + '</div></div><div class="hm-seg"><button class="' + (H.per === 'hoy' ? 'on' : '') + '" data-hm="per" data-v="hoy">Hoy</button><button class="' + (H.per === 'sem' ? 'on' : '') + '" data-hm="per" data-v="sem">Esta semana</button></div></div>';
+  h += '<h2 class="hm-h">Necesita atención</h2><div class="hm-g">' +
+    card(D.nuevos, 'Pedidos nuevos', 'De los locales, por aceptar', 'pedidos') +
+    card(D.porDesp, 'Por despachar', 'Guías listas para salir', 'despacho') +
+    card(D.porRec, 'Por recibir', 'Compras que llegan a bodega', 'recepcion') +
+    card(D.res.agotados, 'Agotados', 'Productos que piden los locales', 'fx') + '</div>';
+  h += '<div class="hm-g">' + kpi('Pedidos recibidos', D.pedP, per) + kpi('Despachos', D.desP, per) + kpi('Recepciones', D.recP, per) + kpi('Producción', D.prodN + (D.prodN === 1 ? ' lote' : ' lotes'), per) + '</div>';
+  h += '<div class="hm-cols"><div class="hm-c1">';
+  h += '<div class="hm-box"><div class="hm-bh"><h2>Pedidos de los locales</h2><button class="hm-lk" data-hm="ir" data-v="pedidos">Ver todos</button></div>' +
+    (ped.length ? ped.map(p => '<button class="hm-r" data-hm="ir" data-v="pedidos"><span class="hm-rt"><b>' + esc(loc(p.local)) + (p.numero ? ' · #' + esc(p.numero) : '') + '</b><span>' + (p.items || []).length + ((p.items || []).length === 1 ? ' producto · ' : ' productos · ') + esc(hace(pedMs(p))) + '</span></span>' + pill(p) + '</button>').join('') : '<div class="hm-vac">No hay pedidos pendientes</div>') + '</div>';
+  h += '<div class="hm-box"><div class="hm-bh"><h2>Despachos de los últimos 7 días</h2></div><div class="hm-bar">' +
+    D.barras.map(b => '<div class="hm-bc"><span>' + b.v + '</span><i class="' + (b.hoy ? 'hoy' : '') + '" style="height:' + Math.round(b.v / max * 100) + '%"></i></div>').join('') + '</div><div class="hm-bl">' + D.barras.map(b => '<span>' + esc(b.d) + '</span>').join('') + '</div></div>';
+  h += '</div><div class="hm-c2">';
+  h += '<div class="hm-box"><div class="hm-bh"><h2>Stock bajo el mínimo</h2><button class="hm-lk" data-hm="ir" data-v="fx">Inventario</button></div>' +
+    (D.res.bajos.length ? D.res.bajos.map(s => '<div class="hm-r2"><div><b>' + esc(s.nombre) + '</b><span>' + nf(s.stock) + ' de ' + nf(s.min) + ' ' + esc(s.uni || '') + '</span></div><div class="hm-m"><i style="width:' + Math.max(3, Math.min(100, Math.round(s.stock / s.min * 100))) + '%"></i></div></div>').join('') : '<div class="hm-vac">Nada bajo el mínimo</div>') + '</div>';
+  h += '<div class="hm-box"><div class="hm-bh"><h2>Producción ' + (H.per === 'hoy' ? 'de hoy' : 'de la semana') + '</h2><button class="hm-lk" data-hm="ir" data-v="produccion">Producción</button></div>' +
+    (D.prodLista.length ? D.prodLista.slice(0, 6).map(x => '<div class="hm-r2 f"><div><b>' + esc(x.nombre) + '</b><span>' + x.n + (x.n === 1 ? ' registro' : ' registros') + ' · ' + esc(hace(x.ts)) + '</span></div><b class="hm-q">' + nf(x.cant) + ' ' + esc(x.uni) + '</b></div>').join('') : '<div class="hm-vac">Aún no hay producción registrada</div>') + '</div>';
+  h += '</div></div>';
+  return h;
+}
+
+function arrancar(){ if(H.ini) return; H.ini = true; try { if(window.bgInit) bgInit(); } catch(e){ console.error(e); } try { if(window.fxView) fxView('fx'); } catch(e){ console.error(e); } }
+function pintar(){ const r = $('hm-root'); if(!r) return; arrancar(); const h = vista(); if(h !== H.last){ H.last = h; r.innerHTML = h; } }
+function activa(){ const v = $('vista-home'); return !!(v && v.classList.contains('activa')); }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-hm]'); if(!b || !$('hm-root') || !$('hm-root').contains(b)) return;
+  if(b.dataset.hm === 'per'){ H.per = b.dataset.v; pintar(); }
+  else if(b.dataset.hm === 'ir'){ cambiarVista(b.dataset.v); window.scrollTo(0, 0); }
+});
+window.hmView = n => { if(n === 'home'){ H.last = ''; pintar(); } };
+setTimeout(() => { try { if(activa()) pintar(); } catch(e){ console.error(e); } }, 1200);
+setInterval(() => { try { if(activa() && !document.hidden) pintar(); } catch(e){ console.error(e); } }, 4000);
 })();
 
 </script>
