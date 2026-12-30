@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Morochos Facility OS EC · 30 dic 11:50</title>
+<title>Morochos Facility OS EC · 30 dic 14:25</title>
 <!-- App instalable (Chrome: "Instalar app" / "Añadir a pantalla de inicio") en pantalla completa -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4285f4">
@@ -69,6 +69,12 @@
   }
   .nav-grupo .nav-ic{height:28px;font-size:18px}
   .nav-sub{padding-left:14px}
+  button.nav-gr{width:100%;background:none;border:0;border-top:1px solid #eceae2;cursor:pointer;font-family:inherit;text-align:left}
+  button.nav-gr:hover{background:#f4f2ec}
+  .nav-fl{margin-left:auto;margin-right:14px;font-size:12px;opacity:0;transition:transform .15s}
+  body.nav-open .nav-fl,body.nav-dock .nav-fl{opacity:1}
+  body.nav-gr-rec .nav-gr .nav-fl{transform:rotate(-90deg)}
+  body.nav-gr-rec #nav-aprob,body.nav-gr-rec #nav-recepcion,body.nav-gr-rec #nav-provs{display:none}
   .brand-block{display:none}
   body.nav-open .brand-block,body.nav-dock .brand-block{display:flex}
   #nav-pantalla{font-size:0;padding-left:14px}
@@ -706,6 +712,16 @@
     .sidebar, .topbar, .barra-inferior, .panel, .clock-fab, #lista-productos-compra { display: none !important; }
   }
 
+  #ap-root{max-width:900px;margin:0 auto;padding:16px 16px 40px;color:#1f1b16}
+  #ap-root h2{font-size:16px;font-weight:600;margin:18px 0 8px}
+  #ap-root .ap-c{background:#fff;border:1px solid #e2dacd;border-radius:16px;padding:16px 18px;margin-bottom:12px}
+  #ap-root .ap-c b{font-size:16px} #ap-root .ap-m{font-size:13px;color:#6b6257;margin-top:2px}
+  #ap-root .ap-i{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #efe9df;font-size:14px;flex-wrap:wrap} #ap-root .ap-i span:last-child{color:#6b6257}
+  #ap-root .ap-a{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+  #ap-root button{min-height:48px;padding:0 22px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid #cfc5b4;background:#fff;color:#1f1b16}
+  #ap-root button.si{background:#1d7a4d;color:#fff;border-color:#1d7a4d} #ap-root button.no{color:#a02818;border-color:#d8a49c}
+  #ap-root .ap-w{margin-top:6px;font-size:13px;font-weight:700;color:#a02818}
+  #ap-root .ap-v{padding:14px 0;color:#6b6257;font-size:14px}
   #hm-root{max-width:1280px;margin:0 auto;padding:16px 16px 40px;color:#1f1b16}
   #hm-root button{font-family:inherit;cursor:pointer}
   #hm-root .hm-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
@@ -2127,7 +2143,8 @@ body:not(.touch) #pg-root .pg-top .marca small{font-size:16px;color:var(--tx)}
     <button class="nav-item activo" id="nav-home" onclick="cambiarVista('home')"><span class="nav-ic">🏠</span><span class="nav-tx">Inicio</span></button>
     <button class="nav-item" id="nav-pedidos" onclick="cambiarVista('pedidos')"><span class="nav-ic">📨</span><span class="nav-tx">Pedidos locales</span></button>
     <button class="nav-item" id="nav-compra" onclick="cambiarVista('compra')"><span class="nav-ic">🛒</span><span class="nav-tx">Lista de compras</span></button>
-    <div class="nav-grupo"><span class="nav-ic">📥</span><span class="nav-tx">Recepción</span></div>
+    <button class="nav-grupo nav-gr" id="nav-gr-rec" onclick="navGrupo('rec')" aria-label="Recepción: abrir o cerrar"><span class="nav-ic">📥</span><span class="nav-tx">Recepción</span><span class="nav-fl">▾</span></button>
+    <button class="nav-item nav-sub" id="nav-aprob" onclick="cambiarVista('aprob')"><span class="nav-ic">🧾</span><span class="nav-tx">Pedidos</span></button>
     <button class="nav-item nav-sub" id="nav-recepcion" onclick="cambiarVista('recepcion')"><span class="nav-ic">📦</span><span class="nav-tx">Recepción</span></button>
     <button class="nav-item nav-sub" id="nav-provs" onclick="cambiarVista('provs')"><span class="nav-ic">👥</span><span class="nav-tx">Proveedores</span></button>
     <div class="nav-grupo"><span class="nav-ic">🏭</span><span class="nav-tx">Producción</span></div>
@@ -2150,6 +2167,11 @@ body:not(.touch) #pg-root .pg-top .marca small{font-size:16px;color:var(--tx)}
     <div id="mp-banner" style="display:none"><span>🧪 <b>MODO PRUEBA</b> · puedes borrar listas y datos de ejemplo</span><button onclick="mpAbrir()">🧹 Borrar datos de prueba</button><button onclick="mpAlternar()">Salir</button></div>
 
     <div id="aviso-container"></div>
+
+<!-- VISTA: PEDIDOS (aprobación) -->
+<div class="vista" id="vista-aprob">
+  <div id="ap-root"></div>
+</div>
 
 <!-- VISTA: INICIO -->
 <div class="vista activa" id="vista-home">
@@ -2616,6 +2638,7 @@ function mostrarAviso(mensaje, tipo) {
    PESTANAS
    ============================================================ */
 const TITULOS_VISTA = {
+  aprob: ["Pedidos", "Pedidos de Inventario: los aprueba Mayra, Meliton o Belén"],
   home: ["Inicio", "Lo importante de hoy en un vistazo"],
   pedidos: ["Pedidos de locales", "Acepta el pedido: el mercado va a Guardadas y la bodega a Despacho"],
   compra: ["Lista de compras", ""],
@@ -2703,6 +2726,22 @@ const HUB_TAB = {inventario:'inventario', proveedores:'prov', provs:'provs'};
 const navTactil = () => (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || /[?&]tactil=1/.test(location.search);
 const navDock = () => !navTactil() && window.innerWidth > 900;
 function navCerrar(){ document.body.classList.remove('nav-open'); if(navDock()) document.body.classList.remove('nav-dock'); }
+function navGrupoBd(){
+  const c = document.body.classList.contains('nav-gr-rec'), ic = document.querySelector('#nav-gr-rec .nav-ic'); if(!ic) return; let n = 0;
+  ['aprob', 'recepcion', 'provs'].forEach(id => { const b = document.querySelector('#nav-' + id + ' .nav-bd'); if(b) n += parseInt(b.textContent, 10) || 0; });
+  let b = ic.querySelector('.nav-bd');
+  if(!c || !n){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement('span'); b.className = 'pd-badge nav-bd'; ic.appendChild(b); }
+  b.textContent = n;
+}
+function navGrupo(k, abrir){
+  const cerrar = abrir === undefined ? !document.body.classList.contains('nav-gr-' + k) : !abrir;
+  document.body.classList.toggle('nav-gr-' + k, cerrar);
+  try { localStorage.setItem('nav_gr_' + k, cerrar ? '0' : '1'); } catch(e){}
+  navGrupoBd();
+}
+try { if(localStorage.getItem('nav_gr_rec') === '0') document.body.classList.add('nav-gr-rec'); } catch(e){}
+setInterval(navGrupoBd, 2000);
 function navAlternar(){
   const b = document.body, abierto = b.classList.contains('nav-open');
   if(abierto){ navCerrar(); } else { b.classList.add('nav-open'); if(navDock()) b.classList.add('nav-dock'); }
@@ -2735,6 +2774,7 @@ function cambiarVista(nombre) {
   document.getElementById(`vista-${nombre}`).classList.add("activa");
   const navB = document.getElementById(`nav-${orig}`) || document.getElementById(`nav-${nombre}`) || (nombre === 'fx' ? document.getElementById('nav-inventario') : null); if (navB) navB.classList.add("activo");
 
+  if(orig === 'aprob' || orig === 'recepcion' || orig === 'provs') navGrupo('rec', true);
   const TT = TITULOS_VISTA[orig] || TITULOS_VISTA[nombre];
   document.getElementById("topbar-title").textContent = TT[0];
   document.getElementById("topbar-subtitle").textContent = TT[1];
@@ -2746,6 +2786,7 @@ function cambiarVista(nombre) {
   if (typeof rxView === 'function') rxView(nombre);
   if (typeof fxView === 'function') fxView(nombre);
   if (typeof hmView === 'function') hmView(nombre);
+  if (typeof apView === 'function') apView(nombre);
   if (typeof stView === 'function') stView(nombre);
   if (hubTab && typeof bgIr === 'function') bgIr(hubTab);
   try { localStorage.setItem('ultima_vista', nombre); } catch (e) {}
@@ -3166,6 +3207,7 @@ function cerrarDetalleGuia() {
 /* La pantalla de pedir (tarjetas) esta en el modulo lc- mas abajo. */
 
 let listasCompraCache = [];
+const lcAprobada = l => !l.aprobacion || l.aprobacion === 'aprobado';   // un pedido esperando aprobación (o rechazado) no sale a Compras ni a Recepción
 let modoListasCompra = "pendientes";
 
 // Pendiente = todavia no enviada a contabilidad (se puede editar y eliminar).
@@ -3190,6 +3232,7 @@ function escucharListasCompra() {
     renderListasCompraPendientes();
     if (window.lcRefresh) lcRefresh();
     if (window.bgRefresh) bgRefresh();
+    if (window.bgAprBadge) bgAprBadge();
     if (listaCompraDetalleAbiertaId) {
       // Si la lista abierta ya no existe (eliminada), cerrar el detalle
       if (listasCompraCache.some(l => l.id === listaCompraDetalleAbiertaId)) {
@@ -3252,7 +3295,7 @@ function renderListasCompraPendientes() {
   const esHistorial = modoListasCompra === "historial";
   const lcLocal = window.LCS ? window.LCS.local : '';
   const msL = t => t && t.toMillis ? t.toMillis() : (t && typeof t.seconds === 'number' ? t.seconds * 1000 : (typeof t === 'number' ? t : 9e15));
-  const listas = listasCompraCache.filter(esHistorial ? esListaCompraHistorial : esListaCompraPendiente).filter(l => !l.requerimiento).filter(l => !lcLocal || l.local === lcLocal || l.unificada).sort((a, b) => msL(b.fecha_creacion) - msL(a.fecha_creacion));
+  const listas = listasCompraCache.filter(esHistorial ? esListaCompraHistorial : esListaCompraPendiente).filter(l => !l.requerimiento && lcAprobada(l)).filter(l => !lcLocal || l.local === lcLocal || l.unificada).sort((a, b) => msL(b.fecha_creacion) - msL(a.fecha_creacion));
 
   const nUni = (!esHistorial && window.lcUniN) ? lcUniN() : 0, selN = lcSel.size;
   if (esHistorial) lcSelModo = false;
@@ -5612,7 +5655,7 @@ const CODIGO_CONFIG = '2468';  // código para modificar listas. Cámbialo aquí
 const SEC_NOMBRE = {MERCADO:'Mercado', BEBIDAS:'Bebidas · Mercado', BODEGA:'Bodega'};
 const LOCALES = [['la_victoria', 'La Victoria'], ['el_salado', 'El Salado'], ['facility_feria_libre', 'Facility Feria Libre'], ['facility', 'Facility']];
 // Siempre: La Victoria, El Salado y Facility. Feria Libre aparece cuando tenga listas guardadas.
-const listasDe = lc => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(l => l.local === lc && !l.requerimiento);
+const listasDe = lc => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(l => l.local === lc && !l.requerimiento && lcAprobada(l));
 const FIJOS = ['la_victoria', 'el_salado', 'facility'];
 const localesVis = () => LOCALES.filter(l => FIJOS.indexOf(l[0]) >= 0 || listasDe(l[0]).length);
 // "5" + "1 lb" -> "5 × 1 lb";  "12" + "uds" -> "12 uds";  "1" + "saco × 50 uds" -> "1 saco × 50 uds"
@@ -5684,7 +5727,7 @@ function render(){
 }
 /* ---------- Unificar listas pendientes: una sola lista de compra, en orden por área (Cocina, Cafetería…), sin mezclar productos ---------- */
 const UNI = {open:false, sel:new Set(), busy:false};
-const uniListas = () => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(l => !l.enviada_contabilidad && !l.unificada && !l.requerimiento && l.estado !== 'despachada' && !l.compra_realizada && Array.isArray(l.items));
+const uniListas = () => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(l => !l.enviada_contabilidad && !l.unificada && !l.requerimiento && lcAprobada(l) && l.estado !== 'despachada' && !l.compra_realizada && Array.isArray(l.items));
 const UNI_AREAS = ['cocina', 'cafeteria', 'bebidas', 'panaderia', 'limpieza', 'empacado', 'procesado', 'cocina produccion', 'cuarto frio'];
 const uniLocN = loc => (typeof NOMBRES_LOCAL !== 'undefined' && NOMBRES_LOCAL[loc]) || loc;
 const uniArea = l => (typeof areaLista === 'function' ? areaLista(l) : '') || '';
@@ -6593,7 +6636,7 @@ const etqU = (n, u) => (window.lcEtq ? window.lcEtq({cantidad_solicitada:n, unid
 const B = {respEd:false, ctl:null, provs:[], pm:null, libre:LSg('libre', null), foto:{}, dif:null, pick:null, sum:null, tab:LSg('tab', null), resp:LSg('resp', ''), otro:false, abierta:null, draft:LSg('draft', {}), dest:LSg('dest', {}), mp:[], recs:[], bajas:[],
   sel:{}, q:'', verOtros:false, filtro:'todos', reqEd:null, cont:null, contaOk:false, undo:null, busy:false, ready:false, shCb:null};
 if(['provs', 'inventario', 'req', 'conta'].indexOf(B.tab) < 0) B.tab = null;   // null = lista de módulos
-const compras = () => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []);
+const compras = () => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(lcAprobada);
 const porRecibir = () => compras().filter(l => (l.requerimiento || l.desde_inventario) && l.compra_realizada && !l.recepcion_id);   // lo que Facility pide a proveedores y el mercado pedido desde Inventario; las compras de los locales NUNCA se reciben aquí (van a Guías)
 const itemInv = id => (window.ivItems ? window.ivItems() : []).filter(x => x.id === id)[0] || null;
 const rendDe = id => (B.rend || {})[id] || null;
@@ -7122,11 +7165,11 @@ function bajaBodega(id){
 }
 
 /* ============ 3. INVENTARIO (salidas, ajustes, requerimientos) ============ */
-const listasPend = () => compras().filter(l => (l.requerimiento || l.desde_inventario) && !l.recepcion_id);
+const listasPend = () => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(l => (l.requerimiento || l.desde_inventario) && !l.recepcion_id && l.aprobacion !== 'rechazado');
 function pedidosPend(){
   const m = {};
   listasPend().forEach(l => (l.items || []).forEach(it => {
-    const e = m[it.producto_id] || (m[it.producto_id] = {cant:0, fecha:''}); e.cant += it.cantidad_solicitada || 0; if(!e.fecha) e.fecha = l.fecha_necesaria || '';
+    const e = m[it.producto_id] || (m[it.producto_id] = {cant:0, fecha:'', ok:false}); if(lcAprobada(l)) e.ok = true; e.cant += it.cantidad_solicitada || 0; if(!e.fecha) e.fecha = l.fecha_necesaria || '';
   }));
   return m;
 }
@@ -7450,9 +7493,21 @@ function escuchar(){
 window.bgInit = function(){ if(B.ready) return; B.ready = true; escuchar(); };
 window.bgPorRecibirN = function(){ try { return porRecibir().length; } catch(e){ return 0; } };
 window.bgEsMp = id => { try { return B.mp.some(m => m.id === id); } catch(e){ return false; } };   // el producto ya está en Materia prima (Inventario)
-window.bgPedidos = function(){ try { return porRecibir().sort((a, b) => ms(b.fecha_compra_realizada) - ms(a.fecha_compra_realizada)).map(l => ({id:l.id, prov:provTxt(l), fecha:l.fecha_compra_realizada, para:l.fecha_necesaria, num:l.pedido_numero || null, origen:l.origen_estacion || null, merc:!!l.desde_inventario,
+window.bgPedidos = function(){ try { return porRecibir().sort((a, b) => ms(b.fecha_compra_realizada) - ms(a.fecha_compra_realizada)).map(l => ({id:l.id, sinEnviar:!!(l.requerimiento && l.aprobacion === 'aprobado' && !l.enviado_proveedor_ms), prov:provTxt(l), fecha:l.fecha_compra_realizada, para:l.fecha_necesaria, num:l.pedido_numero || null, origen:l.origen_estacion || null, merc:!!l.desde_inventario,
   items:pendItems(l).map(it => ({producto_id:it.producto_id, nombre:it.producto_nombre, unidad:it.unidad_medida || '', esperado:espDe(l, it), dest:destDe(it.producto_id)}))})); } catch(e){ return []; } };
 window.bgView = function(n){ B.coOn = false; B.coTab = null; if(n === 'bodega'){ bgInit(); render(); } };
+window.bgPorAprobar = () => { try { const G = {}, L = [];
+  (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(l => l.aprobacion === 'pendiente').forEach(l => { const k = l.requerimiento_numero ? 'n' + l.requerimiento_numero : l.id; let g = G[k]; if(!g){ g = G[k] = {k:k, num:l.requerimiento_numero || null, quien:l.solicitante || '', ms:ms(l.fecha_creacion), ids:[], items:[]}; L.push(g); }
+    g.ids.push(l.id); (l.items || []).forEach(it => g.items.push({nombre:it.producto_nombre || '', cant:it.cantidad_solicitada || 0, uni:it.unidad_medida || '', prov:it.vendedor || 'Mercado'})); });
+  return L.sort((a, b) => a.ms - b.ms); } catch(e){ return []; } };
+window.bgAprHist = () => { try { const G = {}, L = [];
+  (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []).filter(l => l.aprobacion === 'aprobado' || l.aprobacion === 'rechazado').forEach(l => { const k = l.requerimiento_numero ? 'n' + l.requerimiento_numero : l.id, m = l.aprobacion === 'aprobado' ? l.aprobado_ms : l.rechazado_ms; if(!m) return; let g = G[k]; if(!g){ g = G[k] = {num:l.requerimiento_numero || null, ok:l.aprobacion === 'aprobado', por:(l.aprobacion === 'aprobado' ? l.aprobado_por : l.rechazado_por) || '', ms:m, quien:l.solicitante || '', n:0}; L.push(g); } g.n += (l.items || []).length; });
+  return L.sort((a, b) => b.ms - a.ms).slice(0, 8); } catch(e){ return []; } };
+const _pv = l => ({id:l.id, num:l.requerimiento_numero || null, prov:((l.items || [])[0] || {}).vendedor || '', para:l.fecha_necesaria || '', apr_ms:l.aprobado_ms || 0, apr_por:l.aprobado_por || '', env_ms:l.enviado_proveedor_ms || 0, env_por:l.enviado_proveedor_por || '', items:(l.items || []).map(it => ({nombre:it.producto_nombre || '', cant:it.cantidad_solicitada || 0, uni:it.unidad_medida || ''}))});
+const _lc = () => (typeof listasCompraCache !== 'undefined' ? listasCompraCache : []);
+window.bgPorEnviar = () => { try { return _lc().filter(l => l.requerimiento && l.aprobacion === 'aprobado' && !l.recepcion_id && !l.enviado_proveedor_ms).map(_pv).sort((a, b) => a.apr_ms - b.apr_ms); } catch(e){ return []; } };
+window.bgEnviados = () => { try { return _lc().filter(l => l.requerimiento && l.aprobacion === 'aprobado' && !l.recepcion_id && l.enviado_proveedor_ms).map(_pv).sort((a, b) => b.env_ms - a.env_ms).slice(0, 8); } catch(e){ return []; } };
+window.bgAprBadge = () => { try { navBadge('aprob', window.bgPorAprobar().length + window.bgPorEnviar().length); } catch(e){} try { if(window.apRefresh) apRefresh(); } catch(e){} };
 window.bgPedViejos = () => { try { return listasPend().map(l => ({id:l.id, n:(l.items || []).length})); } catch(e){ return []; } };
 window.bgPend = pedidosPend; window.bgSalida = salida; window.bgAjuste = ajuste;
 window.bgIr = function(t){ B.tab = t; B.abierta = null; B.cont = null; B.reqEd = null; if(t !== 'prov' && t !== 'conteo') LSs('tab', t); render(); window.scrollTo(0, 0); if(window.navSync) navSync(t); };
@@ -7505,7 +7560,7 @@ window.stRender = function(){
     '<div class="st-bt"><button class="btn-secundario" onclick="mpAlternar()">' + (on ? 'Desactivar modo prueba' : 'Activar modo prueba') + '</button>' + (on ? '<button class="btn-secundario" onclick="mpAbrir()">🧹 Borrar datos de prueba</button>' : '') + '</div></div>' +
     (window.bvAjustesHtml ? window.bvAjustesHtml() : '') +
     '<div class="st-card"><h3>Reloj de turno</h3><div class="mu">' + (EC_INFO.fuente === 'rrhh' ? 'Los empleados vienen del <b>módulo Equipo (Manager EC)</b>.' : '<b>RRHH todavía no publica empleados.</b> Se usa un empleado de muestra.') + '</div>' + fila('Empleados con código', EC_INFO.n) + (EC_INFO.omitidos ? fila('Omitidos (sin código o repetido)', EC_INFO.omitidos) : '') + fila('Nombres', Object.keys(EMPLEADOS_CLOCK).map(k => EMPLEADOS_CLOCK[k].nombre).join(', ') || '—') + '</div>' +
-    '<div class="st-card"><h3>Aprobadores de conteo</h3><div class="mu">Quienes pueden aprobar los ajustes del inventario. Cada uno tiene un PIN de 4 números. Cambiarlo pide el código de seguridad.</div>' + (window.fxAprobadores ? window.fxAprobadores().map((a, i) => '<div class="st-f"><span>' + esc(a.nombre) + '</span><b>' + (a.pin ? 'PIN puesto ✓' : 'Sin PIN') + '</b></div><div class="st-bt"><button class="btn-secundario" onclick="fxAprPin(' + i + ')">' + (a.pin ? 'Cambiar PIN' : 'Poner PIN') + '</button></div>').join('') : '') + '</div>' +
+    '<div class="st-card"><h3>Aprobadores</h3><div class="mu">Quienes aprueban los ajustes de conteo y los pedidos que se envían desde Inventario. Cada uno tiene un PIN de 4 números. Cambiarlo pide el código de seguridad.</div>' + (window.fxAprobadores ? window.fxAprobadores().map((a, i) => '<div class="st-f"><span>' + esc(a.nombre) + '</span><b>' + (a.pin ? 'PIN puesto ✓' : 'Sin PIN') + '</b></div><div class="st-bt"><button class="btn-secundario" onclick="fxAprPin(' + i + ')">' + (a.pin ? 'Cambiar PIN' : 'Poner PIN') + '</button></div>').join('') : '') + '</div>' +
     '<div class="st-card"><h3>Inventario</h3><div class="mu">Borra todo el inventario y deja solo los Procesados de Producción. Guarda copia y pide código. Es temporal.</div><div class="st-bt"><button class="btn-secundario" onclick="fxReiniciar()">🗑 Reiniciar inventario</button></div></div>' +
     '</div>';
 };
@@ -7723,6 +7778,7 @@ function render(){
 
 /* ---- Nueva: elegir proveedor (paso 1 del flujo) ---- */
 function vProveedor(){
+  if(R.d && R.d.orden_compra_id && R.d.proveedor) return '<div class="rx-card"><h3>Proveedor del pedido</h3><div class="rx-chips col"><button class="rx-chip on" data-rx="prov-pick" data-v="' + esc(R.d.proveedor) + '">' + esc(R.d.proveedor) + '</button></div></div>';
   const todos = R.provs.map(p => p.nombre), q = norm(R.q), lista = q ? todos.filter(n => norm(n).indexOf(q) >= 0) : todos;
   const sel = R.d ? R.d.proveedor : '';
   return '<div class="rx-card"><h3>¿Quién entrega?</h3><input class="rx-in" id="rx-q"' + (R.escribiendo ? ' data-focus' : '') + ' placeholder="Buscar proveedor…" autocomplete="off" value="' + esc(R.q) + '">' +
@@ -7803,7 +7859,7 @@ function vConfirmar(){
 function vPorRecibir(){
   const l = window.bgPedidos ? bgPedidos() : [];
   if(!l.length) return '<div class="rx-vacio">No hay pedidos por recibir.<br><span class="rx-mu">Aquí llegan los pedidos a proveedor.</span></div>';
-  return '<div class="rx-list">' + l.map(x => '<div class="rx-row"><button class="rx-rb" data-rx="pr-open" data-id="' + esc(x.id) + '"><b>' + esc(x.prov) + '</b><div class="rx-mu">' + x.items.length + ' producto' + (x.items.length === 1 ? '' : 's') + ' · pedido el ' + esc(fechaDia(x.fecha)) + (x.para ? ' · para el ' + esc(String(x.para).slice(0, 10)) : '') + (x.merc ? ' · compra del mercado' : x.origen ? ' · de estación' : '') + '</div>' +
+  return '<div class="rx-list">' + l.map(x => '<div class="rx-row"><button class="rx-rb" data-rx="pr-open" data-id="' + esc(x.id) + '"><b>' + esc(x.prov) + '</b>' + (x.sinEnviar ? ' <span class="rx-tag rechazado">Sin enviar</span>' : '') + '<div class="rx-mu">' + x.items.length + ' producto' + (x.items.length === 1 ? '' : 's') + ' · pedido el ' + esc(fechaDia(x.fecha)) + (x.para ? ' · para el ' + esc(String(x.para).slice(0, 10)) : '') + (x.merc ? ' · compra del mercado' : x.origen ? ' · de estación' : '') + '</div>' +
     '<div class="rx-mu">' + x.items.slice(0, 4).map(i => esc(i.nombre)).join(', ') + (x.items.length > 4 ? '…' : '') + '</div>' + '</button><button class="rx-b er" style="margin:6px 12px 10px" data-rx="pr-del" data-id="' + esc(x.id) + '">Eliminar pedido</button></div>').join('') + '</div>';
 }
 function abrirPedido(id){
@@ -8467,6 +8523,67 @@ function limPedBorrar(){
     catch(e){ console.error(e); F.limMsg = '❌ No se pudo: ' + errTxt(e); }
     F.limB = false; setTimeout(limpiarModal, 400); });
 }
+/* ---------- aprobación de pedidos: uno de los aprobadores, con su PIN (no puede aprobar el que lo envió) ---------- */
+const aprSolo = (a, quien) => { const pal = x => sinAc(String(x || '')).split(/[^a-z0-9]+/).filter(Boolean), q = pal(quien); return pal(a.nombre).some(w => w.length >= 4 && w !== 'maria' && q.indexOf(w) >= 0); };
+function aprRender(){
+  const r = document.getElementById('ap-root'); if(!r) return;
+  const L = window.bgPorAprobar ? bgPorAprobar() : [], H = window.bgAprHist ? bgAprHist() : [];
+  const fh = m => m ? new Date(m).toLocaleString('es-EC', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
+  const E = window.bgPorEnviar ? bgPorEnviar() : [], V = window.bgEnviados ? bgEnviados() : [], ahora = Date.now();
+  const fd = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '/' + m[2] : ''; };
+  const hrs = m => m ? Math.floor((ahora - m) / 36e5) : 0;
+  const envHtml = '<h2>Por enviar al proveedor (' + E.length + ')</h2>' + (E.length ? E.map(g => { const h0 = hrs(g.apr_ms), tarde = h0 >= 3;
+      return '<div class="ap-c"><b>' + esc(g.prov || 'Sin proveedor') + '</b>' + (g.num ? ' <span class="ap-m">Pedido N.º ' + g.num + '</span>' : '') +
+        '<div class="ap-m">Aprobó ' + esc(g.apr_por || '—') + (g.apr_ms ? ' · ' + fh(g.apr_ms) : '') + (g.para ? ' · Para el ' + fd(g.para) : '') + '</div>' + (tarde ? '<div class="ap-w">⚠ Sin enviar hace ' + (h0 < 24 ? h0 + ' h' : Math.floor(h0 / 24) + (Math.floor(h0 / 24) === 1 ? ' día' : ' días')) + '</div>' : '') +
+        g.items.map(i => '<div class="ap-i"><span>' + esc(i.nombre) + '</span><span>' + fmt(i.cant) + ' ' + esc(i.uni) + '</span></div>').join('') +
+        '<div class="ap-a"><button data-fx="pv-pr" data-id="' + esc(g.id) + '">🖨 Imprimir</button><button data-fx="pv-ok" data-id="' + esc(g.id) + '">Marcar como enviado</button><button class="si" data-fx="pv-wa" data-id="' + esc(g.id) + '">💬 Enviar por WhatsApp</button></div></div>'; }).join('') : '<div class="ap-v">No hay pedidos aprobados por enviar.</div>') +
+    (V.length ? '<h2>Enviados, esperando recibir</h2>' + V.map(g => '<div class="ap-c"><b>' + esc(g.prov || 'Sin proveedor') + '</b>' + (g.num ? ' <span class="ap-m">Pedido N.º ' + g.num + '</span>' : '') + '<div class="ap-m">Enviado por ' + esc(g.env_por || '—') + ' · ' + fh(g.env_ms) + (g.para ? ' · Para el ' + fd(g.para) : '') + ' · ' + g.items.length + (g.items.length === 1 ? ' producto' : ' productos') + '</div></div>').join('') : '');
+  const h = '<h2>Esperando aprobación (' + L.length + ')</h2>' + (L.length ? L.map(g => '<div class="ap-c"><b>' + (g.num ? 'Pedido N.º ' + g.num : 'Pedido') + '</b><div class="ap-m">Lo envió ' + esc(g.quien || '—') + (g.ms ? ' · ' + fh(g.ms) : '') + '</div>' +
+      g.items.map(i => '<div class="ap-i"><span>' + esc(i.nombre) + '</span><span>' + fmt(i.cant) + ' ' + esc(i.uni) + ' · ' + esc(i.prov) + '</span></div>').join('') +
+      '<div class="ap-a"><button class="no" data-fx="apr-pin" data-k="' + esc(g.k) + '" data-v="no">Rechazar</button><button class="si" data-fx="apr-pin" data-k="' + esc(g.k) + '" data-v="si">Aprobar</button></div></div>').join('') : '<div class="ap-v">No hay pedidos esperando aprobación.</div>') + envHtml +
+    (H.length ? '<h2>Últimos</h2>' + H.map(x => '<div class="ap-c"><b>' + (x.num ? 'Pedido N.º ' + x.num : 'Pedido') + ' · ' + (x.ok ? 'Aprobado' : 'Rechazado') + '</b><div class="ap-m">Por ' + esc(x.por) + ' · ' + fh(x.ms) + ' · lo envió ' + esc(x.quien || '—') + ' · ' + x.n + (x.n === 1 ? ' producto' : ' productos') + '</div></div>').join('') : '');
+  if(h !== F.apLast){ F.apLast = h; r.innerHTML = h; }
+}
+window.apView = n => { if(n === 'aprob'){ try { fxView('fx'); } catch(e){ console.error(e); } F.apLast = ''; aprRender(); } };
+window.apRefresh = () => { const v = document.getElementById('vista-aprob'); if(v && v.classList.contains('activa')) aprRender(); };
+function aprQuien(k, acc){
+  const g = (window.bgPorAprobar ? bgPorAprobar() : []).filter(x => x.k === k)[0]; if(!g){ modal(null); aprRender(); return; }
+  const ap = aprs().map((a, i) => [a, i]).filter(x => x[0].pin);
+  if(!ap.length){ toast('No hay aprobadores con PIN. Se ponen en Settings.'); return; }
+  const ok = ap.filter(x => !aprSolo(x[0], g.quien));
+  modalCen('<h3>' + (acc === 'si' ? 'Aprobar' : 'Rechazar') + ' pedido' + (g.num ? ' N.º ' + g.num : '') + '</h3><div class="rx-mu">¿Quién eres? Después pon tu PIN.' + (ok.length < ap.length ? ' Quien envió el pedido no puede aprobarlo.' : '') + '</div>' +
+    ok.map(x => '<button class="cf-ses" data-fx="apr-q" data-k="' + esc(k) + '" data-a="' + acc + '" data-v="' + x[1] + '"><b>' + esc(x[0].nombre) + '</b></button>').join('') + '<div class="fx-vis"><button class="rx-b" data-fx="m-x">‹ Volver</button></div>');
+}
+function aprPin(k, acc, i){
+  const a = aprs()[i]; if(!a || !a.pin) return; modal(null);
+  setTimeout(() => abrirTeclado({titulo:'PIN de ' + a.nombre, subtitulo:acc === 'si' ? 'Para aprobar el pedido' : 'Para rechazar el pedido', unidad:'', inicial:'', decimales:false, permitirCero:false, onListo:v => {
+    if(v == null) return; if(String(Math.round(v)) !== String(a.pin)){ toast('PIN incorrecto'); return; } aprResolver(k, acc, a); }}), 80);
+}
+async function aprResolver(k, acc, a){
+  const g = (window.bgPorAprobar ? bgPorAprobar() : []).filter(x => x.k === k)[0]; if(!g || F.apB) return; F.apB = true;
+  try { const b = db.batch(), d = acc === 'si' ? {aprobacion:'aprobado', aprobado_por:a.nombre, aprobado_ms:Date.now()} : {aprobacion:'rechazado', rechazado_por:a.nombre, rechazado_ms:Date.now()};
+    g.ids.forEach(id => b.update(db.collection('listas_compra').doc(id), d)); await limEsp(b.commit(), 20000);
+    toast(acc === 'si' ? '✅ Pedido aprobado por ' + a.nombre : 'Pedido rechazado: el producto queda libre para pedir'); }
+  catch(e){ console.error(e); toast(errTxt(e)); }
+  F.apB = false; setTimeout(aprRender, 300);
+}
+/* ---------- enviar el pedido aprobado al proveedor ---------- */
+const pvTel = nom => { const k = sinAc(nom || ''), p = (window.PROV_LISTA || []).filter(x => sinAc(x.nombre) === k)[0]; return p ? String(p.telefono || '') : ''; };
+const pvFecha = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+const pvTexto = g => 'Hola, pedido de Morochos Facility' + (g.para ? ' para el ' + pvFecha(g.para) : '') + ':\n' + g.items.map(i => '• ' + i.nombre + ' — ' + fmt(i.cant) + ' ' + i.uni).join('\n') + '\nGracias.';
+function pvMarcar(id, via){ const quien = respDe() || mail() || 'Inventario'; db.collection('listas_compra').doc(id).update({enviado_proveedor_ms:Date.now(), enviado_proveedor_por:quien, enviado_proveedor_via:via}).catch(e => { console.error(e); toast(errTxt(e)); }); }
+function pvWa(id){
+  const g = (window.bgPorEnviar ? bgPorEnviar() : []).filter(x => x.id === id)[0]; if(!g) return;
+  let d = pvTel(g.prov).replace(/\D/g, ''); if(!d){ toast('Falta el teléfono de ' + (g.prov || 'este proveedor') + '. Agrégalo en Proveedores.'); return; }
+  if(d.length === 10 && d[0] === '0') d = '593' + d.slice(1); else if(d.length === 9 && d[0] === '9') d = '593' + d;
+  window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(pvTexto(g)), '_blank'); pvMarcar(id, 'whatsapp');
+}
+function pvImprimir(id){
+  const g = (window.bgPorEnviar ? bgPorEnviar() : []).filter(x => x.id === id)[0]; if(!g) return;
+  const w = window.open('', '_blank'); if(!w){ toast('El navegador bloqueó la ventana. Permite ventanas emergentes.'); return; }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Pedido ' + esc(g.prov) + '</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#111}h1{font-size:22px;margin:0 0 4px}p{margin:0 0 16px;color:#555}table{border-collapse:collapse;width:100%}td{padding:8px 4px;border-bottom:1px solid #ddd;font-size:16px}td:last-child{text-align:right;white-space:nowrap}</style></head><body><h1>' + esc(g.prov) + '</h1><p>Pedido de Morochos Facility' + (g.num ? ' N.º ' + g.num : '') + (g.para ? ' · Para el ' + pvFecha(g.para) : '') + '</p><table>' + g.items.map(i => '<tr><td>' + esc(i.nombre) + '</td><td>' + fmt(i.cant) + ' ' + esc(i.uni) + '</td></tr>').join('') + '</table></body></html>');
+  w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch(e){} }, 300);
+}
 function limAuto(){ const ops = limIguales().ops; if(ops.length) limEscribir(ops); }
 function limUnir(){
   const C = F.limC; if(!C) return; const g = limGrupos().filter(x => x.k === C.k)[0]; if(!g){ F.limC = null; limpiarModal(); return; }
@@ -8802,7 +8919,7 @@ function vInv(){
   const aTag = r => '<span class="fx-ar ' + r.sec + '">' + esc((SECS.find(x => x[0] === r.sec) || [0,''])[1]) + '</span>';
   const fila = (r, i) => { const e = estadoInv(r), pk = btnPedir(r);
     return '<div class="iv2-r' + (F.sel[r.id] ? ' sel' : '') + '" role="button" tabindex="0" data-fx="ed" data-id="' + esc(r.id) + '" data-sec="' + r.sec + '"><div class="iv2-no">' + (i + 1) + '</div><div class="iv2-th">' + phInv(r) + '</div>' +
-      '<div class="iv2-m"><b>' + esc(r.nombre) + '</b>' + ((F.dat[r.id] || {}).cod ? '<div class="fx-pre">Cód. ' + esc(F.dat[r.id].cod) + '</div>' : '') + (r.pres && !r.est ? '<div class="fx-pre">' + esc(r.pres) + '</div>' : '') + '<div class="iv2-tg">' + (F.loc.length === 1 ? '' : aTag(r)) + (catDe(r.id) ? '<span class="iv2-cm">' + esc(catNom(catDe(r.id))) + '</span>' : '') + (r.sec === 'mp' && areaDe(r.id) ? '<span class="iv2-cm iv2-cma">' + esc(areaNomP(areaDe(r.id))) + '</span>' : '') + (r.est ? '' : '<span class="fx-pd">Configuración pendiente</span>') + (F.prod[r.id] && bajo(r) ? '<span class="fx-pd">Por producir</span>' : '') + (pend[r.id] ? '<span class="fx-pd">Pedido pendiente</span>' : '') + '</div></div>' +
+      '<div class="iv2-m"><b>' + esc(r.nombre) + '</b>' + ((F.dat[r.id] || {}).cod ? '<div class="fx-pre">Cód. ' + esc(F.dat[r.id].cod) + '</div>' : '') + (r.pres && !r.est ? '<div class="fx-pre">' + esc(r.pres) + '</div>' : '') + '<div class="iv2-tg">' + (F.loc.length === 1 ? '' : aTag(r)) + (catDe(r.id) ? '<span class="iv2-cm">' + esc(catNom(catDe(r.id))) + '</span>' : '') + (r.sec === 'mp' && areaDe(r.id) ? '<span class="iv2-cm iv2-cma">' + esc(areaNomP(areaDe(r.id))) + '</span>' : '') + (r.est ? '' : '<span class="fx-pd">Configuración pendiente</span>') + (F.prod[r.id] && bajo(r) ? '<span class="fx-pd">Por producir</span>' : '') + (pend[r.id] ? '<span class="fx-pd">' + (pend[r.id].ok ? 'Pedido pendiente' : 'Esperando aprobación') + '</span>' : '') + '</div></div>' +
       '<div class="iv2-s"><span class="iv2-st">' + ingTag(r) + '<span class="fx-es ' + e[0] + '">' + e[1] + '</span></span><span class="iv2-big"><b class="iv2-n">' + fmt(r3(r.stock)) + '</b><small class="iv2-u">' + esc(unTxt(r)) + '</small></span></div><div class="iv2-ct">' + (catDe(r.id) ? esc(catNom(catDe(r.id))) : '—') + '</div><div class="iv2-ac">' + pk + '</div>' + (soloMp ? '<div class="iv2-ar">' + (areaDe(r.id) ? esc(areaNomP(areaDe(r.id))) : '<span style="color:#9a988f">—</span>') + '</div>' : '') +
       '</div>'; };
   const pend = pendDe(), nSel = Object.keys(F.sel).length;
@@ -8985,19 +9102,19 @@ async function enviarPedido(){
     const fich = (window.LCS && window.LCS.fichas) || {};
     if(merc.length){
       const items = merc.map((i, k) => ({numero:k + 1, seccion:'MERCADO', producto_id:i.id, producto_nombre:i.nombre, unidad_medida:i.unidad, cantidad_solicitada:i.cant, comprado:false, costo:null, nota:'', precio_sugerido:((fich[i.id] || {}).precio > 0 ? fich[i.id].precio : null), vendedor:null}));
-      await db.collection('listas_compra').add({local:'facility', area:null, origen_estacion:E.est, desde_inventario:true, estado:'pendiente', requerimiento_numero:num, pedido_id:null, pedido_numero:null, monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Inventario · ' + quien, items:items});
+      await db.collection('listas_compra').add({local:'facility', area:null, origen_estacion:E.est, desde_inventario:true, aprobacion:'pendiente', solicitante:quien, estado:'pendiente', requerimiento_numero:num, pedido_id:null, pedido_numero:null, monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Inventario · ' + quien, items:items});
       try { localStorage.setItem('fx_ped_est', E.est); } catch(e){}
     }
     if(prov.length){
       const porP = {}; prov.forEach(i => { (porP[i.prov] = porP[i.prov] || []).push(i); });
       await Promise.all(Object.keys(porP).map(n => {
         const items = porP[n].map(i => ({numero:null, seccion:'MERCADO', producto_id:i.id, producto_nombre:i.nombre, unidad_medida:i.unidad, cantidad_solicitada:i.cant, comprado:true, costo:null, nota:'', precio_sugerido:null, vendedor:n}));
-        return db.collection('listas_compra').add({local:'bodega', estado:'pendiente', requerimiento:true, requerimiento_numero:num, compra_realizada:true, fecha_compra_realizada:SV(), fecha_necesaria:E.fecha, solicitado_por:quien, empresa:EMPRESA, bodega:(typeof BODEGA !== 'undefined' ? BODEGA : null), pedido_id:null, pedido_numero:null,
+        return db.collection('listas_compra').add({local:'bodega', estado:'pendiente', aprobacion:'pendiente', solicitante:quien, requerimiento:true, requerimiento_numero:num, compra_realizada:true, fecha_compra_realizada:SV(), fecha_necesaria:E.fecha, solicitado_por:quien, empresa:EMPRESA, bodega:(typeof BODEGA !== 'undefined' ? BODEGA : null), pedido_id:null, pedido_numero:null,
           monto_asignado:null, total_costo:null, saldo:null, impresa:false, fecha_creacion:SV(), creado_por:'Pedido a proveedor (Inventario)', items:items});
       }));
     }
     const n = E.items.length; F.sel = {}; F.ped = null; modal(null); render();
-    toast((num ? 'Requerimiento N.º ' + num + ': ' : '') + (merc.length ? 'Mercado → Lista de compras · Facility (' + merc.length + ')' : '') + (merc.length && prov.length ? ' · ' : '') + (prov.length ? 'Proveedores → Recepción (' + new Set(prov.map(i => i.prov)).size + ' pedido' + (new Set(prov.map(i => i.prov)).size === 1 ? '' : 's') + ')' : ''));
+    toast((num ? 'Pedido N.º ' + num + ': ' : 'Pedido ') + 'enviado. Esperando aprobación de Mayra, Meliton o Belén.');
   } catch(e){ console.error(e); toast(errTxt(e)); }
   F.busy = false;
 }
@@ -9172,7 +9289,7 @@ async function reiniciarConservandoProduccion(){
 /* ---------- eventos ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest ? e.target.closest('[data-fx]') : null; if(!t) return;
-  const root = $('#fx-root'), mod = $('#fx-modal'); if(!((root && root.contains(t)) || (mod && mod.contains(t)))) return;
+  const root = $('#fx-root'), mod = $('#fx-modal'), apr = $('#ap-root'); if(!((root && root.contains(t)) || (mod && mod.contains(t)) || (apr && apr.contains(t)))) return;
   const a = t.getAttribute('data-fx'), v = t.getAttribute('data-v'), id = t.getAttribute('data-id');
   switch(a){
     case 'ed-cons': fichaSet(id, {conservacion:v}); setTimeout(() => editarProd(id, t.getAttribute('data-sec')), 250); break;
@@ -9249,6 +9366,11 @@ document.addEventListener('click', e => {
     case 'lim-no': F.limC = null; F.limA = false; limpiarModal(); break;
     case 'lim-auto': F.limA = true; limpiarModal(); break;
     case 'lim-auto-ok': limAuto(); break;
+    case 'pv-wa': pvWa(id); break;
+    case 'pv-pr': pvImprimir(id); break;
+    case 'pv-ok': pvMarcar(id, 'manual'); toast('Marcado como enviado'); break;
+    case 'apr-pin': aprQuien(t.getAttribute('data-k'), v); break;
+    case 'apr-q': aprPin(t.getAttribute('data-k'), t.getAttribute('data-a'), +v); break;
     case 'lim-ped': F.limPedC = true; limpiarModal(); break;
     case 'lim-ped-no': F.limPedC = false; limpiarModal(); break;
     case 'lim-ped-ok': limPedBorrar(); break;
